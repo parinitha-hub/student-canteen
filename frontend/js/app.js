@@ -1,6 +1,6 @@
 /**
  * Savitha Canteen - Complete Client-side Controller & AI Kitchen Engine
- * Developed & Architected by Parinitha.S
+ * Developed & Architected by Parinitha.S (Lead Developer) & Pranathi Kurpad (Web Developer)
  */
 
 // =========================================================================

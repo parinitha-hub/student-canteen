@@ -180,7 +180,7 @@ def init_db():
             "Sem 4 • ECE",
             5,
             "Website Experience",
-            "Brilliant website! The zero-wait token system saves so much time between lectures. Kudos to developer Parinitha.S for creating this!",
+            "Brilliant website! The zero-wait token system saves so much time between lectures. Kudos to developers Parinitha.S & Pranathi Kurpad for creating this!",
             "2026-09-24",
             int(datetime.now().timestamp() * 1000) - 3600000
         ),
@@ -250,7 +250,7 @@ def init_db():
             "Faculty • CSE Dept",
             5,
             "Website Experience",
-            "Outstanding work by Parinitha.S. Modernizes campus dining, streamlines cafeteria operations, and eliminates crowded counter queues.",
+            "Outstanding work by Parinitha.S and Pranathi Kurpad. Modernizes campus dining, streamlines cafeteria operations, and eliminates crowded counter queues.",
             "2026-09-20",
             int(datetime.now().timestamp() * 1000) - 340000000
         )

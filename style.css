@@ -13266,3 +13266,55 @@ button, select, input, .clickable-pill, .official-nav-btn {
   border: 1.5px solid #ffffff;
   box-shadow: 0 2px 5px rgba(234, 88, 12, 0.3);
 }
+
+
+/* =========================================================================
+   CAMPUS ENGINEERING & DEVELOPER TEAM SHOWCASE
+   ========================================================================= */
+.team-spotlight-wrapper {
+  margin-top: 28px;
+}
+
+.dev-team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 680px) {
+  .dev-team-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.developer-spotlight-card {
+  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.25s ease !important;
+}
+
+.developer-spotlight-card:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 14px 30px rgba(99, 102, 241, 0.16) !important;
+  border-color: #a5b4fc !important;
+}
+
+.btn-linkedin {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #0a66c2;
+  color: #ffffff;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.22s ease;
+  box-shadow: 0 2px 8px rgba(10, 102, 194, 0.25);
+}
+
+.btn-linkedin:hover {
+  background: #004182 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(10, 102, 194, 0.42) !important;
+  color: #ffffff !important;
+}
