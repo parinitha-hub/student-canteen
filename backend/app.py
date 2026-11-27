@@ -135,23 +135,155 @@ def init_db():
         )
     ''')
 
-    # Add user_id, username, arrival_time, and arrival_minutes columns to live_orders if not present
-    try:
-        cursor.execute("ALTER TABLE live_orders ADD COLUMN user_id TEXT")
-    except Exception:
-        pass
-    try:
-        cursor.execute("ALTER TABLE live_orders ADD COLUMN username TEXT")
-    except Exception:
-        pass
-    try:
-        cursor.execute("ALTER TABLE live_orders ADD COLUMN arrival_time TEXT")
-    except Exception:
-        pass
-    try:
-        cursor.execute("ALTER TABLE live_orders ADD COLUMN arrival_minutes INTEGER")
-    except Exception:
-        pass
+    # Add user_id, username, arrival_time, arrival_minutes, and extended POS/wallet columns to live_orders if not present
+    for col_def in [
+        "user_id TEXT",
+        "username TEXT",
+        "arrival_time TEXT",
+        "arrival_minutes INTEGER",
+        "payment_method TEXT",
+        "payment_status TEXT",
+        "counter_no TEXT",
+        "block_name TEXT",
+        "order_source TEXT",
+        "dish_ratings TEXT",
+        "payment_channel TEXT",
+        "upi_ref TEXT"
+    ]:
+        try:
+            cursor.execute(f"ALTER TABLE live_orders ADD COLUMN {col_def}")
+        except Exception:
+            pass
+
+    # Add wallet columns to users table if not present
+    for col_def in [
+        "wallet_balance INTEGER DEFAULT 1240",
+        "wallet_valid_until TEXT DEFAULT '2026-12-31'",
+        "meal_subsidy_tier TEXT DEFAULT 'Campus Meal Plan'"
+    ]:
+        try:
+            cursor.execute(f"ALTER TABLE users ADD COLUMN {col_def}")
+        except Exception:
+            pass
+
+    # Wallet transactions ledger
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS wallet_transactions (
+            id TEXT PRIMARY KEY,
+            user_id TEXT,
+            tx_type TEXT,
+            amount INTEGER,
+            description TEXT,
+            token TEXT,
+            date TEXT,
+            timestamp INTEGER
+        )
+    ''')
+
+    # Centralized Raw Material Store Inventory
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS raw_inventory (
+            id TEXT PRIMARY KEY,
+            name TEXT,
+            unit TEXT,
+            stock REAL,
+            min_threshold REAL,
+            cost_per_unit REAL,
+            last_updated TEXT
+        )
+    ''')
+    cursor.execute("SELECT COUNT(*) FROM raw_inventory")
+    if cursor.fetchone()[0] == 0:
+        seed_raw = [
+            ("raw_rice", "Basmati & Sona Masoori Rice", "kg", 85.0, 25.0, 68.0, "Today"),
+            ("raw_chicken", "Fresh Dressed Chicken", "kg", 28.0, 10.0, 220.0, "Today"),
+            ("raw_paneer", "Fresh Malai Paneer", "kg", 14.0, 5.0, 340.0, "Today"),
+            ("raw_oil", "Refined Sunflower Oil", "L", 32.0, 12.0, 145.0, "Today"),
+            ("raw_batter", "Dosa & Idli Fermented Batter", "L", 40.0, 15.0, 65.0, "Today"),
+            ("raw_potato", "Potatoes & Fresh Onions", "kg", 50.0, 15.0, 36.0, "Today"),
+            ("raw_milk", "Full-Cream Dairy Milk", "L", 36.0, 12.0, 58.0, "Today"),
+            ("raw_flour", "Wheat Atta & Besan Flour", "kg", 45.0, 12.0, 52.0, "Today"),
+            ("raw_cheese", "Mozzarella & Cheddar Cheese", "kg", 9.0, 3.0, 420.0, "Today"),
+            ("raw_spices", "Biryani Masala & Whole Spices", "kg", 12.0, 4.0, 480.0, "Today")
+        ]
+        cursor.executemany('''
+            INSERT INTO raw_inventory (id, name, unit, stock, min_threshold, cost_per_unit, last_updated)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        ''', seed_raw)
+
+    # Daily FSSAI & Kitchen Digital Checklist
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS daily_checklist (
+            id TEXT PRIMARY KEY,
+            date_key TEXT,
+            task_text TEXT,
+            shift TEXT,
+            completed INTEGER DEFAULT 0,
+            completed_by TEXT,
+            completed_at TEXT
+        )
+    ''')
+
+    # Smart Staff Shift Attendance
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS staff_attendance (
+            id TEXT PRIMARY KEY,
+            date_key TEXT,
+            staff_name TEXT,
+            role_title TEXT,
+            status TEXT,
+            check_in_time TEXT,
+            check_out_time TEXT
+        )
+    ''')
+
+    # Immutable Staff Check-In / Check-Out Event History
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS staff_attendance_history (
+            log_id TEXT PRIMARY KEY,
+            staff_id TEXT NOT NULL,
+            date_key TEXT NOT NULL,
+            staff_name TEXT NOT NULL,
+            role_title TEXT NOT NULL,
+            shift TEXT DEFAULT '',
+            action TEXT NOT NULL,
+            event_time TEXT NOT NULL,
+            check_in_time TEXT DEFAULT '',
+            check_out_time TEXT DEFAULT '',
+            duration TEXT DEFAULT '',
+            created_at TEXT NOT NULL,
+            timestamp INTEGER NOT NULL
+        )
+    ''')
+
+    # Dining Hall Facility & Maintenance Issues
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS facility_issues (
+            id TEXT PRIMARY KEY,
+            area TEXT,
+            issue TEXT,
+            priority TEXT,
+            status TEXT,
+            reported_at TEXT,
+            timestamp INTEGER
+        )
+    ''')
+
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS custom_dishes (
+            id TEXT PRIMARY KEY,
+            data TEXT,
+            deleted INTEGER DEFAULT 0,
+            updated_at TEXT
+        )
+    ''')
+
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS site_settings (
+            key TEXT PRIMARY KEY,
+            value TEXT
+        )
+    ''')
 
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS feedback (
@@ -665,6 +797,11 @@ def get_live_orders():
             except Exception:
                 items_list = []
             
+            try:
+                dish_ratings = json.loads(d.get("dish_ratings") or "{}")
+            except Exception:
+                dish_ratings = {}
+
             orders.append({
                 "id": d["id"],
                 "token": d["token"],
@@ -684,6 +821,14 @@ def get_live_orders():
                 "arrival_time": d.get("arrival_time") or "",
                 "arrivalMinutes": d.get("arrival_minutes") or 10,
                 "arrival_minutes": d.get("arrival_minutes") or 10,
+                "paymentMethod": d.get("payment_method") or "Pay at Counter",
+                "paymentStatus": d.get("payment_status") or "Pending",
+                "paymentChannel": d.get("payment_channel") or ("UPI" if "upi" in str(d.get("payment_method") or "").lower() or "phonepe" in str(d.get("payment_method") or "").lower() or "paytm" in str(d.get("payment_method") or "").lower() else "Manual Pay"),
+                "upiRef": d.get("upi_ref") or "",
+                "counterNo": d.get("counter_no") or "Counter 1",
+                "blockName": d.get("block_name") or "Main Dining Complex",
+                "orderSource": d.get("order_source") or "Online",
+                "dishRatings": dish_ratings,
                 "status": d["status"],
                 "timestamp": d["timestamp"]
             })
@@ -718,17 +863,27 @@ def create_live_order():
             arrival_minutes = 10
         status = data.get("status") or "Preparing in Kitchen ⏳"
         timestamp = int(data.get("timestamp") or (datetime.now().timestamp() * 1000))
+        payment_method = data.get("paymentMethod") or data.get("payment_method") or "Pay at Counter"
+        payment_status = data.get("paymentStatus") or data.get("payment_status") or ("Paid" if ("upi" in payment_method.lower() or "phonepe" in payment_method.lower() or "paytm" in payment_method.lower() or "meal credit" in payment_method.lower()) else "Pending")
+        payment_channel = data.get("paymentChannel") or data.get("payment_channel") or ("UPI" if ("upi" in payment_method.lower() or "phonepe" in payment_method.lower() or "paytm" in payment_method.lower()) else "Manual Pay")
+        upi_ref = str(data.get("upiRef") or data.get("upi_ref") or "").strip()
+        counter_no = data.get("counterNo") or data.get("counter_no") or "Counter 1"
+        block_name = data.get("blockName") or data.get("block_name") or "Main Dining Complex"
+        order_source = data.get("orderSource") or data.get("order_source") or "Online"
+        dish_ratings_json = json.dumps(data.get("dishRatings") or {})
 
         conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()
         cursor.execute('''
             INSERT OR REPLACE INTO live_orders (
                 id, token, user_id, username, customer_name, customer_year, customer_phone,
-                items, total, time, arrival_time, arrival_minutes, status, timestamp
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                items, total, time, arrival_time, arrival_minutes, payment_method, payment_status,
+                payment_channel, upi_ref, counter_no, block_name, order_source, dish_ratings, status, timestamp
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ''', (
             order_id, token, user_id, username, cust_name, cust_year, cust_phone,
-            items_json, total, time_str, arrival_time, arrival_minutes, status, timestamp
+            items_json, total, time_str, arrival_time, arrival_minutes, payment_method,
+            payment_status, payment_channel, upi_ref, counter_no, block_name, order_source, dish_ratings_json, status, timestamp
         ))
         conn.commit()
         conn.close()
@@ -746,6 +901,13 @@ def create_live_order():
             "arrivalTime": arrival_time,
             "arrival_time": arrival_time,
             "arrivalMinutes": arrival_minutes,
+            "paymentMethod": payment_method,
+            "paymentStatus": payment_status,
+            "paymentChannel": payment_channel,
+            "upiRef": upi_ref,
+            "counterNo": counter_no,
+            "blockName": block_name,
+            "orderSource": order_source,
             "status": status,
             "timestamp": timestamp
         }
@@ -794,6 +956,38 @@ def update_order_status(order_id):
         conn.commit()
         conn.close()
         return jsonify({"status": "success", "order_id": order_id, "new_status": new_status})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/orders/<order_id>/rate", methods=["POST"])
+def rate_order_dish(order_id):
+    """Save dish-level rating for a completed order."""
+    try:
+        data = request.get_json(force=True) or {}
+        dish_id = str(data.get("dish_id") or data.get("dishId") or "").strip()
+        rating = int(data.get("rating", 5))
+        rating = max(1, min(5, rating))
+        if not dish_id:
+            return jsonify({"status": "error", "message": "dish_id is required"}), 400
+
+        conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
+        cursor.execute("SELECT id, dish_ratings FROM live_orders WHERE id = ? OR token = ?", (order_id, order_id))
+        row = cursor.fetchone()
+        if not row:
+            conn.close()
+            return jsonify({"status": "error", "message": "Order not found"}), 404
+
+        try:
+            ratings_map = json.loads(row["dish_ratings"] or "{}")
+        except Exception:
+            ratings_map = {}
+        ratings_map[dish_id] = rating
+        cursor.execute("UPDATE live_orders SET dish_ratings = ? WHERE id = ?", (json.dumps(ratings_map), row["id"]))
+        conn.commit()
+        conn.close()
+        return jsonify({"status": "success", "order_id": row["id"], "dish_ratings": ratings_map})
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
 
@@ -1036,6 +1230,493 @@ def get_pnl_report():
             ]
         }
         return jsonify(pnl_data), 200
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+# =========================================================================
+# CAMPUS MEAL CREDIT WALLET, RAW STORE & OPERATIONS API
+# =========================================================================
+
+@app.route("/api/wallet", methods=["GET"])
+def get_wallet():
+    """Retrieve user's Meal Credit wallet balance, validity, and recent transactions."""
+    try:
+        user_id = request.args.get("user_id") or request.args.get("userId") or "usr_guest"
+        conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
+        cursor.execute("SELECT wallet_balance, wallet_valid_until, meal_subsidy_tier FROM users WHERE id = ?", (user_id,))
+        u = cursor.fetchone()
+        balance = u["wallet_balance"] if (u and u["wallet_balance"] is not None) else 1240
+        valid_until = (u["wallet_valid_until"] if (u and u["wallet_valid_until"]) else "2026-12-31")
+        tier = (u["meal_subsidy_tier"] if (u and u["meal_subsidy_tier"]) else "Campus Meal Plan")
+
+        cursor.execute("SELECT * FROM wallet_transactions WHERE user_id = ? ORDER BY timestamp DESC LIMIT 25", (user_id,))
+        tx_rows = [dict(r) for r in cursor.fetchall()]
+        conn.close()
+        return jsonify({
+            "status": "success",
+            "user_id": user_id,
+            "balance": balance,
+            "valid_until": valid_until,
+            "meal_subsidy_tier": tier,
+            "transactions": tx_rows
+        })
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/wallet/topup", methods=["POST"])
+def topup_wallet():
+    """Add funds to a user's Meal Credit wallet."""
+    try:
+        data = request.get_json(force=True) or {}
+        user_id = str(data.get("user_id") or data.get("userId") or "usr_guest").strip()
+        amount = int(data.get("amount") or 500)
+        desc = str(data.get("description") or f"Campus Meal Credit Top-Up (+₹{amount})")
+        if amount <= 0:
+            return jsonify({"status": "error", "message": "Top-up amount must be positive"}), 400
+
+        conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
+        cursor.execute("SELECT wallet_balance FROM users WHERE id = ?", (user_id,))
+        row = cursor.fetchone()
+        current_bal = row["wallet_balance"] if (row and row["wallet_balance"] is not None) else 1240
+        new_bal = current_bal + amount
+        cursor.execute("UPDATE users SET wallet_balance = ? WHERE id = ?", (new_bal, user_id))
+
+        tx_id = f"tx_{int(datetime.now().timestamp() * 1000)}"
+        cursor.execute('''
+            INSERT INTO wallet_transactions (id, user_id, tx_type, amount, description, token, date, timestamp)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ''', (tx_id, user_id, "credit", amount, desc, "", datetime.now().strftime("%Y-%m-%d %I:%M %p"), int(datetime.now().timestamp() * 1000)))
+        conn.commit()
+        conn.close()
+        return jsonify({"status": "success", "balance": new_bal, "tx_id": tx_id})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/wallet/deduct", methods=["POST"])
+def deduct_wallet():
+    """Deduct meal payment from user's Meal Credit wallet."""
+    try:
+        data = request.get_json(force=True) or {}
+        user_id = str(data.get("user_id") or data.get("userId") or "usr_guest").strip()
+        amount = int(data.get("amount") or 0)
+        token = str(data.get("token") or "")
+        desc = str(data.get("description") or f"Canteen Meal Order {token}".strip())
+
+        conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
+        cursor.execute("SELECT wallet_balance FROM users WHERE id = ?", (user_id,))
+        row = cursor.fetchone()
+        current_bal = row["wallet_balance"] if (row and row["wallet_balance"] is not None) else 1240
+        if current_bal < amount:
+            conn.close()
+            return jsonify({"status": "error", "message": "Insufficient Meal Credit balance", "balance": current_bal}), 400
+
+        new_bal = current_bal - amount
+        cursor.execute("UPDATE users SET wallet_balance = ? WHERE id = ?", (new_bal, user_id))
+        tx_id = f"tx_{int(datetime.now().timestamp() * 1000)}"
+        cursor.execute('''
+            INSERT INTO wallet_transactions (id, user_id, tx_type, amount, description, token, date, timestamp)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ''', (tx_id, user_id, "debit", amount, desc, token, datetime.now().strftime("%Y-%m-%d %I:%M %p"), int(datetime.now().timestamp() * 1000)))
+        conn.commit()
+        conn.close()
+        return jsonify({"status": "success", "balance": new_bal, "tx_id": tx_id})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/raw-inventory", methods=["GET"])
+def get_raw_inventory():
+    """Get centralized raw ingredient store inventory."""
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM raw_inventory ORDER BY name ASC")
+        items = [dict(r) for r in cursor.fetchall()]
+        conn.close()
+        return jsonify({"status": "success", "raw_inventory": items})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/raw-inventory/update", methods=["POST"])
+def update_raw_inventory():
+    """Update stock level of a raw ingredient."""
+    try:
+        data = request.get_json(force=True) or {}
+        item_id = str(data.get("id") or "").strip()
+        stock = float(data.get("stock", 0))
+        if not item_id:
+            return jsonify({"status": "error", "message": "id is required"}), 400
+        conn = sqlite3.connect(DB_PATH)
+        cursor = conn.cursor()
+        cursor.execute("UPDATE raw_inventory SET stock = ?, last_updated = ? WHERE id = ?", (max(0.0, stock), datetime.now().strftime("%I:%M %p"), item_id))
+        conn.commit()
+        conn.close()
+        return jsonify({"status": "success", "id": item_id, "stock": max(0.0, stock)})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/ops/checklist", methods=["GET", "POST"])
+def ops_checklist():
+    """Get or update daily FSSAI & kitchen digital checklist."""
+    try:
+        date_key = request.args.get("date") or datetime.now().strftime("%Y-%m-%d")
+        conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
+        if request.method == "POST":
+            data = request.get_json(force=True) or {}
+            item_id = str(data.get("id") or "")
+            date_key = str(data.get("date_key") or date_key)
+            completed = 1 if data.get("completed") else 0
+            completed_by = str(data.get("completed_by") or "Kitchen Staff")
+            completed_at = datetime.now().strftime("%I:%M %p") if completed else ""
+            cursor.execute('''
+                INSERT OR REPLACE INTO daily_checklist (id, date_key, task_text, shift, completed, completed_by, completed_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            ''', (item_id, date_key, data.get("task_text", ""), data.get("shift", "Morning"), completed, completed_by, completed_at))
+            conn.commit()
+        cursor.execute("SELECT * FROM daily_checklist WHERE date_key = ?", (date_key,))
+        rows = [dict(r) for r in cursor.fetchall()]
+        conn.close()
+        return jsonify({"status": "success", "date": date_key, "items": rows})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/ops/attendance", methods=["GET", "POST"])
+def ops_attendance():
+    """Get or toggle smart staff shift attendance and record check-in/out history."""
+    try:
+        date_key = datetime.now().strftime("%Y-%m-%d")
+        conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
+        if request.method == "POST":
+            data = request.get_json(force=True) or {}
+            staff_id = str(data.get("id") or f"stf_{int(datetime.now().timestamp())}")
+            staff_name = str(data.get("staff_name") or "Staff")
+            role_title = str(data.get("role_title") or "Kitchen")
+            status = str(data.get("status") or "On Duty")
+            now_time = datetime.now().strftime("%I:%M %p")
+            check_in_time = str(data.get("check_in_time") or now_time)
+            check_out_time = str(data.get("check_out_time") or "")
+            shift = str(data.get("shift") or "")
+            action = str(data.get("action") or ("Checked Out" if status == "Checked Out" else "Checked In"))
+            event_time = str(data.get("event_time") or (check_out_time if action == "Checked Out" and check_out_time not in ("", "—") else check_in_time))
+            duration = str(data.get("duration") or "")
+            ts_ms = int(data.get("timestamp") or int(datetime.now().timestamp() * 1000))
+            log_id = str(data.get("log_id") or f"attlog_{staff_id}_{ts_ms}")
+
+            cursor.execute('''
+                INSERT OR REPLACE INTO staff_attendance (id, date_key, staff_name, role_title, status, check_in_time, check_out_time)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            ''', (
+                staff_id, date_key, staff_name, role_title, status, check_in_time, check_out_time
+            ))
+            cursor.execute('''
+                INSERT OR REPLACE INTO staff_attendance_history
+                (log_id, staff_id, date_key, staff_name, role_title, shift, action, event_time, check_in_time, check_out_time, duration, created_at, timestamp)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ''', (
+                log_id, staff_id, str(data.get("date_key") or date_key),
+                staff_name, role_title, shift, action, event_time,
+                check_in_time, check_out_time, duration,
+                datetime.now().strftime("%Y-%m-%d %I:%M:%S %p"), ts_ms
+            ))
+            conn.commit()
+        cursor.execute("SELECT * FROM staff_attendance WHERE date_key = ?", (date_key,))
+        rows = [dict(r) for r in cursor.fetchall()]
+        conn.close()
+        return jsonify({"status": "success", "date": date_key, "attendance": rows})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/ops/attendance/history", methods=["GET"])
+def ops_attendance_history():
+    """Return multi-day staff check-in and check-out history."""
+    try:
+        date_filter = (request.args.get("date_key") or "").strip()
+        staff_filter = (request.args.get("staff_name") or "").strip().lower()
+        action_filter = (request.args.get("action") or "").strip()
+        try:
+            limit = min(500, max(1, int(request.args.get("limit", 250))))
+        except Exception:
+            limit = 250
+
+        conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
+
+        query = "SELECT * FROM staff_attendance_history WHERE 1=1"
+        params = []
+        if date_filter:
+            query += " AND date_key = ?"
+            params.append(date_filter)
+        if staff_filter:
+            query += " AND LOWER(staff_name) LIKE ?"
+            params.append(f"%{staff_filter}%")
+        if action_filter:
+            query += " AND action = ?"
+            params.append(action_filter)
+        query += " ORDER BY timestamp DESC LIMIT ?"
+        params.append(limit)
+
+        cursor.execute(query, params)
+        history = [dict(r) for r in cursor.fetchall()]
+
+        if len(history) == 0 and not date_filter and not staff_filter and not action_filter:
+            cursor.execute("SELECT * FROM staff_attendance ORDER BY date_key DESC")
+            legacy_rows = [dict(r) for r in cursor.fetchall()]
+            for lr in legacy_rows:
+                cin = lr.get("check_in_time") or ""
+                cout = lr.get("check_out_time") or ""
+                if cin and cin != "—":
+                    history.append({
+                        "log_id": f"legacy_{lr.get('id')}_{lr.get('date_key')}",
+                        "staff_id": lr.get("id", ""),
+                        "date_key": lr.get("date_key", ""),
+                        "staff_name": lr.get("staff_name", "Staff"),
+                        "role_title": lr.get("role_title", "Kitchen"),
+                        "shift": "",
+                        "action": "Checked Out" if (cout and cout != "—") else "Checked In",
+                        "event_time": cout if (cout and cout != "—") else cin,
+                        "check_in_time": cin,
+                        "check_out_time": cout,
+                        "duration": "",
+                        "timestamp": 0
+                    })
+
+        conn.close()
+        return jsonify({"status": "success", "history": history})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/ops/facility", methods=["GET", "POST"])
+def ops_facility():
+    """Get, log, or resolve dining hall facility maintenance issues."""
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
+        if request.method == "POST":
+            data = request.get_json(force=True) or {}
+            issue_id = str(data.get("id") or f"fac_{int(datetime.now().timestamp() * 1000)}")
+            cursor.execute('''
+                INSERT OR REPLACE INTO facility_issues (id, area, issue, priority, status, reported_at, timestamp)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            ''', (
+                issue_id,
+                data.get("area", "Main Dining Hall"),
+                data.get("issue", "General Maintenance"),
+                data.get("priority", "Normal"),
+                data.get("status", "Open"),
+                data.get("reported_at", datetime.now().strftime("%I:%M %p")),
+                int(data.get("timestamp") or (datetime.now().timestamp() * 1000))
+            ))
+            conn.commit()
+        cursor.execute("SELECT * FROM facility_issues ORDER BY timestamp DESC LIMIT 30")
+        rows = [dict(r) for r in cursor.fetchall()]
+        conn.close()
+        return jsonify({"status": "success", "issues": rows})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/payments/history", methods=["GET"])
+def get_payments_history():
+    """Return strictly separated PhonePe/Paytm UPI payment history and Manual Pay history."""
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
+        cursor.execute("SELECT id, token, customer_name, total, payment_method, payment_status, payment_channel, upi_ref, time, timestamp FROM live_orders ORDER BY timestamp DESC LIMIT 100")
+        rows = cursor.fetchall()
+        conn.close()
+
+        upi_history = []
+        manual_history = []
+        for r in rows:
+            d = dict(r)
+            ch = str(d.get("payment_channel") or "").lower()
+            pm = str(d.get("payment_method") or "").lower()
+            entry = {
+                "id": d["id"],
+                "token": d["token"],
+                "customerName": d["customer_name"],
+                "amount": d["total"],
+                "paymentMethod": d["payment_method"] or "Manual Pay",
+                "paymentStatus": d["payment_status"] or "Paid",
+                "upiRef": d.get("upi_ref") or "",
+                "time": d["time"],
+                "timestamp": d["timestamp"]
+            }
+            if ch == "upi" or any(k in pm for k in ["upi", "phonepe", "paytm"]):
+                upi_history.append(entry)
+            else:
+                manual_history.append(entry)
+
+        return jsonify({
+            "status": "success",
+            "upi_history": upi_history,
+            "manual_history": manual_history
+        })
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/payments/manual", methods=["POST"])
+def record_staff_manual_payment():
+    """Allow Kitchen Staff to record a manual payment directly."""
+    try:
+        data = request.get_json(force=True) or {}
+        customer_name = str(data.get("customerName") or data.get("customer_name") or "Walk-In Guest").strip() or "Walk-In Guest"
+        token = str(data.get("token") or f"#M-{int(datetime.now().timestamp()) % 90 + 10}").strip().upper()
+        if not token.startswith("#"):
+            token = "#" + token
+        amount = int(data.get("amount") or 0)
+        if amount <= 0:
+            return jsonify({"status": "error", "message": "Amount must be greater than 0"}), 400
+        payment_method = str(data.get("paymentMethod") or "Manual Cash").strip()
+        notes = str(data.get("notes") or "Staff Manual Entry").strip()
+        order_id = str(data.get("id") or f"man_{int(datetime.now().timestamp() * 1000)}")
+        time_str = datetime.now().strftime("%I:%M %p")
+        ts = int(datetime.now().timestamp() * 1000)
+
+        conn = sqlite3.connect(DB_PATH)
+        cursor = conn.cursor()
+        cursor.execute('''
+            INSERT OR REPLACE INTO live_orders (
+                id, token, user_id, username, customer_name, customer_year, customer_phone,
+                items, total, time, arrival_time, arrival_minutes, payment_method, payment_status,
+                payment_channel, upi_ref, counter_no, block_name, order_source, dish_ratings, status, timestamp
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ''', (
+            order_id, token, "staff_manual", "staff_manual", customer_name, notes, "",
+            json.dumps([{"dishId": "manual_entry", "name": notes, "qty": 1, "price": amount}]),
+            amount, time_str, time_str, 0, payment_method, "Paid",
+            "Manual Pay", "", "Counter 1", "Main Dining Complex", "Manual Staff", "{}", "Picked Up", ts
+        ))
+        conn.commit()
+        conn.close()
+        return jsonify({
+            "status": "success",
+            "payment": {
+                "id": order_id,
+                "token": token,
+                "customerName": customer_name,
+                "amount": amount,
+                "paymentMethod": payment_method,
+                "paymentStatus": "Paid",
+                "notes": notes,
+                "time": time_str,
+                "timestamp": ts
+            }
+        }), 201
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/payments/manual/<order_id>/mark-paid", methods=["POST"])
+def mark_manual_payment_paid(order_id):
+    """Mark a pending Pay at Counter manual order as Paid."""
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        cursor = conn.cursor()
+        cursor.execute("UPDATE live_orders SET payment_status = 'Paid' WHERE id = ? OR token = ?", (order_id, order_id))
+        conn.commit()
+        conn.close()
+        return jsonify({"status": "success", "order_id": order_id, "paymentStatus": "Paid"})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/menu", methods=["GET"])
+def get_custom_menu():
+    """Return staff-edited dishes, deleted dish IDs, and Today's Special config."""
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
+        cursor.execute("SELECT id, data, deleted FROM custom_dishes")
+        dishes = []
+        deleted_ids = []
+        for r in cursor.fetchall():
+            if r["deleted"]:
+                deleted_ids.append(r["id"])
+            else:
+                try:
+                    dishes.append(json.loads(r["data"]))
+                except Exception:
+                    pass
+        cursor.execute("SELECT value FROM site_settings WHERE key = 'todays_special'")
+        row = cursor.fetchone()
+        special = None
+        if row and row["value"]:
+            try:
+                special = json.loads(row["value"])
+            except Exception:
+                special = None
+        conn.close()
+        return jsonify({
+            "status": "success",
+            "dishes": dishes,
+            "deleted_ids": deleted_ids,
+            "todays_special": special
+        })
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/menu/dish", methods=["POST"])
+def save_custom_dish():
+    """Create or update any menu dish from the Staff Portal."""
+    try:
+        data = request.get_json(force=True) or {}
+        dish_id = str(data.get("id") or "").strip()
+        if not dish_id:
+            return jsonify({"status": "error", "message": "Dish id is required"}), 400
+        conn = sqlite3.connect(DB_PATH)
+        cursor = conn.cursor()
+        cursor.execute('''
+            INSERT OR REPLACE INTO custom_dishes (id, data, deleted, updated_at)
+            VALUES (?, ?, 0, ?)
+        ''', (dish_id, json.dumps(data), datetime.now().strftime("%Y-%m-%d %I:%M %p")))
+        conn.commit()
+        conn.close()
+        return jsonify({"status": "success", "dish": data})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/menu/dish/<dish_id>", methods=["DELETE"])
+def delete_custom_dish(dish_id):
+    """Remove a dish from the student menu."""
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        cursor = conn.cursor()
+        cursor.execute('''
+            INSERT OR REPLACE INTO custom_dishes (id, data, deleted, updated_at)
+            VALUES (?, '{}', 1, ?)
+        ''', (dish_id, datetime.now().strftime("%Y-%m-%d %I:%M %p")))
+        conn.commit()
+        conn.close()
+        return jsonify({"status": "success", "deleted_id": dish_id})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/menu/special", methods=["POST"])
+def save_todays_special():
+    """Save Staff edits to Today's Special banner and combo deal."""
+    try:
+        data = request.get_json(force=True) or {}
+        conn = sqlite3.connect(DB_PATH)
+        cursor = conn.cursor()
+        cursor.execute('''
+            INSERT OR REPLACE INTO site_settings (key, value)
+            VALUES ('todays_special', ?)
+        ''', (json.dumps(data),))
+        conn.commit()
+        conn.close()
+        return jsonify({"status": "success", "todays_special": data})
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
 

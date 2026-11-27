@@ -6,7 +6,8 @@
 
   <meta charset="UTF-8">
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
   <meta name="theme-color" content="#4f46e5">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -17,11 +18,13 @@
   <meta name="description"
     content="Savitha Canteen campus food ordering and AI demand prediction system developed by Parinitha.S (Lead Developer) &amp; Pranathi Kurpad (Web Developer).">
 
-  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=4">
 
-  <link rel="shortcut icon" href="assets/favicon.ico">
+  <link rel="shortcut icon" href="assets/favicon.ico?v=4">
 
-  <link rel="apple-touch-icon" href="assets/logo.png">
+  <link rel="apple-touch-icon" href="assets/logo.png?v=4">
+
+  <link rel="manifest" href="manifest.json">
 
   <link rel="stylesheet" href="css/style.css">
 
@@ -49,7 +52,7 @@
       <!-- Brand Logo -->
       <a href="#" class="brand" onclick="navigateToSection('about'); return false;"
         title="Savitha Canteen - Smart Campus Dining">
-        <img src="assets/logo.png" alt="Savitha Canteen Logo" class="brand-logo-img">
+        <img src="assets/logo.png?v=4" alt="Savitha Canteen Logo" class="brand-logo-img">
         <div class="brand-text-wrap">
           <div class="brand-title">Savitha <span>Canteen</span></div>
           <div class="brand-dev-badge">Official Campus Dining Portal</div>
@@ -77,10 +80,10 @@
           <span>👨‍🍳</span> Staff Portal
         </button>
         <!-- Quick Device Link: Scan QR to open on phones or other laptops -->
-        <button type="button" class="btn-network-qr-btn" onclick="openNetworkShareModal()"
-          title="Open website on your phone or other laptops"
-          style="background:linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border:1.5px solid #93c5fd; color:#1d4ed8; font-size:0.8rem; font-weight:800; padding:6px 12px; border-radius:999px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:transform 0.15s ease;">
-          <span>📱</span> <span class="hide-on-mobile-text">Phone / Share</span>
+        <button type="button" class="btn-network-qr-btn" id="btn-network-share" onclick="openNetworkShareModal()"
+          title="Open QR ID to scan on phones or other laptops"
+          style="background:linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border:1.5px solid #93c5fd; color:#1d4ed8; font-size:0.78rem; font-weight:800; padding:6px 11px; border-radius:999px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; flex-shrink:0;">
+          <span>📱</span> <span>QR ID</span>
         </button>
 
         <div id="user-auth-slot">
@@ -118,7 +121,7 @@
         <div class="hero-content" style="position:relative; z-index:2; max-width:760px; margin:0 auto;">
           <div class="hero-floating-badge"
             style="display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.32); padding:5px 16px; border-radius:999px; margin-bottom:12px; font-size:0.84rem; font-weight:700; color:#ffffff; backdrop-filter:blur(8px);">
-            <span>🏛️ Savitha University</span>
+            <span>🏛️ CBIT Canteen</span>
             <span>•</span>
             <span>Official Dining Services</span>
             <span>•</span>
@@ -230,7 +233,7 @@
                   <div class="dev-avatar-wrap" style="position:relative; width:88px; height:88px; min-width:88px;">
                     <img src="assets/parinitha.jpg" alt="Parinitha.S - Lead Developer &amp; Systems Architect"
                       style="width:88px; height:88px; border-radius:50%; object-fit:cover; border:3px solid #6366f1; box-shadow:0 4px 16px rgba(99, 102, 241, 0.28);"
-                      onerror="this.onerror=null; this.src='assets/logo.png';">
+                      onerror="this.onerror=null; this.src='assets/logo.png?v=4';">
                     <div class="dev-status-indicator" title="Verified Lead Developer"
                       style="position:absolute; bottom:2px; right:2px; background:#10b981; color:#fff; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:900; border:2.5px solid #ffffff;">
                       &#10003;</div>
@@ -273,7 +276,7 @@
                   <div class="dev-avatar-wrap" style="position:relative; width:88px; height:88px; min-width:88px;">
                     <img src="assets/pranathi.jpg" alt="Pranathi Kurpad - Web Developer &amp; Team Member"
                       style="width:88px; height:88px; border-radius:50%; object-fit:cover; border:3px solid #06b6d4; box-shadow:0 4px 16px rgba(6, 182, 212, 0.28);"
-                      onerror="this.onerror=null; this.src='assets/logo.png';">
+                      onerror="this.onerror=null; this.src='assets/logo.png?v=4';">
                     <div class="dev-status-indicator" title="Verified Web Developer"
                       style="position:absolute; bottom:2px; right:2px; background:#10b981; color:#fff; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:900; border:2.5px solid #ffffff;">
                       &#10003;</div>
@@ -320,7 +323,7 @@
           <span>⭐ Campus Dining Reviews</span>
         </div>
         <h2 class="section-main-heading">What Students &amp; Faculty Say</h2>
-        <p class="section-sub-heading">Real dining experiences and feedback from the Savitha University campus
+        <p class="section-sub-heading">Real dining experiences and feedback from the CBIT Canteen campus
           community.</p>
 
         <!-- Clean Filter Chips for Reviews -->
@@ -360,7 +363,8 @@
                         style="font-size:0.7rem; color:#10b981; background:#ecfdf5; border:1px solid #a7f3d0; padding:1px 6px; border-radius:999px; font-weight:700;">✓
                         Verified</span>
                     </div>
-                    <div style="font-size:0.78rem; font-weight:700; color:var(--primary); margin-top:2px;">🎓 Sem 4 • ECE</div>
+                    <div style="font-size:0.78rem; font-weight:700; color:var(--primary); margin-top:2px;">🎓 Sem 4 •
+                      ECE</div>
                   </div>
                 </div>
                 <div class="dish-stars-graphic"
@@ -397,7 +401,8 @@
                         style="font-size:0.7rem; color:#10b981; background:#ecfdf5; border:1px solid #a7f3d0; padding:1px 6px; border-radius:999px; font-weight:700;">✓
                         Verified</span>
                     </div>
-                    <div style="font-size:0.78rem; font-weight:700; color:var(--primary); margin-top:2px;">🎓 Sem 8 • Final Year IT</div>
+                    <div style="font-size:0.78rem; font-weight:700; color:var(--primary); margin-top:2px;">🎓 Sem 8 •
+                      Final Year IT</div>
                   </div>
                 </div>
                 <div class="dish-stars-graphic"
@@ -435,7 +440,8 @@
                         style="font-size:0.7rem; color:#10b981; background:#ecfdf5; border:1px solid #a7f3d0; padding:1px 6px; border-radius:999px; font-weight:700;">✓
                         Verified</span>
                     </div>
-                    <div style="font-size:0.78rem; font-weight:700; color:var(--primary); margin-top:2px;">🎓 Sem 6 • 3rd Year CSE</div>
+                    <div style="font-size:0.78rem; font-weight:700; color:var(--primary); margin-top:2px;">🎓 Sem 6 •
+                      3rd Year CSE</div>
                   </div>
                 </div>
                 <div class="dish-stars-graphic"
@@ -473,7 +479,8 @@
                         style="font-size:0.7rem; color:#10b981; background:#ecfdf5; border:1px solid #a7f3d0; padding:1px 6px; border-radius:999px; font-weight:700;">✓
                         Verified</span>
                     </div>
-                    <div style="font-size:0.78rem; font-weight:700; color:var(--primary); margin-top:2px;">🎓 Sem 8 • Mech</div>
+                    <div style="font-size:0.78rem; font-weight:700; color:var(--primary); margin-top:2px;">🎓 Sem 8 •
+                      Mech</div>
                   </div>
                 </div>
                 <div class="dish-stars-graphic"
@@ -524,7 +531,7 @@
 
         <!-- Official Brand Header -->
         <div class="simple-login-header" style="text-align:center; margin-bottom:20px;">
-          <img src="assets/logo.png" alt="Savitha Canteen Logo" class="login-brand-logo-img"
+          <img src="assets/logo.png?v=4" alt="Savitha Canteen Logo" class="login-brand-logo-img"
             style="width:58px; height:58px; border-radius:14px; margin-bottom:8px; box-shadow:0 4px 14px rgba(79, 70, 229, 0.25);">
           <h1 class="simple-login-title"
             style="font-size:1.45rem; font-weight:900; color:var(--text-main); margin-bottom:2px;">Savitha Canteen</h1>
@@ -551,15 +558,16 @@
         <div id="login-panel-student" class="login-panel">
 
           <!-- OFFICIAL STUDENT CANTEEN LOGIN FORM -->
-          <form id="student-signin-form" onsubmit="handlePortalStudentLogin(event); return false;" novalidate class="simple-login-form">
+          <form id="student-signin-form" onsubmit="handlePortalStudentLogin(event); return false;" novalidate
+            class="simple-login-form">
 
             <div class="simple-input-group" style="margin-bottom:14px; text-align:left;">
               <label for="login-student-name" class="simple-label"
                 style="display:block; font-size:0.86rem; font-weight:700; margin-bottom:5px; color:var(--text-main);">
                 Student Full Name
               </label>
-              <input type="text" id="login-student-name" class="simple-input" placeholder="Enter your full name (e.g. Rahul Sharma)"
-                autocomplete="name" required
+              <input type="text" id="login-student-name" class="simple-input"
+                placeholder="Enter your full name (e.g. Rahul Sharma)" autocomplete="name" required
                 style="width:100%; padding:11px 14px; border:1.5px solid var(--border); border-radius:10px; font-size:0.92rem; outline:none;"
                 onkeydown="if(event.key==='Enter'){handlePortalStudentLogin(event); return false;}">
             </div>
@@ -569,8 +577,8 @@
                 style="display:block; font-size:0.86rem; font-weight:700; margin-bottom:5px; color:var(--text-main);">
                 Mobile Phone Number
               </label>
-              <input type="tel" id="login-student-phone" class="simple-input" placeholder="10-digit mobile number" maxlength="10" required
-                autocomplete="tel"
+              <input type="tel" id="login-student-phone" class="simple-input" placeholder="10-digit mobile number"
+                maxlength="10" required autocomplete="tel"
                 style="width:100%; padding:11px 14px; border:1.5px solid var(--border); border-radius:10px; font-size:0.92rem; outline:none;"
                 onkeydown="if(event.key==='Enter'){handlePortalStudentLogin(event); return false;}">
             </div>
@@ -600,8 +608,10 @@
               <span>🎓</span> Enter Canteen &amp; Order
             </button>
 
-            <div style="text-align:center; margin-top:14px; font-size:0.82rem; color:var(--text-muted); line-height:1.4;">
-              🔒 <strong>Private &amp; Secure:</strong> Login simply with your Name and Phone. All orders and tokens are isolated to your account.
+            <div
+              style="text-align:center; margin-top:14px; font-size:0.82rem; color:var(--text-muted); line-height:1.4;">
+              🔒 <strong>Private &amp; Secure:</strong> Login simply with your Name and Phone. All orders and tokens are
+              isolated to your account.
             </div>
           </form>
 
@@ -668,20 +678,20 @@
           style="background:linear-gradient(135deg, #fffbeb 0%, #fef3c7 60%, #ede9fe 100%); border:1.5px solid #f59e0b; border-radius:14px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; box-shadow:0 4px 14px rgba(245, 158, 11, 0.12);">
           <div style="flex:1;">
             <div style="display:flex; align-items:center; gap:6px; margin-bottom:3px;">
-              <span
+              <span id="special-banner-badge"
                 style="background:#ea580c; color:#fff; font-size:0.68rem; font-weight:800; padding:2px 8px; border-radius:999px; text-transform:uppercase;">🔥
                 Today's Special</span>
-              <span
+              <span id="special-banner-save"
                 style="font-size:0.75rem; color:#15803d; font-weight:800; background:#dcfce7; padding:2px 6px; border-radius:4px;">Save
                 34%</span>
             </div>
-            <div style="font-size:0.95rem; font-weight:900; color:#1e1b4b; line-height:1.2;">Royal Dum Biryani Combo
+            <div id="special-banner-title" style="font-size:0.95rem; font-weight:900; color:#1e1b4b; line-height:1.2;">Royal Dum Biryani Combo
             </div>
-            <div style="font-size:0.76rem; color:#64748b; margin:2px 0 6px 0;">Biryani Bowl + Pakoda + Chilled Lime Soda
+            <div id="special-banner-desc" style="font-size:0.76rem; color:#64748b; margin:2px 0 6px 0;">Biryani Bowl + Pakoda + Chilled Lime Soda
             </div>
             <div style="display:flex; align-items:baseline; gap:8px;">
-              <span style="font-size:1.35rem; font-weight:900; color:#ea580c;">₹99</span>
-              <span style="font-size:0.85rem; color:#94a3b8; text-decoration:line-through; font-weight:700;">₹149</span>
+              <span id="special-banner-price" style="font-size:1.35rem; font-weight:900; color:#ea580c;">₹99</span>
+              <span id="special-banner-orig-price" style="font-size:0.85rem; color:#94a3b8; text-decoration:line-through; font-weight:700;">₹149</span>
               <button type="button" class="btn-add-special" id="btn-add-special-deal" onclick="addTodaysSpecialToCart()"
                 style="padding:6px 14px; font-size:0.82rem; margin-left:auto;">
                 <span>🛒</span> Add @ ₹99
@@ -690,7 +700,7 @@
           </div>
           <div
             style="width:72px; height:72px; min-width:72px; border-radius:12px; overflow:hidden; border:2px solid #ffffff; box-shadow:0 3px 10px rgba(0,0,0,0.1);">
-            <img src="assets/veg_biryani.jpg" alt="Today's Special Biryani Combo for ₹99"
+            <img id="special-banner-img" src="assets/veg_biryani.jpg" alt="Today's Special Biryani Combo for ₹99"
               style="width:100%; height:100%; object-fit:cover;">
           </div>
         </div>
@@ -702,7 +712,8 @@
             <div style="display:flex; align-items:center; gap:6px;">
               <span style="font-size:1.2rem;">🎟️</span>
               <div>
-                <span style="font-size:0.88rem; font-weight:800; color:var(--text-main);">10th Order: Free Drink or Snack! ☕</span>
+                <span style="font-size:0.88rem; font-weight:800; color:var(--text-main);">10th Order: Free Drink or
+                  Snack! ☕</span>
                 <span
                   style="font-size:0.72rem; color:var(--primary); font-weight:700; background:#e0e7ff; padding:1px 6px; border-radius:4px; margin-left:4px;">CODE:
                   FREE10</span>
@@ -718,7 +729,8 @@
           <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:6px 10px;">
             <div style="display:flex; justify-content:space-between; font-size:0.76rem; margin-bottom:4px;">
               <span id="stamp-progress-text"><strong>0 / 10</strong> Orders Placed</span>
-              <span id="stamp-reward-hint" style="color:var(--primary); font-weight:700;">10 orders to Free Small Item (Drink/Snack) ☕</span>
+              <span id="stamp-reward-hint" style="color:var(--primary); font-weight:700;">10 orders to Free Small Item
+                (Drink/Snack) ☕</span>
             </div>
             <div class="stamp-progress-bar-wrap" style="height:6px; margin:0; background:#e2e8f0; border-radius:999px;">
               <div class="stamp-progress-fill" id="stamp-progress-fill"
@@ -731,21 +743,52 @@
 
           <!-- Fair Canteen Coupon & Reward Policy Notice -->
           <div style="padding-top:4px;">
-            <div style="font-size:0.76rem; color:var(--text-muted); display:flex; align-items:center; gap:5px; flex-wrap:wrap; line-height:1.4;">
-              <span>💡 <strong>Canteen Reward Policy:</strong> 10th order unlocks a Free Small Item (Beverage/Snack up to ₹35). Promo coupons are earned on lucky orders &amp; milestones (limit 1 coupon redemption per day).</span>
+            <div
+              style="font-size:0.76rem; color:var(--text-muted); display:flex; align-items:center; gap:5px; flex-wrap:wrap; line-height:1.4;">
+              <span>💡 <strong>Canteen Reward Policy:</strong> 10th order unlocks a Free Small Item (Beverage/Snack up
+                to ₹35). Promo coupons are earned on lucky orders &amp; milestones (limit 1 coupon redemption per
+                day).</span>
             </div>
           </div>
         </div>
       </div>
 
+      <!-- Clean Food Search Bar + Category Filter Bar -->
+      <div class="menu-search-row">
+        <div class="menu-search-input-wrap">
+          <span class="menu-search-icon">🔍</span>
+          <input type="text" id="menu-search-input" class="menu-search-input"
+            placeholder="Search food (Biryani, Dosa, Coffee...)"
+            oninput="handleMenuSearch(this.value)"
+            onkeydown="if(event.key==='Enter'){executeMenuSearch(); return false;}">
+          <button type="button" id="menu-search-clear-btn" class="menu-search-clear" onclick="clearMenuSearch()"
+            style="display:none;" aria-label="Clear search" title="Clear search">✕</button>
+        </div>
+        <button type="button" id="menu-search-btn" class="menu-search-btn" onclick="executeMenuSearch()">
+          <span>🔍</span> Search
+        </button>
+      </div>
+
       <!-- Clean Category Filter Bar -->
-      <div class="category-bar">
-        <button type="button" class="category-pill active" onclick="filterCategory('all', this)">🌟 All Dishes</button>
-        <button type="button" class="category-pill" onclick="filterCategory('lunch', this)">🍛 Lunch &amp;
-          Meals</button>
-        <button type="button" class="category-pill" onclick="filterCategory('breakfast', this)">🥞 Breakfast</button>
-        <button type="button" class="category-pill" onclick="filterCategory('snacks', this)">☕ Snacks &amp;
-          Drinks</button>
+      <div class="category-bar" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="category-pill active" onclick="filterCategory('all', this)">🌟 All Dishes</button>
+          <button type="button" class="category-pill" onclick="filterCategory('lunch', this)">🍛 Lunch &amp;
+            Meals</button>
+          <button type="button" class="category-pill" onclick="filterCategory('breakfast', this)">🥞 Breakfast</button>
+          <button type="button" class="category-pill" onclick="filterCategory('snacks', this)">☕ Snacks &amp;
+            Drinks</button>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <select id="campus-block-select" class="campus-block-select" onchange="setSelectedBlock(this.value)" aria-label="Select Campus Canteen Block" style="font-size:0.78rem; padding:5px 10px;">
+            <option value="Main Dining Complex">📍 Main Canteen</option>
+            <option value="Block B Express Kiosk">📍 Block B Kiosk</option>
+            <option value="Hostel Night Canteen">📍 Night Canteen</option>
+          </select>
+          <button type="button" class="alert-toggle-pill" id="btn-toggle-alerts" onclick="toggleOrderAlerts()" title="Order Ready Alerts" style="font-size:0.76rem; padding:5px 10px;">
+            <span id="alert-toggle-icon">🔔</span> <span id="alert-toggle-text">Alerts</span>
+          </button>
+        </div>
       </div>
 
       <!-- Dishes Grid -->
@@ -780,6 +823,7 @@
       <!-- Manager Navigation Tabs (Simple 2 Tabs) -->
 
       <div
+        class="manager-header-bar"
         style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px; border-bottom:1px solid var(--border); padding-bottom:12px;">
 
         <div>
@@ -793,7 +837,7 @@
 
 
 
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <div id="manager-tabs-strip" class="manager-tabs-strip" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
 
           <button type="button" class="clickable-pill" onclick="navigateToSection('about')" title="Back to About">
 
@@ -809,6 +853,9 @@
 
           </button>
 
+          <button type="button" class="clickable-pill" id="subtab-pos-btn"
+            onclick="switchManagerTab('pos')">🧾 Counter POS</button>
+
           <button type="button" class="clickable-pill" id="subtab-inventory-btn"
             onclick="switchManagerTab('inventory')">
             📦 Inventory &amp; Stock <span id="inv-low-stock-badge"
@@ -821,8 +868,17 @@
           <button type="button" class="clickable-pill" id="subtab-pnl-btn" onclick="switchManagerTab('pnl')">💰 Profit
             &amp; Loss (Weekly)</button>
 
+          <button type="button" class="clickable-pill" id="subtab-payments-btn" onclick="switchManagerTab('payments')">💳 Payment History</button>
+
+          <button type="button" class="clickable-pill" id="subtab-ops-btn" onclick="switchManagerTab('ops')">📋 Checklist &amp; Ops</button>
+
           <button type="button" class="clickable-pill" id="subtab-pwd-btn" onclick="switchManagerTab('pwd')">🔐 Staff
             Password</button>
+
+          <button type="button" class="clickable-pill" onclick="openDisplayMode()"
+            style="background:#0f172a; color:#f8fafc; border-color:#334155;" title="Launch Full-Screen TV Token & Menu Board">
+            📺 TV Board
+          </button>
 
         </div>
 
@@ -836,7 +892,7 @@
 
         <!-- Quick Token Verification -->
 
-        <div class="manager-card"
+        <div class="manager-card quick-token-handover-card"
           style="margin-bottom:16px; background:linear-gradient(135deg, #f5f3ff 0%, #eef2ff 100%); border:1.5px solid #c7d2fe;">
 
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -850,14 +906,14 @@
 
             </div>
 
-            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <div class="quick-token-input-row" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
 
-              <input type="text" id="mgr-token-search-input" placeholder="Enter Token (e.g. A-14)"
+              <input type="text" id="mgr-token-search-input" placeholder="Token (e.g. A-014)"
                 style="padding:8px 12px; border-radius:8px; border:1.5px solid #a5b4fc; font-weight:700; font-size:0.9rem; outline:none; text-transform:uppercase; max-width:180px;"
                 onkeydown="if(event.key==='Enter') confirmTokenInKitchen()">
 
               <button type="button" class="btn-calc" onclick="confirmTokenInKitchen()"
-                style="background:#4f46e5; padding:8px 16px; font-size:0.88rem;">
+                style="background:#4f46e5; padding:8px 16px; font-size:0.88rem; white-space:nowrap;">
 
                 <span>✓</span> Hand Over
 
@@ -885,7 +941,7 @@
 
             </div>
 
-            <div style="display:flex; gap:6px;">
+            <div class="live-filter-row" style="display:flex; gap:6px;">
 
               <button type="button" class="clickable-pill active" id="order-filter-all"
                 onclick="filterLiveOrders('all', this)">All</button>
@@ -919,43 +975,64 @@
 
       <!-- Tab 2: Cooking Portions & AI Estimation -->
 
-            <!-- Tab: Kitchen Inventory & Stock Monitoring -->
+      <!-- Tab: Kitchen Inventory & Stock Monitoring -->
       <div id="manager-pane-inventory" style="display:none;">
+        <!-- Inventory Sub-Switcher: Finished Dishes vs Centralized Raw Store -->
+        <div style="display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="clickable-pill active" id="inv-subtab-dishes-btn"
+            onclick="switchInventorySubTab('dishes', this)">🍽️ Finished Dishes (24)</button>
+          <button type="button" class="clickable-pill" id="inv-subtab-raw-btn"
+            onclick="switchInventorySubTab('raw', this)">🌾 Raw Ingredient Store &amp; AI BOM</button>
+        </div>
+
+        <div id="inventory-dishes-pane">
         <!-- Top Metrics Cards -->
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:16px;">
-          <div class="manager-card" style="padding:14px 16px; border-left:4px solid var(--primary); background:#ffffff;">
-            <div style="font-size:0.78rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">📦 Total Items</div>
-            <div id="inv-stat-total" style="font-size:1.8rem; font-weight:900; color:var(--text-main); margin-top:4px;">24</div>
+        <div
+          style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:16px;">
+          <div class="manager-card"
+            style="padding:14px 16px; border-left:4px solid var(--primary); background:#ffffff;">
+            <div style="font-size:0.78rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">📦 Total
+              Items</div>
+            <div id="inv-stat-total" style="font-size:1.8rem; font-weight:900; color:var(--text-main); margin-top:4px;">
+              24</div>
             <div style="font-size:0.75rem; color:var(--text-muted);">Active dishes on menu</div>
           </div>
           <div class="manager-card" style="padding:14px 16px; border-left:4px solid #10b981; background:#ffffff;">
-            <div style="font-size:0.78rem; font-weight:800; color:#059669; text-transform:uppercase;">🟢 In Stock &amp; Available</div>
-            <div id="inv-stat-instock" style="font-size:1.8rem; font-weight:900; color:#059669; margin-top:4px;">24</div>
+            <div style="font-size:0.78rem; font-weight:800; color:#059669; text-transform:uppercase;">🟢 In Stock &amp;
+              Available</div>
+            <div id="inv-stat-instock" style="font-size:1.8rem; font-weight:900; color:#059669; margin-top:4px;">24
+            </div>
             <div style="font-size:0.75rem; color:var(--text-muted);">Ready to serve students</div>
           </div>
           <div class="manager-card" style="padding:14px 16px; border-left:4px solid #f59e0b; background:#ffffff;">
-            <div style="font-size:0.78rem; font-weight:800; color:#d97706; text-transform:uppercase;">🟡 Low Stock Alert</div>
-            <div id="inv-stat-lowstock" style="font-size:1.8rem; font-weight:900; color:#d97706; margin-top:4px;">0</div>
+            <div style="font-size:0.78rem; font-weight:800; color:#d97706; text-transform:uppercase;">🟡 Low Stock Alert
+            </div>
+            <div id="inv-stat-lowstock" style="font-size:1.8rem; font-weight:900; color:#d97706; margin-top:4px;">0
+            </div>
             <div style="font-size:0.75rem; color:var(--text-muted);">&lt; 10 portions remaining</div>
           </div>
           <div class="manager-card" style="padding:14px 16px; border-left:4px solid #ef4444; background:#ffffff;">
-            <div style="font-size:0.78rem; font-weight:800; color:#dc2626; text-transform:uppercase;">🔴 Sold Out / Depleted</div>
+            <div style="font-size:0.78rem; font-weight:800; color:#dc2626; text-transform:uppercase;">🔴 Sold Out /
+              Depleted</div>
             <div id="inv-stat-soldout" style="font-size:1.8rem; font-weight:900; color:#dc2626; margin-top:4px;">0</div>
             <div style="font-size:0.75rem; color:var(--text-muted);">Blocked on student menu</div>
           </div>
         </div>
 
         <!-- Low Stock Warning Alert Banner -->
-        <div id="inv-warning-banner" style="display:none; background:#fffbeb; border:1.5px solid #fde68a; border-radius:12px; padding:12px 16px; margin-bottom:16px;">
+        <div id="inv-warning-banner"
+          style="display:none; background:#fffbeb; border:1.5px solid #fde68a; border-radius:12px; padding:12px 16px; margin-bottom:16px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <div style="display:flex; align-items:center; gap:8px;">
               <span style="font-size:1.3rem;">⚠️</span>
               <div>
                 <strong style="color:#b45309; font-size:0.92rem;">Kitchen Inventory Alert</strong>
-                <p id="inv-warning-text" style="color:#92400e; font-size:0.82rem; margin:2px 0 0 0;">Some items are running low on prepared stock.</p>
+                <p id="inv-warning-text" style="color:#92400e; font-size:0.82rem; margin:2px 0 0 0;">Some items are
+                  running low on prepared stock.</p>
               </div>
             </div>
-            <button type="button" class="btn-calc" onclick="restockAll(20)" style="padding:6px 14px; font-size:0.82rem; background:#d97706;">
+            <button type="button" class="btn-calc" onclick="restockAll(20)"
+              style="padding:6px 14px; font-size:0.82rem; background:#d97706;">
               ⚡ Restock All (+20 Portions)
             </button>
           </div>
@@ -972,23 +1049,43 @@
             </div>
             <!-- Category and Status filter pills -->
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <button type="button" class="clickable-pill active inv-filter-pill" onclick="filterInventoryCategory('all', this)" style="font-size:0.78rem; padding:5px 10px;">All</button>
-              <button type="button" class="clickable-pill inv-filter-pill" onclick="filterInventoryCategory('lunch', this)" style="font-size:0.78rem; padding:5px 10px;">🍛 Lunch</button>
-              <button type="button" class="clickable-pill inv-filter-pill" onclick="filterInventoryCategory('breakfast', this)" style="font-size:0.78rem; padding:5px 10px;">🥞 Breakfast</button>
-              <button type="button" class="clickable-pill inv-filter-pill" onclick="filterInventoryCategory('snacks', this)" style="font-size:0.78rem; padding:5px 10px;">☕ Snacks</button>
-              <button type="button" class="clickable-pill inv-filter-pill" onclick="filterInventoryStatus('low_stock', this)" style="font-size:0.78rem; padding:5px 10px; color:#d97706;">🟡 Low Stock</button>
-              <button type="button" class="clickable-pill inv-filter-pill" onclick="filterInventoryStatus('out_of_stock', this)" style="font-size:0.78rem; padding:5px 10px; color:#dc2626;">🔴 Sold Out</button>
-              <button type="button" class="btn-calc" onclick="restockAll(25)" style="font-size:0.78rem; padding:5px 12px; background:var(--primary); margin-left:4px;">⚡ Restock All (+25)</button>
+              <button type="button" class="clickable-pill active inv-filter-pill"
+                onclick="filterInventoryCategory('all', this)" style="font-size:0.78rem; padding:5px 10px;">All</button>
+              <button type="button" class="clickable-pill inv-filter-pill"
+                onclick="filterInventoryCategory('lunch', this)" style="font-size:0.78rem; padding:5px 10px;">🍛
+                Lunch</button>
+              <button type="button" class="clickable-pill inv-filter-pill"
+                onclick="filterInventoryCategory('breakfast', this)" style="font-size:0.78rem; padding:5px 10px;">🥞
+                Breakfast</button>
+              <button type="button" class="clickable-pill inv-filter-pill"
+                onclick="filterInventoryCategory('snacks', this)" style="font-size:0.78rem; padding:5px 10px;">☕
+                Snacks</button>
+              <button type="button" class="clickable-pill inv-filter-pill"
+                onclick="filterInventoryStatus('low_stock', this)"
+                style="font-size:0.78rem; padding:5px 10px; color:#d97706;">🟡 Low Stock</button>
+              <button type="button" class="clickable-pill inv-filter-pill"
+                onclick="filterInventoryStatus('out_of_stock', this)"
+                style="font-size:0.78rem; padding:5px 10px; color:#dc2626;">🔴 Sold Out</button>
+              <button type="button" class="btn-calc" onclick="restockAll(25)"
+                style="font-size:0.78rem; padding:5px 12px; background:var(--primary); margin-left:4px;">⚡ Restock All
+                (+25)</button>
+              <button type="button" class="btn-calc" onclick="openEditSpecialModal()"
+                style="font-size:0.78rem; padding:5px 12px; background:#ea580c;">🌟 Edit Today's Special</button>
+              <button type="button" class="btn-calc" onclick="openAddNewDishModal()"
+                style="font-size:0.78rem; padding:5px 12px; background:#059669;">➕ Add New Dish</button>
             </div>
           </div>
         </div>
 
         <!-- Inventory List / Table -->
         <div class="manager-card" style="padding:0; overflow:hidden;">
-          <div style="padding:14px 18px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+          <div
+            style="padding:14px 18px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
             <div>
-              <h3 style="font-size:1.05rem; font-weight:800; color:var(--text-main); margin:0;">Live Item Stock &amp; Portions Monitoring</h3>
-              <p style="font-size:0.8rem; color:var(--text-muted); margin:2px 0 0 0;">Adjust portions in real time. Items marked Sold Out will automatically be blocked on student menus.</p>
+              <h3 style="font-size:1.05rem; font-weight:800; color:var(--text-main); margin:0;">Live Item Stock &amp;
+                Portions Monitoring</h3>
+              <p style="font-size:0.8rem; color:var(--text-muted); margin:2px 0 0 0;">Adjust portions in real time.
+                Items marked Sold Out will automatically be blocked on student menus.</p>
             </div>
           </div>
           <div style="overflow-x:auto;">
@@ -1007,6 +1104,42 @@
                 <!-- Populated dynamically by app.js -->
               </tbody>
             </table>
+          </div>
+        </div>
+        </div><!-- /#inventory-dishes-pane -->
+
+        <!-- Raw Material Store & AI BOM Sub-Pane -->
+        <div id="inventory-raw-store-pane" style="display:none;">
+          <div class="manager-card" style="margin-bottom:16px; background:linear-gradient(135deg, #ecfeff 0%, #eef2ff 100%); border:1.5px solid #a5f3fc;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div>
+                <h3 style="font-size:1.05rem; font-weight:800; color:#0f172a; margin:0;">🌾 Centralized Raw Store &amp; AI Bill of Materials (BOM)</h3>
+                <p style="font-size:0.82rem; color:#475569; margin:3px 0 0 0;">Live raw ingredient reserves mapped automatically against today's Random Forest cooking portion forecasts.</p>
+              </div>
+              <button type="button" class="btn-calc" onclick="restockAllRawIngredients()" style="padding:7px 14px; font-size:0.82rem; background:#0284c7;">
+                ⚡ Replenish Low Ingredients
+              </button>
+            </div>
+          </div>
+
+          <div class="manager-card" style="padding:0; overflow:hidden;">
+            <div style="overflow-x:auto;">
+              <table class="pnl-table" style="width:100%; border-collapse:collapse; min-width:680px;">
+                <thead>
+                  <tr style="background:#f8fafc; border-bottom:1.5px solid var(--border); text-align:left;">
+                    <th style="padding:12px 16px;">Raw Material</th>
+                    <th style="padding:12px 14px;">Current Store Stock</th>
+                    <th style="padding:12px 14px;">AI Daily Need (Est.)</th>
+                    <th style="padding:12px 14px;">Reorder Threshold</th>
+                    <th style="padding:12px 14px;">Status</th>
+                    <th style="padding:12px 16px; text-align:right;">Quick Restock</th>
+                  </tr>
+                </thead>
+                <tbody id="raw-inventory-table-body">
+                  <!-- Populated dynamically by app.js -->
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -1519,8 +1652,305 @@
 
       </div>
 
+      <!-- Tab: Walk-In Retail Billing POS & Printable KOT -->
+      <div id="manager-pane-pos" style="display:none;">
+        <div class="pos-layout-grid">
+          <!-- Left: Fast Tap Menu Grid -->
+          <div class="manager-card" style="padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
+              <div>
+                <h2 style="font-size:1.15rem; font-weight:800; color:var(--text-main); margin:0;">🧾 Walk-In Counter Billing POS</h2>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin:2px 0 0 0;">1-tap counter billing for walk-in students. Auto-generates token &amp; KOT.</p>
+              </div>
+              <input type="text" id="pos-search-input" class="input-field" placeholder="🔍 Search dish..." oninput="renderPOSMenu()" style="max-width:210px; padding:7px 12px; font-size:0.85rem;">
+            </div>
+            <div id="pos-menu-grid" class="pos-menu-grid">
+              <!-- Populated dynamically by app.js -->
+            </div>
+          </div>
 
+          <!-- Right: Current Walk-In Ticket -->
+          <div class="manager-card" style="padding:16px; display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px;">
+              <h3 style="font-size:1.05rem; font-weight:800; margin:0; color:var(--text-main);">Current Counter Bill</h3>
+              <button type="button" onclick="clearPOSCart()" style="background:#fee2e2; color:#dc2626; border:none; border-radius:6px; padding:4px 10px; font-size:0.75rem; font-weight:800; cursor:pointer;">Clear</button>
+            </div>
 
+            <div id="pos-cart-items" style="min-height:140px; max-height:240px; overflow-y:auto;">
+              <!-- Populated dynamically by app.js -->
+            </div>
+
+            <div style="border-top:1px dashed var(--border); padding-top:10px; display:flex; justify-content:space-between; font-size:1.1rem; font-weight:900;">
+              <span>Bill Total</span>
+              <span id="pos-cart-total" style="color:var(--primary);">₹0</span>
+            </div>
+
+            <div style="display:grid; gap:8px;">
+              <input type="text" id="pos-customer-name" class="input-field" placeholder="Student Name or ID (optional)" style="padding:8px 10px; font-size:0.85rem;">
+              <select id="pos-payment-method" class="input-field" style="padding:8px 10px; font-size:0.85rem;">
+                <option value="Cash">💵 Cash Received at Counter</option>
+                <option value="UPI">📱 UPI QR Scan</option>
+                <option value="Meal Card">💳 Campus Meal Card Scan</option>
+              </select>
+            </div>
+
+            <button type="button" class="btn-calc" onclick="checkoutPOSOrder()" style="width:100%; padding:12px; font-size:0.95rem;">
+              <span>🖨️</span> Generate Token &amp; Print KOT
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Daily FSSAI Checklist, Staff Attendance & Facility Management -->
+      <div id="manager-pane-ops" style="display:none;">
+        <div class="ops-grid">
+          <!-- Card 1: Daily FSSAI & Kitchen Digital Checklist -->
+          <div class="manager-card" style="padding:18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <div>
+                <h3 style="font-size:1.08rem; font-weight:800; margin:0; color:var(--text-main);">📋 Daily FSSAI &amp; Hygiene Checklist</h3>
+                <p style="font-size:0.78rem; color:var(--text-muted); margin:2px 0 0 0;">Assign tasks &amp; log daily kitchen opening, prep &amp; closing.</p>
+              </div>
+              <span id="ops-checklist-progress" style="background:#dcfce7; color:#15803d; font-size:0.78rem; font-weight:800; padding:4px 10px; border-radius:999px;">0 / 6 Done</span>
+            </div>
+
+            <!-- Add Checklist Item with Assigned Person -->
+            <form id="ops-add-checklist-form" onsubmit="addChecklistTask(event)"
+              style="display:grid; grid-template-columns:1.4fr 0.9fr 0.9fr auto; gap:6px; margin-bottom:12px;">
+              <input type="text" id="chk-task-input" class="input-field" placeholder="New checklist task..." required style="padding:6px 8px; font-size:0.8rem;">
+              <input type="text" id="chk-person-input" class="input-field" placeholder="Assigned person" required style="padding:6px 8px; font-size:0.8rem;">
+              <input type="text" id="chk-shift-input" class="input-field" placeholder="Time (e.g. 5:00 PM)" style="padding:6px 8px; font-size:0.8rem;">
+              <button type="submit" class="btn-calc" style="padding:6px 12px; font-size:0.8rem;">+ Add</button>
+            </form>
+
+            <div id="ops-checklist-list" style="display:grid; gap:8px;">
+              <!-- Populated dynamically by app.js -->
+            </div>
+          </div>
+
+          <!-- Card 2: Smart Staff Shift Attendance (Check-In & Check-Out Details) -->
+          <div class="manager-card" style="padding:18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <div>
+                <h3 style="font-size:1.08rem; font-weight:800; margin:0; color:var(--text-main);">🪪 Worker Check-In &amp; Check-Out</h3>
+                <p style="font-size:0.78rem; color:var(--text-muted); margin:2px 0 0 0;">Add workers, track exact check-in/check-out times &amp; shift hours.</p>
+              </div>
+              <span id="ops-attendance-summary" style="background:#eef2ff; color:#4338ca; font-size:0.78rem; font-weight:800; padding:4px 10px; border-radius:999px;">0 On Duty</span>
+            </div>
+
+            <!-- Add Worker Form -->
+            <form id="ops-add-worker-form" onsubmit="addStaffWorker(event)"
+              style="display:grid; grid-template-columns:1.1fr 1fr 0.8fr auto; gap:6px; margin-bottom:12px;">
+              <input type="text" id="stf-name-input" class="input-field" placeholder="Worker name" required style="padding:6px 8px; font-size:0.8rem;">
+              <input type="text" id="stf-role-input" class="input-field" placeholder="Role / Counter" required style="padding:6px 8px; font-size:0.8rem;">
+              <input type="text" id="stf-shift-input" class="input-field" placeholder="Shift (e.g. 7AM–3PM)" style="padding:6px 8px; font-size:0.8rem;">
+              <button type="submit" class="btn-calc" style="padding:6px 12px; font-size:0.8rem;">+ Worker</button>
+            </form>
+
+            <div id="ops-attendance-list" style="display:grid; gap:8px;">
+              <!-- Populated dynamically by app.js -->
+            </div>
+
+            <!-- Detailed Check-In / Check-Out Log -->
+            <div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--border);">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">
+                <span style="font-size:0.76rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">
+                  🕒 Today's Check-In / Check-Out Log
+                </span>
+                <button type="button" onclick="document.getElementById('ops-attendance-history-card')?.scrollIntoView({behavior:'smooth', block:'start'})"
+                  style="background:#eef2ff; color:#4338ca; border:1px solid #c7d2fe; border-radius:6px; padding:3px 9px; font-size:0.72rem; font-weight:800; cursor:pointer;">
+                  📜 Full History ↓
+                </button>
+              </div>
+              <div id="ops-attendance-log" style="display:grid; gap:5px; max-height:140px; overflow-y:auto;">
+                <!-- Populated dynamically by app.js -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Complete Staff Check-In & Check-Out History Card -->
+        <div id="ops-attendance-history-card" class="manager-card" style="margin-top:16px; padding:18px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <div>
+              <h3 style="font-size:1.08rem; font-weight:800; margin:0; color:var(--text-main);">📜 Staff Check-In &amp; Check-Out History</h3>
+              <p style="font-size:0.78rem; color:var(--text-muted); margin:2px 0 0 0;">Complete multi-day log of every worker's check-in time, check-out time &amp; shift hours.</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span id="att-hist-summary" style="background:#f1f5f9; color:#334155; font-size:0.76rem; font-weight:800; padding:4px 10px; border-radius:999px;">0 Records</span>
+              <button type="button" onclick="refreshAttendanceHistory()" class="btn-outline" style="padding:5px 10px; font-size:0.76rem; font-weight:700;">🔄 Refresh</button>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center;">
+            <input type="text" id="att-hist-search" class="input-field" placeholder="🔍 Filter by worker name or role..." oninput="renderAttendanceHistoryTable()" style="flex:1; min-width:180px; padding:7px 10px; font-size:0.82rem;">
+            <input type="date" id="att-hist-date" class="input-field" onchange="renderAttendanceHistoryTable()" style="max-width:155px; padding:7px 10px; font-size:0.82rem;" title="Filter by date">
+            <select id="att-hist-action" class="input-field" onchange="renderAttendanceHistoryTable()" style="max-width:145px; padding:7px 10px; font-size:0.82rem;">
+              <option value="all">All Actions</option>
+              <option value="Checked In">🟢 Checked In</option>
+              <option value="Checked Out">🔴 Checked Out</option>
+            </select>
+            <button type="button" onclick="resetAttendanceHistoryFilters()" style="background:#f8fafc; border:1px solid #cbd5e1; color:#475569; border-radius:8px; padding:7px 11px; font-size:0.78rem; font-weight:700; cursor:pointer;">Clear</button>
+          </div>
+
+          <div style="overflow-x:auto; max-height:310px; overflow-y:auto; border:1px solid var(--border); border-radius:10px;">
+            <table style="width:100%; border-collapse:collapse; font-size:0.83rem; text-align:left;">
+              <thead style="position:sticky; top:0; background:#f8fafc; border-bottom:1px solid var(--border); z-index:2;">
+                <tr>
+                  <th style="padding:10px 12px; font-weight:800; color:var(--text-muted); font-size:0.74rem; text-transform:uppercase;">Date</th>
+                  <th style="padding:10px 12px; font-weight:800; color:var(--text-muted); font-size:0.74rem; text-transform:uppercase;">Staff Member</th>
+                  <th style="padding:10px 12px; font-weight:800; color:var(--text-muted); font-size:0.74rem; text-transform:uppercase;">Role &amp; Shift</th>
+                  <th style="padding:10px 12px; font-weight:800; color:var(--text-muted); font-size:0.74rem; text-transform:uppercase;">Status</th>
+                  <th style="padding:10px 12px; font-weight:800; color:var(--text-muted); font-size:0.74rem; text-transform:uppercase;">Check In</th>
+                  <th style="padding:10px 12px; font-weight:800; color:var(--text-muted); font-size:0.74rem; text-transform:uppercase;">Check Out</th>
+                  <th style="padding:10px 12px; font-weight:800; color:var(--text-muted); font-size:0.74rem; text-transform:uppercase;">Hours</th>
+                </tr>
+              </thead>
+              <tbody id="ops-attendance-history-tbody">
+                <!-- Populated dynamically by app.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Card 3: Dining Hall Facility & Maintenance Tracker -->
+        <div class="manager-card" style="margin-top:16px; padding:18px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <div>
+              <h3 style="font-size:1.08rem; font-weight:800; margin:0; color:var(--text-main);">🛠️ Dining Facility &amp; Maintenance Log</h3>
+              <p style="font-size:0.78rem; color:var(--text-muted); margin:2px 0 0 0;">Report and resolve dining hall cleanup, water cooler, or kitchen equipment issues.</p>
+            </div>
+          </div>
+          <form onsubmit="submitFacilityIssue(event)" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+            <select id="facility-area-input" class="input-field" style="max-width:190px; padding:8px 10px; font-size:0.85rem;">
+              <option value="Main Dining Hall">Main Dining Hall</option>
+              <option value="Counter 1–4 Pickup">Counter 1–4 Pickup</option>
+              <option value="Kitchen Prep Area">Kitchen Prep Area</option>
+              <option value="Drinking Water Station">Drinking Water Station</option>
+              <option value="Block B Kiosk">Block B Kiosk</option>
+            </select>
+            <input type="text" id="facility-issue-input" class="input-field" placeholder="Describe issue (e.g. Table 4 needs cleaning, RO water refill)" style="flex:1; min-width:220px; padding:8px 12px; font-size:0.85rem;" required>
+            <select id="facility-priority-input" class="input-field" style="max-width:130px; padding:8px 10px; font-size:0.85rem;">
+              <option value="Normal">Normal</option>
+              <option value="Urgent">Urgent</option>
+            </select>
+            <button type="submit" class="btn-calc" style="padding:8px 16px; font-size:0.85rem;">+ Log Issue</button>
+          </form>
+          <div id="ops-facility-list" style="display:grid; gap:8px;">
+            <!-- Populated dynamically by app.js -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Separate PhonePe/Paytm UPI History & Manual Pay History -->
+      <div id="manager-pane-payments" style="display:none;">
+        <div class="ops-grid">
+          <!-- Separate Section 1: PhonePe / Paytm / UPI History -->
+          <div class="manager-card" style="padding:18px; border-top:4px solid #0284c7;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <div>
+                <h3 style="font-size:1.08rem; font-weight:900; margin:0; color:#0369a1;">📱 PhonePe / Paytm / UPI History</h3>
+                <p style="font-size:0.78rem; color:var(--text-muted); margin:2px 0 0 0;">UPI ID: <strong>9353249954@ptaxis</strong> (Parinitha S)</p>
+              </div>
+              <span id="mgr-upi-total-badge" style="background:#e0f2fe; color:#0369a1; font-size:0.82rem; font-weight:900; padding:4px 10px; border-radius:999px;">₹0</span>
+            </div>
+            <div id="mgr-upi-history-list" style="display:grid; gap:8px; max-height:380px; overflow-y:auto;">
+              <!-- Populated dynamically by app.js -->
+            </div>
+          </div>
+
+          <!-- Separate Section 2: Manual Pay History & Staff Manual Payment Entry -->
+          <div class="manager-card" style="padding:18px; border-top:4px solid #10b981;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <div>
+                <h3 style="font-size:1.08rem; font-weight:900; margin:0; color:#047857;">💵 Manual Pay History (Separate)</h3>
+                <p style="font-size:0.78rem; color:var(--text-muted); margin:2px 0 0 0;">Counter Cash, Manual POS &amp; Staff Manual Entries</p>
+              </div>
+              <span id="mgr-manual-total-badge" style="background:#dcfce7; color:#047857; font-size:0.82rem; font-weight:900; padding:4px 10px; border-radius:999px;">₹0</span>
+            </div>
+
+            <!-- Staff Add Manual Payment Form -->
+            <form id="staff-manual-pay-form" onsubmit="submitStaffManualPayment(event)"
+              style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:12px; margin-bottom:12px;">
+              <div style="font-size:0.8rem; font-weight:800; color:#0f172a; margin-bottom:8px;">➕ Add Manual Payment (Staff)</div>
+              <div style="display:grid; grid-template-columns:1.2fr 0.8fr 0.8fr; gap:6px; margin-bottom:6px;">
+                <input type="text" id="staff-man-name" class="input-field" placeholder="Student / Customer Name" required style="padding:6px 8px; font-size:0.8rem;">
+                <input type="text" id="staff-man-token" class="input-field" placeholder="Token (opt)" style="padding:6px 8px; font-size:0.8rem; text-transform:uppercase;">
+                <input type="number" id="staff-man-amount" class="input-field" placeholder="₹ Amount" min="1" required style="padding:6px 8px; font-size:0.8rem;">
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <select id="staff-man-method" class="input-field" style="flex:1; min-width:130px; padding:6px 8px; font-size:0.8rem;">
+                  <option value="Manual Cash">💵 Manual Cash</option>
+                  <option value="Counter Card Swipe">💳 Counter Card Swipe</option>
+                  <option value="Staff Credit / Coupon">📝 Staff Credit / Other</option>
+                </select>
+                <input type="text" id="staff-man-notes" class="input-field" placeholder="Item / Note (optional)" style="flex:1.2; min-width:130px; padding:6px 8px; font-size:0.8rem;">
+                <button type="submit" class="btn-calc" style="padding:6px 14px; font-size:0.8rem; background:#059669;">
+                  ➕ Add Payment
+                </button>
+              </div>
+            </form>
+
+            <div id="mgr-manual-history-list" style="display:grid; gap:8px; max-height:320px; overflow-y:auto;">
+              <!-- Populated dynamically by app.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- =========================================================================
+         5. LIVE CANTEEN TV DISPLAY WALLBOARD (LIVE TOKENS & AVAILABLE MENU)
+         ========================================================================= -->
+    <div id="view-display" class="display-wallboard" style="display:none;">
+      <div class="display-topbar">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <img src="assets/logo.png?v=4" alt="Savitha Canteen" style="width:42px; height:42px; border-radius:10px; background:#fff; padding:2px;">
+          <div>
+            <h1 style="font-size:1.35rem; font-weight:900; color:#ffffff; margin:0;">Savitha Canteen — Live Order &amp; Menu Board</h1>
+            <div id="display-block-label" style="font-size:0.82rem; color:#94a3b8; font-weight:700;">📍 Main Dining Complex • Counters 1–4</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div id="display-live-clock" class="display-clock">--:-- --</div>
+          <button type="button" class="btn-hero-secondary" onclick="exitDisplayMode()" style="padding:7px 14px; font-size:0.82rem;">
+            ← Exit TV Board
+          </button>
+        </div>
+      </div>
+
+      <div class="display-grid">
+        <!-- Left: Live Token Calling Board -->
+        <div class="display-panel">
+          <div class="display-section-title ready">
+            <span>🔔 NOW SERVING — READY FOR PICKUP</span>
+            <span id="display-ready-count" class="display-count-pill">0</span>
+          </div>
+          <div id="display-ready-tokens" class="display-tokens-grid">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div class="display-section-title prep" style="margin-top:20px;">
+            <span>⏳ PREPARING IN KITCHEN</span>
+            <span id="display-prep-count" class="display-count-pill prep">0</span>
+          </div>
+          <div id="display-prep-tokens" class="display-prep-grid">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Right: Live Menu & Stock Status Board -->
+        <div class="display-panel">
+          <div class="display-section-title menu">
+            <span>🍽️ TODAY'S LIVE MENU AVAILABILITY</span>
+            <span style="font-size:0.75rem; color:#cbd5e1; font-weight:700;">Auto-Synced</span>
+          </div>
+          <div id="display-menu-list" class="display-menu-list">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
     </div>
 
 
@@ -1661,16 +2091,18 @@
 
   <!-- Simple Cart Modal -->
 
-    <!-- Last-Minute Order Cancellation Confirmation Modal -->
-    <!-- User Profile & Account Modal -->
+  <!-- Last-Minute Order Cancellation Confirmation Modal -->
+  <!-- User Profile & Account Modal -->
   <div id="profile-modal" class="modal-overlay">
     <div class="modal-box" style="max-width:440px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border); padding-bottom:10px;">
+      <div
+        style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border); padding-bottom:10px;">
         <div style="display:flex; align-items:center; gap:8px;">
           <span style="font-size:1.35rem;">👤</span>
           <div>
             <h2 style="font-size:1.25rem; font-weight:800; color:var(--text-main); margin:0;">User Profile</h2>
-            <p style="font-size:0.78rem; color:var(--text-muted); margin:0;">Your private account &amp; dining records</p>
+            <p style="font-size:0.78rem; color:var(--text-muted); margin:0;">Your private account &amp; dining records
+            </p>
           </div>
         </div>
         <button type="button" onclick="closeProfileModal()"
@@ -1687,10 +2119,12 @@
 
   <div id="cancel-order-modal" class="modal-overlay">
     <div class="modal-box" style="max-width:440px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border); padding-bottom:10px;">
+      <div
+        style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border); padding-bottom:10px;">
         <div style="display:flex; align-items:center; gap:8px;">
           <span style="font-size:1.3rem;">⚠️</span>
-          <h2 style="font-size:1.2rem; font-weight:800; color:var(--text-main); margin:0;">Cancel Order Confirmation</h2>
+          <h2 style="font-size:1.2rem; font-weight:800; color:var(--text-main); margin:0;">Cancel Order Confirmation
+          </h2>
         </div>
         <button type="button" onclick="closeCancelOrderModal()"
           style="background:transparent; border:none; font-size:1.3rem; cursor:pointer; color:var(--text-muted); line-height:1;"
@@ -1706,141 +2140,134 @@
 
   <div id="cart-modal" class="modal-overlay">
 
-    <div class="modal-box" style="max-width:480px;">
+    <div class="modal-box" style="max-width:430px; max-height:92vh; overflow-y:auto; padding:18px 20px;">
 
       <div
-        style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border); padding-bottom:10px;">
-
-        <h2 style="font-size:1.3rem; font-weight:800; color:var(--text-main); margin:0;">Your Food Cart</h2>
-
+        style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid var(--border); padding-bottom:8px;">
+        <h2 style="font-size:1.18rem; font-weight:800; color:var(--text-main); margin:0;">🛒 Your Cart</h2>
         <button type="button" onclick="closeCartModal()"
-          style="background:transparent; border:none; font-size:1.4rem; cursor:pointer; color:var(--text-muted); line-height:1;"
+          style="background:transparent; border:none; font-size:1.35rem; cursor:pointer; color:var(--text-muted); line-height:1;"
           aria-label="Close cart">✕</button>
-
       </div>
-
-
 
       <div id="cart-items-container" class="cart-items-list"
-        style="max-height:240px; overflow-y:auto; margin-bottom:14px;">
-
+        style="max-height:165px; overflow-y:auto; margin-bottom:8px;">
         <!-- Populated dynamically by app.js -->
-
       </div>
 
-
-
-      <!-- Coupon / Promo Code Application in Cart Modal -->
-      <div class="cart-coupon-box"
-        style="background:#f8fafc; border:1.5px solid var(--border); border-radius:12px; padding:12px; margin-bottom:12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <span
-            style="font-size:0.82rem; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:6px;">
-            <span>🎟️</span> Apply Promo / Coupon Code
-          </span>
-          <span id="cart-active-coupon-badge"
-            style="display:none; font-size:0.75rem; background:#ecfdf5; color:#059669; font-weight:800; padding:2px 8px; border-radius:999px;">
-            ✓ Active
-          </span>
-        </div>
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="cart-coupon-input" class="input-field"
-            placeholder="Enter coupon (e.g. FREE10, SAVITHA30)"
-            style="flex:1; text-transform:uppercase; font-weight:800; font-size:0.86rem; padding:8px 10px;"
-            onkeydown="if(event.key==='Enter'){applyCartCoupon(); return false;}">
-          <button type="button" class="btn-calc" onclick="applyCartCoupon()"
-            style="padding:8px 16px; font-size:0.86rem; background:var(--primary);">
-            Apply
-          </button>
-        </div>
-        <div id="cart-coupon-msg" style="display:none; font-size:0.8rem; margin-top:6px; font-weight:700;"></div>
-        <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
-          <button type="button" class="mini-coupon-chip" onclick="applyQuickCoupon('FREE10')">🎁 FREE10 (Free Drink/Snack)</button>
-          <button type="button" class="mini-coupon-chip" onclick="applyQuickCoupon('SAVITHA30')">🏷️ SAVITHA30 (₹30
-            OFF)</button>
-          <button type="button" class="mini-coupon-chip" onclick="applyQuickCoupon('SPECIAL99')">⚡ SPECIAL99 (₹99 Special Deal)</button>
-        </div>
-      </div>
-
-      <!-- Bill Breakdown with Subtotal, Discount & Final Payable -->
-      <div style="padding:8px 0; border-top:1px dashed var(--border); margin-bottom:12px;">
-        <div
-          style="display:flex; justify-content:space-between; font-size:0.88rem; color:var(--text-muted); margin-bottom:4px;">
-          <span>Items Total</span>
-          <span id="cart-subtotal-val">₹0</span>
-        </div>
+      <!-- Simple 1-Line Total + Inline Promo Toggle -->
+      <div style="padding:8px 0; border-top:1px dashed var(--border); border-bottom:1px solid var(--border); margin-bottom:10px;">
         <div id="cart-discount-row"
-          style="display:none; justify-content:space-between; font-size:0.88rem; color:#10b981; font-weight:700; margin-bottom:4px;">
-          <span id="cart-discount-label">Coupon Discount</span>
+          style="display:none; justify-content:space-between; font-size:0.8rem; color:#10b981; font-weight:700; margin-bottom:3px;">
+          <span id="cart-discount-label">Discount</span>
           <span id="cart-discount-val">-₹0</span>
         </div>
-        <div
-          style="display:flex; justify-content:space-between; align-items:center; font-size:1.15rem; font-weight:900; color:var(--text-main); padding-top:6px; border-top:1px solid var(--border);">
-          <span>Total Amount to Pay</span>
-          <span id="cart-modal-total" style="font-size:1.35rem; font-weight:900; color:var(--primary);">₹0</span>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:1.05rem; font-weight:900; color:var(--text-main);">Total</span>
+            <button type="button" onclick="toggleCartCouponBox()" id="btn-toggle-coupon-box"
+              style="background:#eef2ff; border:none; border-radius:999px; padding:3px 9px; font-size:0.72rem; font-weight:800; color:var(--primary); cursor:pointer;">
+              🎟️ Promo?
+            </button>
+            <span id="cart-active-coupon-badge" style="display:none; font-size:0.7rem; background:#ecfdf5; color:#059669; font-weight:800; padding:2px 7px; border-radius:999px;">✓ Applied</span>
+          </div>
+          <span id="cart-modal-total" style="font-size:1.28rem; font-weight:900; color:var(--primary);">₹0</span>
+        </div>
+        <span id="cart-subtotal-val" style="display:none;">₹0</span>
+
+        <div id="cart-coupon-collapsible" class="cart-coupon-box"
+          style="display:none; background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:8px; margin-top:8px;">
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="cart-coupon-input" class="input-field" placeholder="FREE10 / SAVITHA30"
+              style="flex:1; text-transform:uppercase; font-weight:800; font-size:0.8rem; padding:6px 8px;"
+              onkeydown="if(event.key==='Enter'){applyCartCoupon(); return false;}">
+            <button type="button" class="btn-calc" onclick="applyCartCoupon()"
+              style="padding:6px 12px; font-size:0.8rem; background:var(--primary);">Apply</button>
+          </div>
+          <div id="cart-coupon-msg" style="display:none; font-size:0.74rem; margin-top:4px; font-weight:700;"></div>
+          <div style="display:flex; gap:5px; margin-top:5px; flex-wrap:wrap;">
+            <button type="button" class="mini-coupon-chip" onclick="applyQuickCoupon('FREE10')">FREE10</button>
+            <button type="button" class="mini-coupon-chip" onclick="applyQuickCoupon('SAVITHA30')">SAVITHA30</button>
+            <button type="button" class="mini-coupon-chip" onclick="applyQuickCoupon('SPECIAL99')">SPECIAL99</button>
+          </div>
         </div>
       </div>
 
-
-
-      <!-- Quick Student Info for Token -->
-
-      <div
-        style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:14px;">
-
-        <label style="font-size:0.8rem; font-weight:700; color:var(--text-main); display:block; margin-bottom:4px;">Your
-          Name (for token &amp; pickup):</label>
-
-        <input type="text" id="order-customer-name" class="input-field" placeholder="Enter your name" value=""
-          style="width:100%; font-size:0.9rem; margin-bottom:8px;" required>
-
-
-
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-
-          <div>
-
-            <label
-              style="font-size:0.78rem; font-weight:700; color:var(--text-main); display:block; margin-bottom:2px;">Year:</label>
-
-            <select id="order-customer-year" class="input-field"
-              style="width:100%; font-size:0.85rem; padding:6px 8px;">
-
-              <option value="1st Year" selected>1st Year</option>
-
-              <option value="2nd Year">2nd Year</option>
-
-              <option value="3rd Year">3rd Year</option>
-
-              <option value="4th Year (Final Year)">4th Year</option>
-
-              <option value="Faculty / Staff">Faculty / Staff</option>
-
-            </select>
-
-          </div>
-
-          <div>
-
-            <label
-              style="font-size:0.78rem; font-weight:700; color:var(--text-main); display:block; margin-bottom:2px;">Phone:</label>
-
-            <input type="tel" id="order-customer-phone" class="input-field" placeholder="Mobile number (optional)"
-              maxlength="10" style="width:100%; font-size:0.85rem; padding:6px 8px;" value="">
-
-          </div>
-
+      <!-- Simple 2-Tab Payment: PhonePe/UPI vs Manual Pay -->
+      <div class="cart-payment-box" style="margin-bottom:10px;">
+        <div class="payment-channel-split">
+          <button type="button" class="payment-channel-btn active" id="pay-channel-upi" onclick="selectPaymentChannel('upi')">
+            <span>📱</span> PhonePe / UPI
+          </button>
+          <button type="button" class="payment-channel-btn" id="pay-channel-manual" onclick="selectPaymentChannel('manual')">
+            <span>💵</span> Pay at Counter
+          </button>
         </div>
 
+        <!-- Clean PhonePe / Exact-Amount QR Panel -->
+        <div id="cart-upi-qr-panel" style="margin-top:8px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:10px;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <img id="cart-upi-qr-img" src="assets/paytm_qr.png" alt="UPI QR"
+              onerror="this.onerror=null; this.src='assets/paytm_qr.png';"
+              style="width:96px; height:96px; border-radius:10px; border:1px solid #cbd5e1; background:#fff; padding:3px; object-fit:contain; flex-shrink:0;">
+            <div style="flex:1; min-width:0; text-align:left;">
+              <div id="cart-upi-amount-label" style="font-size:0.82rem; font-weight:900; color:#0f172a; margin-bottom:2px;">
+                Scan &amp; Pay ₹0
+              </div>
+              <div style="font-size:0.74rem; color:var(--text-muted); margin-bottom:6px; display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                <span>Parinitha S • <code>9353249954@ptaxis</code></span>
+                <button type="button" onclick="copyUpiId()" style="font-size:0.68rem; padding:2px 6px; border-radius:5px; border:none; background:#e2e8f0; color:#0f172a; font-weight:800; cursor:pointer;">Copy</button>
+              </div>
+              <button type="button" id="btn-connect-phonepe" onclick="connectPhonePePay()"
+                style="width:100%; font-size:0.8rem; font-weight:800; color:#ffffff; background:#5f259f; border:none; padding:8px 10px; border-radius:8px; cursor:pointer; margin-bottom:4px;">
+                💜 Pay with PhonePe
+              </button>
+              <div style="text-align:center; font-size:0.72rem;">
+                <a href="#" onclick="connectPaytmPay(); return false;" style="color:#0284c7; font-weight:700; text-decoration:none;">Paytm</a>
+                <span style="color:#94a3b8; margin:0 4px;">•</span>
+                <a id="cart-upi-deeplink" href="upi://pay?pa=9353249954@ptaxis&amp;pn=Parinitha%20S&amp;cu=INR" style="color:#0284c7; font-weight:700; text-decoration:none;">Other UPI App</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clean Manual Pay Note -->
+        <div id="cart-manual-pay-panel" style="display:none; margin-top:8px; background:#f0fdf4; border:1.5px solid #bbf7d0; border-radius:12px; padding:10px 12px; font-size:0.82rem; color:#166534; font-weight:700; text-align:center;">
+          💵 Pay cash or card manually at the canteen counter when picking up your token.
+        </div>
       </div>
 
-
+      <!-- Compact 1-Line Pickup Info + Optional Edit -->
+      <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:8px 10px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.8rem;">
+          <span id="cart-pickup-summary-text" style="font-weight:700; color:var(--text-main); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            👤 Pickup for: Student
+          </span>
+          <button type="button" onclick="toggleCartCustomerEdit()"
+            style="background:transparent; border:none; color:var(--primary); font-size:0.76rem; font-weight:800; cursor:pointer; flex-shrink:0;">
+            Edit
+          </button>
+        </div>
+        <div id="cart-customer-edit-fields" style="display:none; margin-top:8px;">
+          <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:6px; margin-bottom:6px;">
+            <input type="text" id="order-customer-name" class="input-field" placeholder="Your Name" value=""
+              style="width:100%; font-size:0.82rem; padding:5px 8px;" required>
+            <input type="tel" id="order-customer-phone" class="input-field" placeholder="Phone"
+              maxlength="10" style="width:100%; font-size:0.82rem; padding:5px 8px;" value="">
+          </div>
+          <select id="order-customer-year" class="input-field" style="width:100%; font-size:0.8rem; padding:5px 8px;">
+            <option value="1st Year" selected>1st Year</option>
+            <option value="2nd Year">2nd Year</option>
+            <option value="3rd Year">3rd Year</option>
+            <option value="4th Year (Final Year)">4th Year (Final Year)</option>
+            <option value="Faculty / Staff">Faculty / Staff</option>
+          </select>
+        </div>
+      </div>
 
       <button type="button" class="btn-calc" onclick="placeOrderAndGenerateToken()"
-        style="width:100%; padding:13px; font-size:1rem;">
-
+        style="width:100%; padding:11px; font-size:0.96rem;">
         <span>⚡</span> Order Now &amp; Get Token
-
       </button>
 
     </div>
@@ -1876,15 +2303,26 @@
 
       <!-- Token Box -->
       <div style="background:#f5f3ff; border:2px dashed #c4b5fd; border-radius:14px; padding:16px; margin-bottom:12px;">
-        <div style="font-size:0.75rem; font-weight:800; color:#4f46e5; text-transform:uppercase;">Pickup Token Number</div>
+        <div style="font-size:0.75rem; font-weight:800; color:#4f46e5; text-transform:uppercase;">Pickup Token Number
+        </div>
         <div id="token-number" style="font-size:2.8rem; font-weight:900; color:#4f46e5; line-height:1.1; margin:4px 0;">
           #A-42</div>
+        <div id="token-counter-badge" style="display:inline-block; background:#e0e7ff; color:#3730a3; font-size:0.78rem; font-weight:800; padding:3px 10px; border-radius:999px; margin-bottom:6px;">
+          📍 Main Dining Complex • Counter 1
+        </div>
         <div style="font-size:0.82rem; color:#4f46e5; font-weight:700;">Show this token at the counter for pickup</div>
       </div>
 
+      <!-- 3-Step Live Order Status Timeline -->
+      <div id="token-timeline-box" class="order-timeline-wrap" style="margin-bottom:12px;">
+        <!-- Populated dynamically by app.js -->
+      </div>
+
       <!-- Prominent Food Arrival Card -->
-      <div class="token-arrival-banner" style="background:linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border:2px solid #6ee7b7; border-radius:14px; padding:12px 14px; margin-bottom:14px; text-align:center;">
-        <div style="font-size:0.75rem; font-weight:800; color:#065f46; text-transform:uppercase; letter-spacing:0.5px; display:flex; align-items:center; justify-content:center; gap:6px;">
+      <div class="token-arrival-banner"
+        style="background:linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border:2px solid #6ee7b7; border-radius:14px; padding:12px 14px; margin-bottom:14px; text-align:center;">
+        <div
+          style="font-size:0.75rem; font-weight:800; color:#065f46; text-transform:uppercase; letter-spacing:0.5px; display:flex; align-items:center; justify-content:center; gap:6px;">
           <span>🚀</span> ESTIMATED FOOD ARRIVAL AT COUNTER
         </div>
         <div id="token-arrival-time" style="font-size:1.75rem; font-weight:900; color:#047857; margin:3px 0;">
@@ -1931,6 +2369,12 @@
           style="flex:1; padding:10px; background:#4f46e5;">
 
           <span>📦</span> View in My Orders
+
+        </button>
+
+        <button type="button" class="btn-calc" onclick="printOrderKOT()" style="flex:1; padding:10px; background:#0f172a;">
+
+          <span>🖨️</span> Receipt / KOT
 
         </button>
 
@@ -2026,12 +2470,18 @@
       <div id="auth-tab-student">
         <form id="modal-student-form" onsubmit="handleStudentFormSubmit(event)">
           <div style="margin-bottom:12px; text-align:left;">
-            <label style="font-size:0.82rem; font-weight:700; color:var(--text-main); display:block; margin-bottom:4px;">Your Full Name</label>
-            <input type="text" id="modal-student-name" class="input-field" placeholder="Enter your full name" style="width:100%; font-size:0.92rem;" required>
+            <label
+              style="font-size:0.82rem; font-weight:700; color:var(--text-main); display:block; margin-bottom:4px;">Your
+              Full Name</label>
+            <input type="text" id="modal-student-name" class="input-field" placeholder="Enter your full name"
+              style="width:100%; font-size:0.92rem;" required>
           </div>
           <div style="margin-bottom:14px; text-align:left;">
-            <label style="font-size:0.82rem; font-weight:700; color:var(--text-main); display:block; margin-bottom:4px;">Mobile Phone Number</label>
-            <input type="tel" id="modal-student-phone" class="input-field" placeholder="10-digit mobile number" maxlength="10" style="width:100%; font-size:0.92rem;" required>
+            <label
+              style="font-size:0.82rem; font-weight:700; color:var(--text-main); display:block; margin-bottom:4px;">Mobile
+              Phone Number</label>
+            <input type="tel" id="modal-student-phone" class="input-field" placeholder="10-digit mobile number"
+              maxlength="10" style="width:100%; font-size:0.92rem;" required>
           </div>
           <button type="submit" class="btn-calc" style="width:100%; padding:11px; font-size:0.95rem;">
             <span>🚀</span> Enter Food Menu
@@ -2107,11 +2557,11 @@
     <div class="container"
       style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
       <div style="display:flex; align-items:center; gap:12px;">
-        <img src="assets/logo.png" alt="Savitha Canteen Logo" style="width:36px; height:36px; border-radius:10px;">
+        <img src="assets/logo.png?v=4" alt="Savitha Canteen Logo" style="width:36px; height:36px; border-radius:10px;">
         <div>
           <div style="font-size:1.05rem; font-weight:900; color:#ffffff;">Savitha <span
               style="color:#f59e0b;">Canteen</span></div>
-          <div style="font-size:0.75rem; color:#94a3b8;">Savitha University • Official Campus Dining Portal</div>
+          <div style="font-size:0.75rem; color:#94a3b8;">CBIT Canteen • Official Campus Dining Portal</div>
         </div>
       </div>
       <div style="font-size:0.85rem; color:#94a3b8;">
@@ -2164,22 +2614,24 @@
     </button>
     <button type="button" class="mobile-nav-item" id="mob-nav-share" onclick="openNetworkShareModal()">
       <span class="mob-nav-icon">📱</span>
-      <span class="mob-nav-label">Phone View</span>
+      <span class="mob-nav-label">QR ID</span>
     </button>
   </nav>
 
   <!-- =========================================================================
        NETWORK SHARE / OPEN ON PHONE MODAL (WITH LIVE QR CODE & IP LINK)
        ========================================================================= -->
-  <div id="network-share-modal" class="custom-modal" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
-    <div class="custom-modal-backdrop" onclick="closeNetworkShareModal()"></div>
+  <div id="network-share-modal" class="modal-overlay" role="dialog" aria-modal="true"
+    aria-labelledby="share-modal-title" onclick="if(event.target===this) closeNetworkShareModal()">
     <div class="modal-box network-share-box" style="max-width:440px; text-align:center; padding:24px 20px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <div style="display:flex; align-items:center; gap:8px;">
           <span style="font-size:1.4rem;">📱</span>
-          <h3 id="share-modal-title" style="font-size:1.15rem; font-weight:800; color:var(--text-main); margin:0;">Open on Other Phones &amp; Laptops</h3>
+          <h3 id="share-modal-title" style="font-size:1.15rem; font-weight:800; color:var(--text-main); margin:0;">Open
+            on Other Phones &amp; Laptops</h3>
         </div>
-        <button type="button" class="modal-close-btn" onclick="closeNetworkShareModal()" aria-label="Close modal">×</button>
+        <button type="button" class="modal-close-btn" onclick="closeNetworkShareModal()"
+          aria-label="Close modal">×</button>
       </div>
 
       <p style="font-size:0.86rem; color:var(--text-muted); margin:0 0 16px 0; line-height:1.4;">
@@ -2187,26 +2639,237 @@
       </p>
 
       <!-- QR Code Display Area -->
-      <div style="background:#ffffff; padding:16px; border-radius:14px; border:2px solid #e2e8f0; display:inline-block; margin-bottom:14px; box-shadow:0 4px 12px rgba(0,0,0,0.06);">
-        <img id="network-qr-image" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&amp;data=http://10.209.246.16:5000" 
-             alt="QR code to open Savitha Canteen on phone" 
-             style="width:180px; height:180px; display:block; border-radius:8px;"
-             onerror="this.onerror=null; this.src='https://chart.googleapis.com/chart?cht=qr&amp;chs=200x200&amp;chl=http://10.209.246.16:5000';">
+      <div
+        style="background:#ffffff; padding:16px; border-radius:14px; border:2px solid #e2e8f0; display:inline-block; margin-bottom:14px; box-shadow:0 4px 12px rgba(0,0,0,0.06);">
+        <img id="network-qr-image"
+          src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&amp;data=http://10.180.141.16:5000"
+          alt="QR code to open Savitha Canteen on phone"
+          style="width:180px; height:180px; display:block; border-radius:8px;">
         <div style="font-size:0.75rem; font-weight:700; color:#64748b; margin-top:8px;">📷 Scan with Phone Camera</div>
       </div>
 
-      <!-- LAN URL Box with 1-Click Copy -->
-      <div style="background:#f1f5f9; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px;">
-        <span id="network-share-url-text" style="font-size:0.92rem; font-weight:800; color:var(--primary); font-family:monospace; word-break:break-all;">http://10.209.246.16:5000</span>
-        <button type="button" class="btn-copy-link" onclick="copyNetworkShareLink()" 
-                style="padding:6px 12px; font-size:0.8rem; font-weight:700; background:var(--primary); color:#ffffff; border:none; border-radius:6px; cursor:pointer; white-space:nowrap;">
-          📋 Copy
+      <!-- LAN URL Box with 1-Click Copy & Refresh -->
+      <div
+        style="background:#f1f5f9; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+        <span id="network-share-url-text"
+          style="font-size:0.82rem; font-weight:800; color:var(--primary); font-family:monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">http://10.180.141.16:5000</span>
+        <div style="display:flex; gap:5px; flex-shrink:0;">
+          <button type="button" onclick="refreshNetworkShareQR()" title="Detect live Wi-Fi IP"
+            style="padding:6px 10px; font-size:0.78rem; font-weight:700; background:#e2e8f0; color:#0f172a; border:none; border-radius:6px; cursor:pointer;">
+            🔄
+          </button>
+          <button type="button" class="btn-copy-link" onclick="copyNetworkShareLink()"
+            style="padding:6px 12px; font-size:0.8rem; font-weight:700; background:var(--primary); color:#ffffff; border:none; border-radius:6px; cursor:pointer; white-space:nowrap;">
+            📋 Copy
+          </button>
+        </div>
+      </div>
+
+      <!-- Optional Custom IP / Port Override -->
+      <div style="display:flex; gap:6px; margin-bottom:12px;">
+        <input type="text" id="network-custom-url-input" class="input-field"
+          placeholder="Custom Wi-Fi URL (e.g. http://10.180.141.16:5000)"
+          style="flex:1; font-size:0.78rem; padding:6px 10px;">
+        <button type="button" onclick="applyCustomShareUrl()"
+          style="padding:6px 12px; font-size:0.78rem; font-weight:800; background:#0284c7; color:#fff; border:none; border-radius:8px; cursor:pointer; white-space:nowrap;">
+          Update QR
         </button>
       </div>
 
-      <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px 12px; text-align:left; font-size:0.8rem; color:#1e40af; line-height:1.4;">
-        💡 <strong>Quick Tip:</strong> Both devices must be on the same Wi-Fi hotspot or campus network. Any phone (Android or iPhone) can place orders hot and fresh!
+      <div
+        style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px 12px; text-align:left; font-size:0.8rem; color:#1e40af; line-height:1.4; margin-bottom:12px;">
+        💡 <strong>Quick Tip:</strong> Both devices must be on the same Wi-Fi hotspot or campus network. Any phone
+        (Android or iPhone) can place orders hot and fresh!
       </div>
+
+      <!-- Install as Mobile App (PWA) -->
+      <button type="button" id="btn-pwa-install" class="btn-calc" onclick="triggerPWAInstall()"
+        style="width:100%; padding:11px; background:linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%); font-size:0.88rem;">
+        <span>📲</span> Install Savitha Canteen App on Device
+      </button>
+
+      <!-- Clear Phone & Laptop App Install Instructions -->
+      <div id="pwa-phone-install-guide"
+        style="display:none; margin-top:10px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:11px; text-align:left; font-size:0.77rem; color:#334155; line-height:1.45;">
+        <div style="font-weight:900; color:#0f172a; margin-bottom:5px; display:flex; align-items:center; gap:6px;">
+          <span>📲</span> How to Install Savitha Canteen App:
+        </div>
+        <div style="margin-bottom:4px;"><strong>• Laptop (Edge / Chrome):</strong> Click the <strong>Install App (⊞ / ⊕)</strong> icon in the top-right address bar, or open menu <strong>(⋯ / ⋮) → Apps → Install this site as an app</strong>.</div>
+        <div style="margin-bottom:4px;"><strong>• Android Phone (Chrome):</strong> Tap <strong>⋮</strong> (top-right 3 dots) → tap <strong>Add to home screen</strong> (or <strong>Install app</strong>) → tap <strong>Install</strong>.</div>
+        <div><strong>• iPhone (Safari):</strong> Tap <strong>Share (⬆️)</strong> at bottom → tap <strong>Add to Home Screen</strong> → tap <strong>Add</strong>.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       PRINTABLE 80MM THERMAL KOT / RECEIPT MODAL
+       ========================================================================= -->
+  <div id="kot-print-modal" class="modal-overlay">
+    <div class="modal-box" style="max-width:360px; padding:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="font-size:1.05rem; font-weight:800; margin:0;">🖨️ Kitchen Order Ticket (KOT)</h3>
+        <button type="button" onclick="closeKOTModal()" style="background:transparent; border:none; font-size:1.3rem; cursor:pointer; color:var(--text-muted);">✕</button>
+      </div>
+      <div id="kot-ticket-content" class="kot-ticket-paper">
+        <!-- Populated dynamically by app.js -->
+      </div>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button type="button" class="btn-calc" onclick="window.print()" style="flex:1; padding:10px;">
+          <span>🖨️</span> Print KOT
+        </button>
+        <button type="button" class="btn-hero-secondary" onclick="closeKOTModal()" style="flex:1; padding:10px; justify-content:center;">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       STAFF MENU EDITOR: EDIT TODAY'S SPECIAL MODAL
+       ========================================================================= -->
+  <div id="edit-special-modal" class="modal-overlay" onclick="if(event.target===this) closeEditSpecialModal()">
+    <div class="modal-box" style="max-width:450px; padding:22px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:10px;">
+        <h3 style="font-size:1.15rem; font-weight:800; margin:0; color:var(--text-main);">🌟 Edit Today's Special</h3>
+        <button type="button" onclick="closeEditSpecialModal()" style="background:transparent; border:none; font-size:1.3rem; cursor:pointer; color:var(--text-muted);">✕</button>
+      </div>
+      <form onsubmit="saveTodaysSpecialEdit(event)" style="display:grid; gap:10px;">
+        <div>
+          <label class="simple-label">Special Deal Title</label>
+          <input type="text" id="edit-spec-title" class="input-field" required style="width:100%;">
+        </div>
+        <div>
+          <label class="simple-label">Combo / Subtitle Description</label>
+          <input type="text" id="edit-spec-desc" class="input-field" required style="width:100%;">
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label class="simple-label">Offer Price (₹)</label>
+            <input type="number" id="edit-spec-price" class="input-field" min="1" required style="width:100%;">
+          </div>
+          <div>
+            <label class="simple-label">Original Price (₹)</label>
+            <input type="number" id="edit-spec-orig-price" class="input-field" min="1" required style="width:100%;">
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label class="simple-label">Badge Label</label>
+            <input type="text" id="edit-spec-badge" class="input-field" placeholder="🔥 Today's Special" style="width:100%;">
+          </div>
+          <div>
+            <label class="simple-label">Dish Photo</label>
+            <select id="edit-spec-image" class="input-field" style="width:100%;">
+              <option value="assets/veg_biryani.jpg">Veg Biryani</option>
+              <option value="assets/chicken_biryani.jpg">Chicken Biryani</option>
+              <option value="assets/masala_dosa.jpg">Masala Dosa</option>
+              <option value="assets/paneer_thali.jpg">Paneer Thali</option>
+              <option value="assets/chole_bhature.jpg">Chole Bhature</option>
+              <option value="assets/pav_bhaji.jpg">Pav Bhaji</option>
+              <option value="assets/samosa_chai.jpg">Samosa &amp; Chai</option>
+              <option value="assets/campus_burger.jpg">Burger</option>
+              <option value="assets/cold_coffee.jpg">Cold Coffee</option>
+              <option value="assets/brownie_icecream.jpg">Brownie &amp; Ice Cream</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn-calc" style="width:100%; padding:11px; margin-top:4px;">💾 Save Today's Special</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       STAFF MENU EDITOR: EDIT ANY DISH OR ADD NEW DISH MODAL
+       ========================================================================= -->
+  <div id="edit-dish-modal" class="modal-overlay" onclick="if(event.target===this) closeEditDishModal()">
+    <div class="modal-box" style="max-width:470px; max-height:92vh; overflow-y:auto; padding:22px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:10px;">
+        <h3 id="edit-dish-modal-title" style="font-size:1.15rem; font-weight:800; margin:0; color:var(--text-main);">✏️ Edit Menu Dish</h3>
+        <button type="button" onclick="closeEditDishModal()" style="background:transparent; border:none; font-size:1.3rem; cursor:pointer; color:var(--text-muted);">✕</button>
+      </div>
+      <form onsubmit="saveDishEdit(event)" style="display:grid; gap:10px;">
+        <input type="hidden" id="edit-dish-id">
+        <div>
+          <label class="simple-label">Dish Name</label>
+          <input type="text" id="edit-dish-name" class="input-field" required style="width:100%;">
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label class="simple-label">Category</label>
+            <select id="edit-dish-category" class="input-field" style="width:100%;">
+              <option value="lunch">🍛 Lunch &amp; Meals</option>
+              <option value="breakfast">🥞 Breakfast</option>
+              <option value="snacks">☕ Snacks &amp; Drinks</option>
+            </select>
+          </div>
+          <div>
+            <label class="simple-label">Food Type</label>
+            <select id="edit-dish-veg" class="input-field" style="width:100%;">
+              <option value="true">🟢 Pure Veg</option>
+              <option value="false">🔴 Non-Veg</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label class="simple-label">Selling Price (₹)</label>
+            <input type="number" id="edit-dish-price" class="input-field" min="1" required style="width:100%;">
+          </div>
+          <div>
+            <label class="simple-label">Original / MRP (Optional ₹)</label>
+            <input type="number" id="edit-dish-orig-price" class="input-field" min="0" placeholder="Leave blank if none" style="width:100%;">
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label class="simple-label">Tag / Demand Badge</label>
+            <input type="text" id="edit-dish-demand" class="input-field" placeholder="🔥 Campus Favorite" style="width:100%;">
+          </div>
+          <div>
+            <label class="simple-label">Dish Image</label>
+            <select id="edit-dish-image" class="input-field" style="width:100%;">
+              <option value="assets/veg_biryani.jpg">Veg Biryani</option>
+              <option value="assets/chicken_biryani.jpg">Chicken Biryani</option>
+              <option value="assets/masala_dosa.jpg">Masala Dosa</option>
+              <option value="assets/idli_vada.jpg">Idli Vada</option>
+              <option value="assets/puri_bhaji.jpg">Puri Bhaji</option>
+              <option value="assets/paneer_thali.jpg">Paneer Thali</option>
+              <option value="assets/paneer_roti.jpg">Paneer &amp; Roti</option>
+              <option value="assets/chole_bhature.jpg">Chole Bhature</option>
+              <option value="assets/curd_rice.jpg">Curd Rice</option>
+              <option value="assets/fried_rice.jpg">Veg Fried Rice</option>
+              <option value="assets/egg_fried_rice.jpg">Egg Fried Rice</option>
+              <option value="assets/hakka_noodles.jpg">Hakka Noodles</option>
+              <option value="assets/chicken_noodles.jpg">Chicken Noodles</option>
+              <option value="assets/chicken_roll.jpg">Chicken Roll</option>
+              <option value="assets/paneer_roll.jpg">Paneer Roll</option>
+              <option value="assets/pav_bhaji.jpg">Pav Bhaji</option>
+              <option value="assets/samosa_chai.jpg">Samosa &amp; Chai</option>
+              <option value="assets/onion_pakoda.jpg">Onion Pakoda</option>
+              <option value="assets/masala_maggi.jpg">Masala Maggi</option>
+              <option value="assets/sandwich.jpg">Grilled Sandwich</option>
+              <option value="assets/campus_burger.jpg">Burger</option>
+              <option value="assets/peri_peri_fries.jpg">Peri Peri Fries</option>
+              <option value="assets/cold_coffee.jpg">Cold Coffee</option>
+              <option value="assets/mango_lassi.jpg">Mango Lassi</option>
+              <option value="assets/lime_soda.jpg">Lime Soda</option>
+              <option value="assets/gulab_jamun.jpg">Gulab Jamun</option>
+              <option value="assets/brownie_icecream.jpg">Brownie &amp; Ice Cream</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="simple-label">Description</label>
+          <textarea id="edit-dish-desc" class="input-field" rows="2" required style="width:100%;"></textarea>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:4px;">
+          <button type="submit" class="btn-calc" style="flex:1; padding:11px;">💾 Save Dish</button>
+          <button type="button" id="btn-delete-dish" onclick="deleteCustomDish()"
+            style="display:none; padding:11px 14px; background:#fee2e2; color:#dc2626; border:1.5px solid #fca5a5; border-radius:10px; font-weight:800; cursor:pointer;">
+            🗑️ Remove
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 

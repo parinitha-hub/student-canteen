@@ -1059,45 +1059,17 @@ header {
 
 
 .brand {
-
-
-
   display: flex;
-
-
-
   align-items: center;
-
-
-
-  gap: 12px;
-
-
-
+  gap: 10px;
   text-decoration: none;
-
-
-
   color: var(--text-main);
-
-
-
   font-family: var(--font-heading);
-
-
-
   font-weight: 900;
-
-
-
-  font-size: 1.35rem;
-
-
-
+  font-size: 1.25rem;
   letter-spacing: -0.03em;
-
-
-
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 
@@ -1180,11 +1152,13 @@ header {
 
   height: 44px;
 
-  border-radius: var(--radius-md);
+  border-radius: 50%;
+
+  background: #ffffff;
 
   object-fit: cover;
 
-  box-shadow: 0 4px 14px rgba(249, 115, 22, 0.4);
+  box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
 
   transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
 
@@ -1208,11 +1182,13 @@ header {
 
 .login-brand-logo-img {
 
-  width: 78px;
+  width: 82px;
 
-  height: 78px;
+  height: 82px;
 
-  border-radius: 20px;
+  border-radius: 50%;
+
+  background: #ffffff;
 
   object-fit: cover;
 
@@ -6514,11 +6490,12 @@ header {
 
 
 
+.toast,
 .toast-item {
 
 
 
-  background: var(--text-main);
+  background: #0f172a;
 
 
 
@@ -6526,15 +6503,19 @@ header {
 
 
 
-  padding: 14px 20px;
+  padding: 12px 16px;
 
 
 
-  border-radius: var(--radius-md);
+  border-radius: 12px;
 
 
 
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+
+
+
+  border: 1px solid rgba(255, 255, 255, 0.14);
 
 
 
@@ -6550,7 +6531,7 @@ header {
 
 
 
-  font-size: 0.92rem;
+  font-size: 0.88rem;
 
 
 
@@ -6575,6 +6556,11 @@ header {
 
 
 }
+
+.toast.success, .toast-item.success { background: #065f46; border-color: #10b981; }
+.toast.warning, .toast-item.warning { background: #92400e; border-color: #f59e0b; }
+.toast.error, .toast-item.error { background: #991b1b; border-color: #ef4444; }
+.toast.info, .toast-item.info { background: #1e293b; border-color: #60a5fa; }
 
 
 
@@ -7294,11 +7280,12 @@ footer {
 
 
 
+.toast,
 .toast-item {
 
 
 
-  background: var(--text-main);
+  background: #0f172a;
 
 
 
@@ -7306,15 +7293,19 @@ footer {
 
 
 
-  padding: 14px 20px;
+  padding: 12px 16px;
 
 
 
-  border-radius: var(--radius-md);
+  border-radius: 12px;
 
 
 
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+
+
+
+  border: 1px solid rgba(255, 255, 255, 0.14);
 
 
 
@@ -7330,7 +7321,7 @@ footer {
 
 
 
-  font-size: 0.92rem;
+  font-size: 0.88rem;
 
 
 
@@ -7355,6 +7346,11 @@ footer {
 
 
 }
+
+.toast.success, .toast-item.success { background: #065f46; border-color: #10b981; }
+.toast.warning, .toast-item.warning { background: #92400e; border-color: #f59e0b; }
+.toast.error, .toast-item.error { background: #991b1b; border-color: #ef4444; }
+.toast.info, .toast-item.info { background: #1e293b; border-color: #60a5fa; }
 
 
 
@@ -11695,15 +11691,17 @@ footer {
   border: none;
   color: var(--text-main);
   font-weight: 700;
-  font-size: 0.88rem;
-  padding: 8px 12px;
+  font-size: 0.85rem;
+  padding: 7px 10px;
   border-radius: 10px;
   cursor: pointer;
   transition: all 0.2s ease;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   font-family: var(--font-body);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .official-nav-btn:hover {
@@ -13016,8 +13014,11 @@ button, select, input, .clickable-pill, .official-nav-btn {
 /* Mobile Phones (max-width: 768px) */
 @media (max-width: 768px) {
   .container {
-    padding-left: 12px !important;
-    padding-right: 12px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  main.container {
+    padding-bottom: 96px !important;
   }
 
   /* Main Header adjustments */
@@ -13029,16 +13030,22 @@ button, select, input, .clickable-pill, .official-nav-btn {
     -webkit-backdrop-filter: blur(14px) !important;
   }
   .nav-bar {
-    height: 58px !important;
-    padding: 0 4px !important;
-    gap: 8px !important;
+    height: 56px !important;
+    padding: 0 !important;
+    gap: 4px !important;
+  }
+  .brand {
+    gap: 6px !important;
+    min-width: 0 !important;
+    flex: 0 1 auto !important;
   }
   .brand-logo-img {
-    width: 34px !important;
-    height: 34px !important;
+    width: 28px !important;
+    height: 28px !important;
   }
   .brand-title {
-    font-size: 1.1rem !important;
+    font-size: 0.88rem !important;
+    white-space: nowrap !important;
   }
   .brand-dev-badge {
     display: none !important;
@@ -13046,32 +13053,71 @@ button, select, input, .clickable-pill, .official-nav-btn {
   .hide-on-mobile-text {
     display: none !important;
   }
+  .nav-links {
+    gap: 4px !important;
+    flex-shrink: 0 !important;
+    min-width: 0 !important;
+  }
+  .btn-network-qr-btn {
+    padding: 4px 7px !important;
+    font-size: 0.68rem !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+  .user-session-chip {
+    padding: 3px 6px !important;
+    font-size: 0.68rem !important;
+    gap: 4px !important;
+    max-width: 132px !important;
+    border-radius: 999px !important;
+  }
+  .user-session-chip > span {
+    max-width: 56px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    display: inline-block !important;
+  }
+  .btn-logout-tiny {
+    padding: 3px 6px !important;
+    font-size: 0.64rem !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+  .btn-top-login {
+    padding: 5px 10px !important;
+    font-size: 0.76rem !important;
+  }
 
   /* Desktop nav buttons hidden when mobile bottom bar is active */
-  #nav-btn-about, #nav-btn-reviews, #nav-btn-home, #btn-top-my-orders-nav {
+  #nav-btn-about, #nav-btn-reviews, #nav-btn-home, #btn-top-my-orders-nav, #nav-btn-kitchen {
     display: none !important;
   }
 
   /* Hero Section */
   .hero-section {
-    padding: 24px 16px !important;
-    min-height: auto !important;
-    margin-bottom: 16px !important;
+    height: auto !important;
+    padding: 20px 14px !important;
+    min-height: 205px !important;
+    margin: 10px 0 16px 0 !important;
     border-radius: 16px !important;
   }
   .hero-floating-badge {
-    font-size: 0.72rem !important;
-    padding: 3px 10px !important;
+    font-size: 0.68rem !important;
+    padding: 4px 10px !important;
+    margin-bottom: 8px !important;
     flex-wrap: wrap !important;
     justify-content: center !important;
+    max-width: 100% !important;
   }
   .hero-title {
-    font-size: 1.7rem !important;
+    font-size: 1.55rem !important;
     line-height: 1.15 !important;
+    margin-bottom: 6px !important;
   }
   .hero-subtitle {
-    font-size: 0.88rem !important;
-    margin-bottom: 14px !important;
+    font-size: 0.84rem !important;
+    margin-bottom: 12px !important;
   }
   .hero-cta-row {
     flex-direction: column !important;
@@ -13079,8 +13125,8 @@ button, select, input, .clickable-pill, .official-nav-btn {
   }
   .btn-hero-primary, .btn-hero-secondary {
     width: 100% !important;
-    padding: 12px 18px !important;
-    font-size: 0.92rem !important;
+    padding: 11px 16px !important;
+    font-size: 0.9rem !important;
     justify-content: center !important;
   }
 
@@ -13090,26 +13136,137 @@ button, select, input, .clickable-pill, .official-nav-btn {
     gap: 10px !important;
   }
 
-  /* Today's Special & Offers Grid */
+  /* Today's Special & Offers: Swiggy/Zomato Horizontal Swipeable Cards on Mobile */
   .simple-offers-grid {
-    grid-template-columns: 1fr !important;
+    display: flex !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory !important;
     gap: 10px !important;
+    padding-bottom: 4px !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch !important;
   }
-  .special-deal-card {
-    padding: 12px 14px !important;
+  .simple-offers-grid::-webkit-scrollbar {
+    display: none !important;
+  }
+  .simple-offer-card {
+    min-width: 96% !important;
+    flex-shrink: 0 !important;
+    scroll-snap-align: start !important;
+    padding: 10px 12px !important;
   }
 
-  /* Food Menu Dishes Grid */
+  /* Search Bar Compact on Mobile */
+  .menu-search-row {
+    gap: 6px !important;
+    margin-bottom: 10px !important;
+  }
+  input.menu-search-input, #menu-search-input {
+    padding: 8px 28px 8px 32px !important;
+    font-size: 0.85rem !important;
+  }
+  .menu-search-btn {
+    padding: 8px 12px !important;
+    font-size: 0.8rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Swiggy / Zomato Horizontal Split Food Cards on Phone */
   .dishes-grid {
     grid-template-columns: 1fr !important;
     gap: 12px !important;
   }
   .dish-card {
-    border-radius: 14px !important;
-    padding: 14px !important;
+    position: relative !important;
+    display: flex !important;
+    flex-direction: row-reverse !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    border-radius: 16px !important;
+    padding: 12px 12px 14px 12px !important;
+    min-height: 146px !important;
   }
-  .dish-card-img-wrap {
-    height: 160px !important;
+  .dish-img-wrap {
+    width: 110px !important;
+    min-width: 110px !important;
+    height: 100px !important;
+    border-radius: 14px !important;
+    flex-shrink: 0 !important;
+    margin-bottom: 22px !important;
+  }
+  .dish-img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+  .dish-img-wrap .rating-badge {
+    display: none !important;
+  }
+  .dish-body {
+    flex: 1 !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .dish-name {
+    font-size: 0.96rem !important;
+    line-height: 1.22 !important;
+    margin-bottom: 2px !important;
+  }
+  .dish-star-rating-row {
+    margin: 2px 0 4px 0 !important;
+  }
+  .dish-stars-graphic {
+    font-size: 0.85rem !important;
+  }
+  .dish-desc {
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+    font-size: 0.76rem !important;
+    line-height: 1.32 !important;
+    margin-bottom: 6px !important;
+  }
+  .demand-tag {
+    max-width: 100% !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    font-size: 0.66rem !important;
+    padding: 2px 7px !important;
+    margin-bottom: 4px !important;
+  }
+  .dish-footer {
+    border-top: none !important;
+    padding-top: 2px !important;
+    margin-top: 2px !important;
+    justify-content: flex-start !important;
+  }
+  .dish-price {
+    font-size: 1.06rem !important;
+  }
+  .dish-footer > div[id^="btn-wrap-"] {
+    position: absolute !important;
+    right: 16px !important;
+    bottom: 12px !important;
+    z-index: 6 !important;
+    background: #ffffff !important;
+    border-radius: 10px !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14) !important;
+  }
+  .btn-order-now-selected {
+    display: none !important;
+  }
+  .add-btn {
+    padding: 6px 16px !important;
+    font-size: 0.8rem !important;
+    font-weight: 900 !important;
+    border-radius: 10px !important;
+  }
+  .qty-pill {
+    border-radius: 10px !important;
   }
 
   /* Category pills horizontal smooth scroll */
@@ -13119,6 +13276,10 @@ button, select, input, .clickable-pill, .official-nav-btn {
     padding: 4px 2px 8px 2px !important;
     -webkit-overflow-scrolling: touch !important;
     scrollbar-width: none !important;
+  }
+  .category-bar > div {
+    flex-wrap: nowrap !important;
+    flex-shrink: 0 !important;
   }
   .category-bar::-webkit-scrollbar {
     display: none !important;
@@ -13155,6 +13316,9 @@ button, select, input, .clickable-pill, .official-nav-btn {
   .input-field, select, input[type="text"], input[type="tel"], input[type="password"] {
     font-size: 16px !important; /* Prevents auto-zoom in mobile Safari */
   }
+  input#menu-search-input {
+    font-size: 0.85rem !important;
+  }
 
   /* Cart Floating Preview Bar */
   .cart-floating-bar, #cart-floating-bar {
@@ -13173,6 +13337,110 @@ button, select, input, .clickable-pill, .official-nav-btn {
   /* Show Mobile Bottom Navigation Bar */
   .mobile-bottom-nav {
     display: flex !important;
+  }
+
+  /* Move mobile toast notifications to TOP so they never cover modal buttons or bottom nav */
+  .toast-wrap {
+    top: 64px !important;
+    bottom: auto !important;
+    left: 12px !important;
+    right: 12px !important;
+    z-index: 99999 !important;
+  }
+
+  /* Kitchen Staff Dashboard Mobile Cleanup (2-Column Uniform Grid + Crisp Filter Pills + Readable Order Cards) */
+  .manager-header-bar {
+    gap: 10px !important;
+    margin-bottom: 14px !important;
+  }
+  .manager-tabs-strip {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    width: 100% !important;
+  }
+  .manager-tabs-strip .clickable-pill {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    padding: 9px 10px !important;
+    font-size: 0.76rem !important;
+    border-radius: 10px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    margin: 0 !important;
+  }
+  .quick-token-handover-card {
+    padding: 12px !important;
+  }
+  .quick-token-input-row {
+    width: 100% !important;
+    flex-wrap: nowrap !important;
+  }
+  .quick-token-input-row #mgr-token-search-input {
+    flex: 1 !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    font-size: 0.85rem !important;
+  }
+  .live-filter-row {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+  .live-filter-row .clickable-pill {
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 7px 4px !important;
+    font-size: 0.74rem !important;
+    border-radius: 10px !important;
+    white-space: nowrap !important;
+  }
+  .live-orders-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .live-order-card {
+    padding: 12px !important;
+    margin-bottom: 10px !important;
+  }
+  .live-order-token {
+    font-size: 0.96rem !important;
+    padding: 4px 8px !important;
+    white-space: nowrap !important;
+  }
+  .live-order-footer {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+  .live-order-actions {
+    flex-wrap: nowrap !important;
+  }
+  #ops-add-worker-form {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Network Share / QR ID Modal compact & centered on Mobile so title & close X never clip */
+  #network-share-modal {
+    padding: 12px !important;
+    align-items: center !important;
+  }
+  .network-share-box {
+    border-radius: 18px !important;
+    margin: 0 auto !important;
+    padding: 16px 14px !important;
+    max-height: 86vh !important;
+  }
+  #network-qr-image {
+    width: 136px !important;
+    height: 136px !important;
+  }
+  .toast, .toast-item {
+    max-width: 100% !important;
+    width: 100% !important;
+    font-size: 0.82rem !important;
+    padding: 10px 14px !important;
   }
 }
 
@@ -13317,4 +13585,619 @@ button, select, input, .clickable-pill, .official-nav-btn {
   transform: translateY(-2px);
   box-shadow: 0 5px 14px rgba(10, 102, 194, 0.42) !important;
   color: #ffffff !important;
+}
+
+/* =========================================================================
+   BROCHURE-INSPIRED MODULES: CAMPUS UTILITY, CASHLESS PAYMENT, TIMELINE,
+   LIVE TV WALLBOARD, COUNTER POS, CHECKLIST & THERMAL KOT PRINT
+   ========================================================================= */
+
+.campus-utility-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.campus-block-switcher {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.utility-label {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.campus-block-select {
+  background: var(--bg-card-subtle);
+  color: var(--text-main);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  outline: none;
+  cursor: pointer;
+}
+
+.campus-utility-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.meal-credit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  color: #065f46;
+  border: 1.5px solid #6ee7b7;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.meal-credit-pill:hover {
+  transform: translateY(-1px);
+}
+
+.alert-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Cashless Payment Options Grid */
+.payment-options-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.payment-option-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-align: center;
+}
+
+.payment-option-card.active {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+.pay-opt-icon {
+  font-size: 1.3rem;
+}
+
+.pay-opt-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.pay-opt-sub {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+/* 3-Step Order Timeline */
+.order-timeline-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  gap: 4px;
+}
+
+.timeline-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  min-width: 72px;
+}
+
+.timeline-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.timeline-step.done .timeline-dot {
+  background: #10b981;
+  color: #ffffff;
+}
+
+.timeline-step.active .timeline-dot {
+  background: #4f46e5;
+  color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.2);
+}
+
+.timeline-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #475569;
+  line-height: 1.15;
+}
+
+.timeline-step.done .timeline-label {
+  color: #047857;
+}
+
+.timeline-step.active .timeline-label {
+  color: #4f46e5;
+}
+
+.timeline-line {
+  flex: 1;
+  height: 3px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  margin-bottom: 16px;
+}
+
+.timeline-line.done {
+  background: #10b981;
+}
+
+/* Meal Card & Personal Analytics in Profile */
+.meal-card-banner {
+  background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #0284c7 100%);
+  color: #ffffff;
+  border-radius: 16px;
+  padding: 16px;
+  margin: 12px 0;
+  box-shadow: 0 10px 25px rgba(79, 70, 229, 0.25);
+  text-align: left;
+}
+
+.spend-analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.spend-stat-box {
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 6px;
+  text-align: center;
+}
+
+/* Dish Post-Order Rating Row */
+.dish-rate-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px dashed #e2e8f0;
+  font-size: 0.8rem;
+}
+
+.dish-star-btn {
+  background: transparent;
+  border: none;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 0 2px;
+  color: #cbd5e1;
+  transition: transform 0.12s ease, color 0.12s ease;
+}
+
+.dish-star-btn.filled {
+  color: #f59e0b;
+}
+
+.dish-star-btn:hover {
+  transform: scale(1.2);
+}
+
+/* Live Canteen TV Display Wallboard */
+.display-wallboard {
+  background: #0f172a;
+  color: #f8fafc;
+  border-radius: 20px;
+  padding: 20px;
+  min-height: 78vh;
+  box-shadow: var(--shadow-lg);
+}
+
+.display-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.display-clock {
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 900;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 7px 14px;
+  border-radius: 10px;
+  color: #38bdf8;
+}
+
+.display-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 18px;
+}
+
+@media (max-width: 900px) {
+  .display-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.display-panel {
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.display-section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.92rem;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+
+.display-section-title.ready {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+}
+
+.display-section-title.prep {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+}
+
+.display-section-title.menu {
+  background: rgba(99, 102, 241, 0.22);
+  color: #a5b4fc;
+}
+
+.display-count-pill {
+  background: #10b981;
+  color: #064e3b;
+  font-size: 0.8rem;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-weight: 900;
+}
+
+.display-count-pill.prep {
+  background: #f59e0b;
+  color: #451a03;
+}
+
+.display-tokens-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.display-token-card {
+  background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+  border: 2px solid #34d399;
+  border-radius: 14px;
+  padding: 12px;
+  text-align: center;
+}
+
+.display-token-num {
+  font-size: 2rem;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.display-prep-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.display-prep-pill {
+  background: rgba(245, 158, 11, 0.15);
+  border: 1.5px solid rgba(251, 191, 36, 0.5);
+  color: #fde68a;
+  font-weight: 900;
+  font-size: 1rem;
+  padding: 8px 14px;
+  border-radius: 10px;
+}
+
+.display-menu-list {
+  display: grid;
+  gap: 8px;
+  max-height: 58vh;
+  overflow-y: auto;
+}
+
+.display-menu-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.86rem;
+}
+
+/* Walk-In Counter POS Layout */
+.pos-layout-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .pos-layout-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pos-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 10px;
+  max-height: 460px;
+  overflow-y: auto;
+}
+
+.pos-dish-tile {
+  background: var(--bg-card-subtle);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pos-dish-tile:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+}
+
+.pos-dish-tile:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Operations & Checklist Grid */
+.ops-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 16px;
+}
+
+.checklist-row,
+.attendance-row,
+.facility-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+/* Thermal 80mm KOT Ticket */
+.kot-ticket-paper {
+  background: #fffdf7;
+  color: #111827;
+  border: 1.5px dashed #9ca3af;
+  border-radius: 8px;
+  padding: 14px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #kot-print-modal,
+  #kot-print-modal .kot-ticket-paper,
+  #kot-print-modal .kot-ticket-paper * {
+    visibility: visible !important;
+  }
+  #kot-print-modal {
+    position: fixed !important;
+    inset: 0 !important;
+    background: #ffffff !important;
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+  }
+  #kot-print-modal .modal-box {
+    box-shadow: none !important;
+    border: none !important;
+    max-width: 80mm !important;
+  }
+  #kot-print-modal button {
+    display: none !important;
+  }
+}
+
+/* Menu Search Bar + Search Button */
+.menu-search-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.menu-search-input-wrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.menu-search-icon {
+  position: absolute;
+  left: 13px;
+  font-size: 0.95rem;
+  pointer-events: none;
+}
+
+.menu-search-input {
+  width: 100%;
+  padding: 10px 36px 10px 38px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 0.9rem;
+  font-weight: 600;
+  outline: none;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.menu-search-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+.menu-search-clear {
+  position: absolute;
+  right: 10px;
+  background: #e2e8f0;
+  color: #475569;
+  border: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.menu-search-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--gradient-primary);
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  white-space: nowrap;
+  transition: transform 0.15s ease;
+}
+
+.menu-search-btn:hover {
+  transform: translateY(-1px);
+}
+
+/* Split Payment Channel Selector (Online UPI vs Manual Pay) */
+.payment-channel-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.payment-channel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.payment-channel-btn.active {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  box-shadow: 0 0 0 2px var(--primary-glow);
 }

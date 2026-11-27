@@ -428,6 +428,126 @@ const DISHES = [
     image: "assets/lime_soda.jpg",
     desc: "100% natural freshly cold-pressed watermelon juice served chilled with a hint of mint and black rock salt. No added artificial sugar.",
     demandStatus: "🍉 Natural Summer Cooler"
+  },
+  {
+    id: "aloo_paratha_curd",
+    name: "Stuffed Aloo Paratha & Curd",
+    category: "breakfast",
+    price: 70,
+    rating: 4.9,
+    reviews: 215,
+    isVeg: true,
+    image: "assets/puri_bhaji.jpg",
+    desc: "Two flaky whole-wheat parathas stuffed with spiced mashed potatoes, topped with Amul butter and served with chilled curd & pickle.",
+    demandStatus: "🥞 North Breakfast Hit"
+  },
+  {
+    id: "ghee_masala_uttapam",
+    name: "Onion Tomato Ghee Uttapam",
+    category: "breakfast",
+    price: 75,
+    rating: 4.7,
+    reviews: 138,
+    isVeg: true,
+    image: "assets/masala_dosa.jpg",
+    desc: "Thick golden fermented rice pancake topped with diced onions, juicy tomatoes, coriander & pure ghee. Served with sambar & chutney.",
+    demandStatus: "🥞 Fresh Tawa Special"
+  },
+  {
+    id: "veg_pulao_raita",
+    name: "Shahi Veg Pulao & Boondi Raita",
+    category: "lunch",
+    price: 95,
+    rating: 4.8,
+    reviews: 164,
+    isVeg: true,
+    image: "assets/veg_biryani.jpg",
+    desc: "Fragrant basmati rice cooked with garden peas, sweet corn, cashews and mild whole spices. Paired with cool spiced boondi raita.",
+    demandStatus: "🍛 Light & Aromatic Lunch"
+  },
+  {
+    id: "chicken_65_biryani",
+    name: "Hyderabadi Chicken 65 Biryani",
+    category: "lunch",
+    price: 165,
+    rating: 4.9,
+    reviews: 295,
+    isVeg: false,
+    image: "assets/chicken_biryani.jpg",
+    desc: "Royal dum biryani rice crowned with crispy spicy South-style Chicken 65 bites, fried curry leaves, raita & mirchi salan.",
+    demandStatus: "🔥 Top Campus Craving"
+  },
+  {
+    id: "dal_makhani_naan",
+    name: "Dal Makhani & Butter Naan (2 Pcs)",
+    category: "lunch",
+    price: 120,
+    rating: 4.8,
+    reviews: 184,
+    isVeg: true,
+    image: "assets/paneer_roti.jpg",
+    desc: "Slow-simmered creamy black lentils finished with butter & fresh cream, served alongside two soft tandoori butter naans.",
+    demandStatus: "🥘 Rich Punjabi Combo"
+  },
+  {
+    id: "gobi_manchurian",
+    name: "Crispy Gobi Manchurian",
+    category: "snacks",
+    price: 85,
+    rating: 4.8,
+    reviews: 245,
+    isVeg: true,
+    image: "assets/fried_rice.jpg",
+    desc: "Crunchy cauliflower florets tossed in a glossy Indo-Chinese garlic-soy chili sauce with spring onions and bell peppers.",
+    demandStatus: "🔥 Evening Fast-Food Hit"
+  },
+  {
+    id: "egg_bhurji_pav",
+    name: "Mumbai Masala Egg Bhurji & Pav",
+    category: "snacks",
+    price: 75,
+    rating: 4.7,
+    reviews: 152,
+    isVeg: false,
+    image: "assets/pav_bhaji.jpg",
+    desc: "Spicy street-style scrambled eggs cooked with onions, tomatoes & buttered pav masala, served with 2 toasted Amul butter pavs.",
+    demandStatus: "🍳 Protein Snack Favorite"
+  },
+  {
+    id: "filter_coffee",
+    name: "Authentic South Filter Coffee",
+    category: "snacks",
+    price: 30,
+    rating: 4.9,
+    reviews: 320,
+    isVeg: true,
+    image: "assets/samosa_chai.jpg",
+    desc: "Frothy brass-davara South Indian filter kaapi brewed from freshly roasted Chikmagalur beans and farm-fresh milk.",
+    demandStatus: "☕ Morning & Break Essential"
+  },
+  {
+    id: "oreo_chocolate_shake",
+    name: "Thick Belgian Oreo Shake",
+    category: "snacks",
+    price: 70,
+    rating: 4.9,
+    reviews: 262,
+    isVeg: true,
+    image: "assets/cold_coffee.jpg",
+    desc: "Chilled creamy milkshake blended with crushed Oreo cookies, vanilla ice cream, and rich chocolate fudge drizzle.",
+    demandStatus: "🥤 Student Chill Favorite"
+  },
+  {
+    id: "paneer_cheese_sandwich",
+    name: "Tandoori Paneer Club Sandwich",
+    category: "snacks",
+    price: 80,
+    rating: 4.8,
+    reviews: 174,
+    isVeg: true,
+    image: "assets/sandwich.jpg",
+    desc: "Triple-decker grilled jumbo sandwich stuffed with smoky tandoori paneer, mozzarella cheese, crisp veggies & chipotle mayo.",
+    demandStatus: "🥪 Filling Campus Bite"
   }
 ];
 
@@ -853,11 +973,18 @@ function renderInventoryDashboard() {
           </div>
         </td>
         <td style="padding:12px 14px;">${badgeHtml}</td>
-        <td style="padding:12px 16px; text-align:right;">
-          <button type="button" onclick="toggleItemStatus('${item.id}')"
-            style="padding:6px 12px; font-size:0.78rem; font-weight:800; border-radius:6px; cursor:pointer; border:1px solid ${item.status === 'out_of_stock' ? '#86efac' : '#fca5a5'}; background:${item.status === 'out_of_stock' ? '#f0fdf4' : '#fef2f2'}; color:${item.status === 'out_of_stock' ? '#15803d' : '#b91c1c'};">
-            ${item.status === 'out_of_stock' ? '✓ Mark Available' : '✕ Mark Sold Out'}
-          </button>
+        <td style="padding:12px 16px; text-align:right; white-space:nowrap;">
+          <div style="display:inline-flex; align-items:center; gap:6px; justify-content:flex-end;">
+            <button type="button" onclick="openEditDishModal('${item.id}')"
+              style="padding:6px 11px; font-size:0.78rem; font-weight:800; border-radius:6px; cursor:pointer; border:1px solid #cbd5e1; background:#f8fafc; color:#1e293b;"
+              title="Edit dish name, price, category or photo">
+              ✏️ Edit
+            </button>
+            <button type="button" onclick="toggleItemStatus('${item.id}')"
+              style="padding:6px 12px; font-size:0.78rem; font-weight:800; border-radius:6px; cursor:pointer; border:1px solid ${item.status === 'out_of_stock' ? '#86efac' : '#fca5a5'}; background:${item.status === 'out_of_stock' ? '#f0fdf4' : '#fef2f2'}; color:${item.status === 'out_of_stock' ? '#15803d' : '#b91c1c'};">
+              ${item.status === 'out_of_stock' ? '✓ Mark Available' : '✕ Mark Sold Out'}
+            </button>
+          </div>
         </td>
       </tr>
     `;
@@ -866,13 +993,58 @@ function renderInventoryDashboard() {
 
 // 4. FOOD MENU & CART CONTROLLER
 // =========================================================================
+let currentSearchQuery = "";
+
+function handleMenuSearch(val) {
+  currentSearchQuery = String(val || "").trim();
+  const clearBtn = document.getElementById("menu-search-clear-btn");
+  if (clearBtn) clearBtn.style.display = currentSearchQuery ? "flex" : "none";
+  renderDishes();
+}
+
+function executeMenuSearch() {
+  const input = document.getElementById("menu-search-input");
+  if (input) currentSearchQuery = input.value.trim();
+  renderDishes();
+}
+
+function clearMenuSearch() {
+  currentSearchQuery = "";
+  const input = document.getElementById("menu-search-input");
+  const clearBtn = document.getElementById("menu-search-clear-btn");
+  if (input) input.value = "";
+  if (clearBtn) clearBtn.style.display = "none";
+  renderDishes();
+}
+
 function renderDishes() {
   const container = document.getElementById("dishes-grid");
   if (!container) return;
 
-  const filtered = currentCategory === "all" 
-    ? DISHES 
+  let filtered = currentCategory === "all"
+    ? DISHES
     : DISHES.filter(d => d.category === currentCategory);
+
+  if (currentSearchQuery) {
+    const q = currentSearchQuery.toLowerCase();
+    filtered = filtered.filter(d =>
+      d.name.toLowerCase().includes(q) ||
+      (d.desc && d.desc.toLowerCase().includes(q)) ||
+      (d.category && d.category.toLowerCase().includes(q))
+    );
+  }
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div style="grid-column:1/-1; text-align:center; padding:36px 16px; background:var(--bg-card); border:1.5px dashed var(--border); border-radius:16px;">
+        <div style="font-size:2.2rem; margin-bottom:8px;">🍽️</div>
+        <h3 style="margin:0 0 6px 0; font-size:1.1rem; color:var(--text-main);">No dishes found for "${escapeHtml(currentSearchQuery)}"</h3>
+        <p style="margin:0 0 14px 0; font-size:0.85rem; color:var(--text-muted);">Try searching "Biryani", "Dosa", "Coffee", or clear your search filter.</p>
+        <button type="button" class="btn-hero-primary" onclick="clearMenuSearch()" style="padding:8px 18px; border-radius:999px;">Show All Dishes</button>
+      </div>
+    `;
+    return;
+  }
 
   let html = "";
   filtered.forEach(dish => {
@@ -948,8 +1120,8 @@ function renderDishes() {
           </div>
           <div class="dish-footer">
             <div class="dish-price">
-              ${dish.originalPrice ? `<span style="text-decoration:line-through; font-size:0.85rem; color:#94a3b8; margin-right:4px;">₹${dish.originalPrice}</span> ` : ''}₹${dish.price}
-              ${dish.originalPrice ? `<span style="font-size:0.75rem; color:#10b981; font-weight:800; margin-left:4px;">58% OFF</span>` : ''}
+              ${dish.originalPrice && dish.originalPrice > dish.price ? `<span style="text-decoration:line-through; font-size:0.85rem; color:#94a3b8; margin-right:4px;">₹${dish.originalPrice}</span> ` : ''}₹${dish.price}
+              ${dish.originalPrice && dish.originalPrice > dish.price ? `<span style="font-size:0.75rem; color:#10b981; font-weight:800; margin-left:4px;">${Math.round(((dish.originalPrice - dish.price) / dish.originalPrice) * 100)}% OFF</span>` : ''}
             </div>
             <div id="btn-wrap-${dish.id}">
               ${buttonHtml}
@@ -1064,8 +1236,11 @@ function addTodaysSpecialToCart() {
     performSwitchMode("login");
     return;
   }
+  const spec = DISHES.find(d => d.id === "todays_special_combo");
+  const specName = spec ? spec.name.replace(/^Today's Special:\s*/i, "") : "Today's Special";
+  const specPrice = spec ? spec.price : 99;
   updateDishQty("todays_special_combo", 1);
-  showToast("🎉 Added Today's Special (Royal Biryani Combo) for just ₹99 to your cart! 🍛", "success");
+  showToast(`🎉 Added ${specName} for just ₹${specPrice} to your cart! 🍛`, "success");
   openCartModal();
 }
 
@@ -1265,6 +1440,389 @@ function executeApplyCoupon(code) {
   openCartModal();
 }
 
+let selectedPaymentChannel = "upi"; // "upi" | "manual"
+let selectedPaymentMethod = "PhonePe / Paytm UPI"; // "PhonePe / Paytm UPI" | "Pay at Counter" | "Meal Credit"
+let selectedManualSubMethod = "Pay at Counter";
+let currentMyOrdersTab = "orders";
+let selectedCampusBlock = localStorage.getItem("savitha_campus_block") || "Main Dining Complex";
+let alertsEnabled = localStorage.getItem("savitha_alerts_enabled") !== "false";
+let deferredInstallPrompt = null;
+let previousDisplayMode = "about";
+let displayRefreshTimer = null;
+
+function toggleCartCustomerEdit() {
+  const box = document.getElementById("cart-customer-edit-fields");
+  if (!box) return;
+  box.style.display = box.style.display === "none" ? "block" : "none";
+}
+
+function toggleCartCouponBox() {
+  const box = document.getElementById("cart-coupon-collapsible");
+  if (!box) return;
+  const isHidden = box.style.display === "none" || !box.style.display;
+  box.style.display = isHidden ? "block" : "none";
+}
+
+function selectPaymentChannel(channel) {
+  selectedPaymentChannel = channel === "manual" ? "manual" : "upi";
+  const upiBtn = document.getElementById("pay-channel-upi");
+  const manBtn = document.getElementById("pay-channel-manual");
+  const upiPanel = document.getElementById("cart-upi-qr-panel");
+  const manPanel = document.getElementById("cart-manual-pay-panel");
+
+  if (upiBtn) upiBtn.classList.toggle("active", selectedPaymentChannel === "upi");
+  if (manBtn) manBtn.classList.toggle("active", selectedPaymentChannel === "manual");
+  if (upiPanel) upiPanel.style.display = selectedPaymentChannel === "upi" ? "block" : "none";
+  if (manPanel) manPanel.style.display = selectedPaymentChannel === "manual" ? "block" : "none";
+
+  if (selectedPaymentChannel === "upi") {
+    selectedPaymentMethod = "PhonePe / Paytm UPI";
+  } else {
+    selectedPaymentMethod = selectedManualSubMethod || "Pay at Counter";
+  }
+}
+
+let currentCartPayable = 0;
+
+function selectManualSubMethod(method) {
+  selectedManualSubMethod = method || "Pay at Counter";
+  selectedPaymentMethod = selectedManualSubMethod;
+  const counterBtn = document.getElementById("pay-opt-counter");
+  const walletBtn = document.getElementById("pay-opt-wallet");
+  if (counterBtn) counterBtn.classList.toggle("active", selectedManualSubMethod === "Pay at Counter");
+  if (walletBtn) walletBtn.classList.toggle("active", selectedManualSubMethod !== "Pay at Counter");
+}
+
+function buildUpiPayParams(amount) {
+  const amt = Number(amount || currentCartPayable || 0).toFixed(2);
+  return `pa=9353249954@ptaxis&pn=${encodeURIComponent("Parinitha S")}&am=${amt}&cu=INR&tn=${encodeURIComponent("Savitha Canteen Order")}`;
+}
+
+function connectPhonePePay() {
+  const params = buildUpiPayParams(currentCartPayable);
+  const phonePeUrl = `phonepe://pay?${params}`;
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+  if (isMobile) {
+    window.location.href = phonePeUrl;
+  } else {
+    const a = document.createElement("a");
+    a.href = phonePeUrl;
+    a.style.display = "none";
+    document.body.appendChild(a);
+    try { a.click(); } catch (e) {}
+    document.body.removeChild(a);
+  }
+  showToast(`💜 Connecting to PhonePe for ₹${currentCartPayable} (9353249954@ptaxis). On PC, scan the exact-amount QR!`, "info");
+}
+
+function connectPaytmPay() {
+  const params = buildUpiPayParams(currentCartPayable);
+  const paytmUrl = `paytmmp://pay?${params}`;
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+  if (isMobile) {
+    window.location.href = paytmUrl;
+  } else {
+    const a = document.createElement("a");
+    a.href = paytmUrl;
+    a.style.display = "none";
+    document.body.appendChild(a);
+    try { a.click(); } catch (e) {}
+    document.body.removeChild(a);
+  }
+  showToast(`💙 Connecting to Paytm for ₹${currentCartPayable} (9353249954@ptaxis). On PC, scan the exact-amount QR!`, "info");
+}
+
+function copyUpiId() {
+  const upiId = "9353249954@ptaxis";
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(upiId)
+      .then(() => showToast(`📋 Copied UPI ID: ${upiId}`, "success"))
+      .catch(() => fallbackCopy(upiId));
+  } else {
+    fallbackCopy(upiId);
+  }
+}
+
+function recordPaymentHistoryEntry(order) {
+  if (!order) return;
+  const isUpi = order.paymentChannel === "UPI" || /upi|phonepe|paytm/i.test(String(order.paymentMethod || ""));
+  const entry = {
+    id: order.id,
+    token: order.token,
+    userId: order.userId || "usr_guest",
+    customerName: order.customerName || order.customer || "Student",
+    amount: Number(order.total || 0),
+    paymentMethod: order.paymentMethod || (isUpi ? "PhonePe / Paytm UPI" : "Pay at Counter"),
+    paymentStatus: order.paymentStatus || "Paid",
+    upiRef: order.upiRef || "",
+    upiId: isUpi ? "9353249954@ptaxis" : "",
+    time: order.time || new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    timestamp: order.timestamp || Date.now()
+  };
+
+  const storageKey = isUpi ? "savitha_upi_history" : "savitha_manual_history";
+  try {
+    const existing = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    if (!existing.some(e => e.id === entry.id)) {
+      existing.unshift(entry);
+      localStorage.setItem(storageKey, JSON.stringify(existing.slice(0, 100)));
+    }
+  } catch (e) {}
+}
+
+function getSeparatePaymentHistory() {
+  let upiList = [];
+  let manualList = [];
+  try { upiList = JSON.parse(localStorage.getItem("savitha_upi_history") || "[]"); } catch (e) {}
+  try { manualList = JSON.parse(localStorage.getItem("savitha_manual_history") || "[]"); } catch (e) {}
+
+  // Backfill from liveOrders if not yet recorded
+  (liveOrders || []).forEach(ord => {
+    const isUpi = ord.paymentChannel === "UPI" || /upi|phonepe|paytm/i.test(String(ord.paymentMethod || ""));
+    const targetList = isUpi ? upiList : manualList;
+    if (!targetList.some(x => x.id === ord.id)) {
+      targetList.push({
+        id: ord.id,
+        token: ord.token,
+        userId: ord.userId || "",
+        customerName: ord.customerName || ord.customer || "Student",
+        amount: Number(ord.total || 0),
+        paymentMethod: ord.paymentMethod || (isUpi ? "PhonePe / Paytm UPI" : "Pay at Counter"),
+        paymentStatus: ord.paymentStatus || "Paid",
+        upiRef: ord.upiRef || "",
+        upiId: isUpi ? "9353249954@ptaxis" : "",
+        time: ord.time || "Today",
+        timestamp: ord.timestamp || Date.now()
+      });
+    }
+  });
+
+  upiList.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+  manualList.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+  return { upiList, manualList };
+}
+
+function getWalletStorageKey() {
+  return (currentUser && currentUser.id) ? `savitha_wallet_${currentUser.id}` : "savitha_wallet_guest";
+}
+
+function getUserWallet() {
+  const key = getWalletStorageKey();
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  const defaultWallet = {
+    balance: 1240,
+    validUntil: "2026-12-31",
+    tier: (currentUser && currentUser.year && currentUser.year.toLowerCase().includes("faculty"))
+      ? "Faculty Meal Allowance"
+      : "Campus Meal Plan",
+    transactions: [
+      {
+        id: "tx_welcome",
+        tx_type: "credit",
+        amount: 1240,
+        description: "Semester Meal Credit Allocation",
+        token: "",
+        date: "Active Plan"
+      }
+    ]
+  };
+  saveUserWallet(defaultWallet);
+  return defaultWallet;
+}
+
+function saveUserWallet(wallet) {
+  try {
+    localStorage.setItem(getWalletStorageKey(), JSON.stringify(wallet));
+  } catch (e) {}
+  updateWalletHeaderPill();
+}
+
+function updateWalletHeaderPill() {
+  const wallet = getUserWallet();
+  const balText = `₹${Number(wallet.balance || 0).toLocaleString("en-IN")}`;
+  const hEl = document.getElementById("header-wallet-balance");
+  const cEl = document.getElementById("cart-wallet-badge");
+  const sEl = document.getElementById("pay-opt-wallet-sub");
+  if (hEl) hEl.textContent = balText;
+  if (cEl) cEl.textContent = `Balance: ${balText}`;
+  if (sEl) sEl.textContent = `${balText} bal`;
+}
+
+function topUpUserWallet(amount = 500) {
+  const wallet = getUserWallet();
+  wallet.balance = Number(wallet.balance || 0) + Number(amount);
+  wallet.transactions.unshift({
+    id: "tx_" + Date.now(),
+    tx_type: "credit",
+    amount: Number(amount),
+    description: `Campus Meal Credit Top-Up`,
+    token: "",
+    date: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+  });
+  saveUserWallet(wallet);
+
+  if (currentUser && currentUser.id) {
+    fetch(`${API_BASE}/api/wallet/topup`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user_id: currentUser.id, amount: Number(amount) })
+    }).catch(() => {});
+  }
+
+  openProfileModal();
+  showToast(`💳 ₹${amount} added to Campus Meal Credit! New balance: ₹${wallet.balance}`, "success");
+}
+
+function deductUserWallet(amount, token, desc) {
+  const wallet = getUserWallet();
+  if (wallet.balance < amount) return false;
+  wallet.balance = Number(wallet.balance) - Number(amount);
+  wallet.transactions.unshift({
+    id: "tx_" + Date.now(),
+    tx_type: "debit",
+    amount: Number(amount),
+    description: desc || `Meal Order ${token}`,
+    token: token || "",
+    date: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+  });
+  saveUserWallet(wallet);
+
+  if (currentUser && currentUser.id) {
+    fetch(`${API_BASE}/api/wallet/deduct`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user_id: currentUser.id, amount: Number(amount), token: token || "", description: desc || "" })
+    }).catch(() => {});
+  }
+  return true;
+}
+
+function selectPaymentMethod(method) {
+  selectedPaymentMethod = method;
+  const map = {
+    "Meal Credit": "pay-opt-wallet",
+    "UPI": "pay-opt-upi",
+    "Pay at Counter": "pay-opt-counter"
+  };
+  Object.values(map).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove("active");
+  });
+  const activeEl = document.getElementById(map[method]);
+  if (activeEl) activeEl.classList.add("active");
+
+  const upiPanel = document.getElementById("cart-upi-qr-panel");
+  if (upiPanel) {
+    upiPanel.style.display = method === "UPI" ? "block" : "none";
+  }
+}
+
+function setSelectedBlock(blockName) {
+  selectedCampusBlock = blockName || "Main Dining Complex";
+  try { localStorage.setItem("savitha_campus_block", selectedCampusBlock); } catch (e) {}
+  const sel = document.getElementById("campus-block-select");
+  if (sel && sel.value !== selectedCampusBlock) sel.value = selectedCampusBlock;
+  showToast(`📍 Campus dining outlet switched to ${selectedCampusBlock}`, "info");
+}
+
+function assignCounterForItems(items) {
+  if (!Array.isArray(items) || items.length === 0) return "Counter 1";
+  const firstDish = DISHES.find(d => d.id === items[0].dishId);
+  if (!firstDish) return "Counter 1";
+  if (firstDish.isSpecialOffer) return "Counter 4 (Express Combo)";
+  if (firstDish.category === "breakfast") return "Counter 1 (Tiffin & Dosa)";
+  if (firstDish.category === "lunch") return "Counter 2 (Biryani & Meals)";
+  return "Counter 3 (Snacks & Chai)";
+}
+
+function renderOrderTimeline(status) {
+  const s = String(status || "").toLowerCase();
+  const isPickedUp = s.includes("picked") || s.includes("handed") || s.includes("completed");
+  const isReady = isPickedUp || s.includes("ready");
+  const step1Class = "done";
+  const step2Class = isReady ? "done" : "active";
+  const step3Class = isPickedUp ? "done" : (isReady ? "active" : "");
+
+  return `
+    <div class="order-timeline-wrap">
+      <div class="timeline-step ${step1Class}">
+        <div class="timeline-dot">✓</div>
+        <div class="timeline-label">Order Placed</div>
+      </div>
+      <div class="timeline-line done"></div>
+      <div class="timeline-step ${step2Class}">
+        <div class="timeline-dot">${isReady ? "✓" : "⏳"}</div>
+        <div class="timeline-label">Preparing in Kitchen</div>
+      </div>
+      <div class="timeline-line ${isReady ? "done" : ""}"></div>
+      <div class="timeline-step ${step3Class}">
+        <div class="timeline-dot">${isPickedUp ? "✓" : (isReady ? "🔔" : "3")}</div>
+        <div class="timeline-label">${isPickedUp ? "Collected" : "Ready to Collect"}</div>
+      </div>
+    </div>
+  `;
+}
+
+function playOrderReadyChime() {
+  if (!alertsEnabled) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    [523.25, 659.25, 783.99].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.12 + 0.25);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + idx * 0.12);
+      osc.stop(ctx.currentTime + idx * 0.12 + 0.26);
+    });
+  } catch (e) {}
+}
+
+function toggleOrderAlerts() {
+  alertsEnabled = !alertsEnabled;
+  try { localStorage.setItem("savitha_alerts_enabled", String(alertsEnabled)); } catch (e) {}
+  updateAlertToggleUI();
+  if (alertsEnabled) {
+    if (typeof Notification !== "undefined" && Notification.permission === "default") {
+      Notification.requestPermission().catch(() => {});
+    }
+    playOrderReadyChime();
+    showToast("🔔 Real-time Order Ready alerts enabled!", "success");
+  } else {
+    showToast("🔕 Order Ready sound alerts muted.", "info");
+  }
+}
+
+function updateAlertToggleUI() {
+  const icon = document.getElementById("alert-toggle-icon");
+  const text = document.getElementById("alert-toggle-text");
+  if (icon) icon.textContent = alertsEnabled ? "🔔" : "🔕";
+  if (text) text.textContent = alertsEnabled ? "Alerts On" : "Alerts Off";
+}
+
+function notifyOrderReady(order) {
+  if (!order) return;
+  playOrderReadyChime();
+  showToast(`🔔 Token ${order.token} is READY for pickup at ${order.counterNo || "Counter"}!`, "success");
+  if (alertsEnabled && typeof Notification !== "undefined" && Notification.permission === "granted") {
+    try {
+      new Notification(`Savitha Canteen: Token ${order.token} Ready!`, {
+        body: `Collect your meal at ${order.counterNo || "Counter 1"} (${order.blockName || "Main Dining Complex"}).`,
+        icon: "assets/logo.png?v=4"
+      });
+    } catch (e) {}
+  }
+}
+
 function openCartModal() {
   if (!currentUser || !currentUser.role) {
     showToast("🔒 Please login first to access your cart!", "warning");
@@ -1287,7 +1845,16 @@ function openCartModal() {
     }
   }
   if (yearInput && currentUser && currentUser.year) {
-    yearInput.value = currentUser.year;
+    const matchedOpt = Array.from(yearInput.options).find(o => o.value === currentUser.year || currentUser.year.includes(o.value));
+    if (matchedOpt) {
+      yearInput.value = matchedOpt.value;
+    } else {
+      const customOpt = document.createElement("option");
+      customOpt.value = currentUser.year;
+      customOpt.textContent = currentUser.year;
+      yearInput.appendChild(customOpt);
+      yearInput.value = currentUser.year;
+    }
   }
   if (phoneInput && currentUser && currentUser.phone) {
     phoneInput.value = currentUser.phone;
@@ -1384,8 +1951,40 @@ function openCartModal() {
 
   if (list) list.innerHTML = html;
   if (total) total.textContent = `₹${finalPayable}`;
+  currentCartPayable = finalPayable;
+
+  updateWalletHeaderPill();
+  selectPaymentChannel(selectedPaymentChannel || "upi");
+
+  const upiParams = buildUpiPayParams(finalPayable);
+  const upiUri = `upi://pay?${upiParams}`;
+
+  const amtBadge = document.getElementById("cart-upi-amount-label");
+  if (amtBadge) {
+    amtBadge.textContent = `Scan & Pay ₹${finalPayable}`;
+  }
+  const phonePeBtn = document.getElementById("btn-connect-phonepe");
+  if (phonePeBtn) {
+    phonePeBtn.textContent = `💜 Pay ₹${finalPayable} with PhonePe`;
+  }
+  const pickupSummary = document.getElementById("cart-pickup-summary-text");
+  if (pickupSummary) {
+    const pName = (nameInput && nameInput.value.trim()) || (currentUser && currentUser.name) || "Student";
+    const pPhone = (phoneInput && phoneInput.value.trim()) || (currentUser && currentUser.phone) || "";
+    pickupSummary.textContent = pPhone ? `👤 Pickup: ${pName} (${pPhone})` : `👤 Pickup: ${pName}`;
+  }
+  const upiImg = document.getElementById("cart-upi-qr-img");
+  if (upiImg) {
+    upiImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upiUri)}`;
+  }
+  const upiLink = document.getElementById("cart-upi-deeplink");
+  if (upiLink) {
+    upiLink.href = upiUri;
+  }
 
   modal.classList.add("show");
+  const box = modal.querySelector(".modal-box");
+  if (box) box.scrollTop = 0;
 }
 
 function closeCartModal() {
@@ -1445,6 +2044,24 @@ function placeOrderAndGenerateToken() {
     totalAmount = Math.max(0, totalAmount - discountAmount);
   }
 
+  const chosenPayment = selectedPaymentChannel === "upi"
+    ? "PhonePe / Paytm UPI"
+    : (selectedManualSubMethod || "Pay at Counter");
+  const paymentChannel = selectedPaymentChannel === "upi" ? "UPI" : "Manual Pay";
+  const upiRefInput = document.getElementById("cart-upi-ref-input");
+  const upiRef = (paymentChannel === "UPI")
+    ? ((upiRefInput && upiRefInput.value.trim()) || ("UPI" + String(Date.now()).slice(-8)))
+    : "";
+
+  if (chosenPayment === "Meal Credit" && totalAmount > 0) {
+    const wallet = getUserWallet();
+    if (wallet.balance < totalAmount) {
+      showToast(`💳 Insufficient Meal Credit (₹${wallet.balance}). Switch to UPI or Cash at Counter!`, "warning");
+      openCartModal();
+      return;
+    }
+  }
+
   // Increment loyalty streak
   const streakKey = (currentUser && currentUser.id) ? `savitha_streak_${currentUser.id}` : "savitha_user_order_count";
   let currentStreak = parseInt(localStorage.getItem(streakKey) || "0", 10) + 1;
@@ -1459,6 +2076,14 @@ function placeOrderAndGenerateToken() {
   const token = `#${randomLetter}-${randomNum}`;
   const now = new Date();
   const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+  if (chosenPayment === "Meal Credit" && totalAmount > 0) {
+    deductUserWallet(totalAmount, token, `${items.map(i => i.name).slice(0, 2).join(", ")} (${token})`);
+  }
+
+  const counterNo = assignCounterForItems(items);
+  const blockName = selectedCampusBlock || "Main Dining Complex";
+  const paymentStatus = (chosenPayment === "Meal Credit" || paymentChannel === "UPI") ? "Paid" : "Pay at Counter";
 
   const totalQty = items.reduce((sum, it) => sum + (it.qty || 1), 0);
   const prepMinutes = Math.min(25, Math.max(8, 8 + Math.floor(totalQty * 2)));
@@ -1482,6 +2107,14 @@ function placeOrderAndGenerateToken() {
     total: totalAmount,
     coupon: usedCoupon,
     discount: discountAmount,
+    paymentMethod: chosenPayment,
+    paymentStatus: paymentStatus,
+    paymentChannel: paymentChannel,
+    upiRef: upiRef,
+    counterNo: counterNo,
+    blockName: blockName,
+    orderSource: "Online",
+    dishRatings: {},
     time: timeStr,
     timestamp: Date.now(),
     status: "Cooking",
@@ -1491,6 +2124,9 @@ function placeOrderAndGenerateToken() {
     arrivalMinutes: prepMinutes,
     arrival_minutes: prepMinutes
   };
+
+  if (upiRefInput) upiRefInput.value = "";
+  recordPaymentHistoryEntry(newOrder);
 
   liveOrders.unshift(newOrder);
   myOrders.unshift(newOrder);
@@ -1565,7 +2201,16 @@ function openTokenModal() {
     if (tokenDisplay) tokenDisplay.textContent = target.token;
     if (totalDisplay) totalDisplay.textContent = `₹${target.total}`;
     if (orderMsg) {
-      orderMsg.textContent = `The kitchen is preparing order for ${target.customer || "Student"} hot and fresh.`;
+      orderMsg.textContent = `The kitchen is preparing order for ${target.customer || "Student"} (${target.paymentMethod || "Cashless"}).`;
+    }
+
+    const counterBadge = document.getElementById("token-counter-badge");
+    if (counterBadge) {
+      counterBadge.textContent = `📍 ${target.blockName || selectedCampusBlock} • ${target.counterNo || "Counter 1"}`;
+    }
+    const timelineBox = document.getElementById("token-timeline-box");
+    if (timelineBox) {
+      timelineBox.innerHTML = renderOrderTimeline(target.status);
     }
 
     const arrivalTimeEl = document.getElementById("token-arrival-time");
@@ -1588,6 +2233,8 @@ function openTokenModal() {
   }
 
   modal.classList.add("show");
+  const box = modal.querySelector(".modal-box");
+  if (box) box.scrollTop = 0;
 }
 
 function closeTokenModal() {
@@ -1613,11 +2260,29 @@ function updateActiveOrderBanner() {
 // =========================================================================
 // 5. MY ORDERS SYSTEM (PROMINENT AT TOP OF STUDENT MENU)
 // =========================================================================
+function isOrderDeliveredOrClosed(ord) {
+  if (!ord) return true;
+  const s = String(ord.status || "").toLowerCase();
+  return (
+    s.includes("picked") ||
+    s.includes("handed") ||
+    s.includes("deliver") ||
+    s.includes("collect") ||
+    s.includes("complet") ||
+    s.includes("cancel")
+  );
+}
+
 function openMyOrdersModal() {
   const modal = document.getElementById("my-orders-modal");
   if (!modal) return;
   renderMyOrdersList();
   modal.classList.add("show");
+  const box = modal.querySelector(".modal-box");
+  if (box) box.scrollTop = 0;
+  if (isBackendConnected && typeof fetchLiveOrdersFromBackend === "function") {
+    fetchLiveOrdersFromBackend();
+  }
 }
 
 function closeMyOrdersModal() {
@@ -1630,7 +2295,7 @@ function updateMyOrdersCount() {
   const countTop = document.getElementById("my-orders-count");
   const userOrders = (!currentUser || !currentUser.id)
     ? []
-    : myOrders.filter(ord => isOrderForUser(ord, currentUser));
+    : myOrders.filter(ord => isOrderForUser(ord, currentUser) && !isOrderDeliveredOrClosed(ord));
   const count = userOrders.length;
 
   if (countMenu) countMenu.textContent = count;
@@ -1649,10 +2314,10 @@ function renderMyOrdersList() {
   const container = document.getElementById("my-orders-list-container");
   if (!container) return;
 
-  // Strict user-specific isolation: Only display orders belonging to the currently logged in user!
-  const userOrders = (!currentUser || !currentUser.id) 
-    ? [] 
-    : myOrders.filter(ord => isOrderForUser(ord, currentUser));
+  // Strict user-specific isolation & hide orders once delivery/pickup is completed
+  const userOrders = (!currentUser || !currentUser.id)
+    ? []
+    : myOrders.filter(ord => isOrderForUser(ord, currentUser) && !isOrderDeliveredOrClosed(ord));
 
   if (userOrders.length === 0) {
     container.innerHTML = `
@@ -1669,11 +2334,16 @@ function renderMyOrdersList() {
   }
 
   container.innerHTML = userOrders.map(ord => {
-    const isReady = ord.status && (ord.status.includes("Ready") || ord.status === "Ready");
-    const statusBg = isReady ? "#dcfce7" : "#fef3c7";
-    const statusColor = isReady ? "#15803d" : "#b45309";
-    const statusIcon = isReady ? "✅" : "⏳";
-    const statusText = isReady ? "Ready for Pickup at Counter!" : (ord.status || "Preparing in Kitchen ⏳");
+    const sLower = String(ord.status || "").toLowerCase();
+    const isCancelled = sLower.includes("cancel");
+    const isPickedUp = !isCancelled && (sLower.includes("picked") || sLower.includes("handed") || sLower.includes("completed"));
+    const isReady = !isCancelled && (isPickedUp || sLower.includes("ready"));
+    const statusBg = isCancelled ? "#fee2e2" : (isReady ? "#dcfce7" : "#fef3c7");
+    const statusColor = isCancelled ? "#dc2626" : (isReady ? "#15803d" : "#b45309");
+    const statusIcon = isCancelled ? "🚫" : (isPickedUp ? "🎉" : (isReady ? "✅" : "⏳"));
+    const statusText = isCancelled
+      ? (ord.status || "Order Cancelled")
+      : (isPickedUp ? "Collected from Counter" : (isReady ? "Ready for Pickup at Counter!" : (ord.status || "Preparing in Kitchen ⏳")));
 
     const itemsRows = (ord.items || []).map(i => `
       <div style="display:flex; justify-content:space-between; margin-bottom:3px; font-size:0.86rem; color:var(--text-main);">
@@ -1682,47 +2352,116 @@ function renderMyOrdersList() {
       </div>
     `).join('');
 
+    const ratingsMap = ord.dishRatings || {};
+    const ratingRows = isReady ? (ord.items || []).map(i => {
+      const currentR = ratingsMap[i.dishId] || 0;
+      const stars = [1, 2, 3, 4, 5].map(star => `
+        <button type="button" class="dish-star-btn ${star <= currentR ? 'filled' : ''}"
+          onclick="rateOrderDish('${ord.id}', '${i.dishId}', ${star})"
+          title="Rate ${i.name} ${star} stars">★</button>
+      `).join('');
+      return `
+        <div class="dish-rate-row">
+          <span style="font-weight:700; color:var(--text-main); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">⭐ Rate ${escapeHtml(i.name)}</span>
+          <div style="flex-shrink:0;">${stars}</div>
+        </div>
+      `;
+    }).join('') : "";
+
     return `
-      <div class="my-order-card" style="background:#ffffff; border:1.5px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:var(--shadow-sm);">
+      <div class="my-order-card" style="background:#ffffff; border:1.5px solid ${isCancelled ? '#fecaca' : 'var(--border)'}; border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:var(--shadow-sm); opacity:${isCancelled ? '0.88' : '1'};">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
           <div style="display:flex; align-items:center; gap:8px;">
-            <span style="font-size:1.35rem; font-weight:900; color:var(--primary); background:#eef2ff; padding:4px 12px; border-radius:8px; border:1.5px solid #c7d2fe; letter-spacing:0.5px;">${ord.token}</span>
-            <span style="font-size:0.8rem; color:var(--text-muted);">🕒 ${ord.time || "Recently"}</span>
+            <span style="font-size:1.35rem; font-weight:900; color:${isCancelled ? '#dc2626' : 'var(--primary)'}; background:${isCancelled ? '#fee2e2' : '#eef2ff'}; padding:4px 12px; border-radius:8px; border:1.5px solid ${isCancelled ? '#fca5a5' : '#c7d2fe'}; letter-spacing:0.5px;">${ord.token}</span>
+            <div>
+              <div style="font-size:0.8rem; color:var(--text-muted);">🕒 ${ord.time || "Recently"}</div>
+              <div style="font-size:0.74rem; color:#4f46e5; font-weight:800;">📍 ${escapeHtml(ord.blockName || "Main Dining Complex")} • ${escapeHtml(ord.counterNo || "Counter 1")}</div>
+            </div>
           </div>
           <span style="font-size:0.78rem; font-weight:800; padding:4px 10px; border-radius:999px; background:${statusBg}; color:${statusColor}; display:inline-flex; align-items:center; gap:4px;">
-            ${statusIcon} ${statusText}
+            ${statusIcon} ${escapeHtml(statusText)}
           </span>
         </div>
 
-        <!-- FOOD ARRIVAL ESTIMATE BANNER -->
-        <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:8px 12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-          <span style="font-size:0.82rem; font-weight:700; color:#92400e; display:inline-flex; align-items:center; gap:5px;">
-            <span>🛵</span> <strong>Estimated Food Arrival:</strong> <span style="color:#b45309; font-weight:800; font-size:0.92rem;">${ord.arrivalTime || ord.arrival_time || 'Ready in ~10 mins'}</span>
-          </span>
-          <span style="font-size:0.76rem; font-weight:800; color:#d97706; background:#fef3c7; padding:2px 8px; border-radius:999px;">
-            ${ord.arrivalMinutes ? `~${ord.arrivalMinutes} mins wait` : 'Fast Kitchen Prep'}
-          </span>
-        </div>
+        ${!isCancelled ? `
+          <!-- 3-STEP ORDER TIMELINE -->
+          <div style="margin-bottom:10px;">
+            ${renderOrderTimeline(ord.status)}
+          </div>
+
+          <!-- FOOD ARRIVAL ESTIMATE BANNER -->
+          <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:8px 12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span style="font-size:0.82rem; font-weight:700; color:#92400e; display:inline-flex; align-items:center; gap:5px;">
+              <span>🛵</span> <strong>Estimated Food Arrival:</strong> <span style="color:#b45309; font-weight:800; font-size:0.92rem;">${ord.arrivalTime || ord.arrival_time || 'Ready in ~10 mins'}</span>
+            </span>
+            <span style="font-size:0.76rem; font-weight:800; color:#d97706; background:#fef3c7; padding:2px 8px; border-radius:999px;">
+              💳 ${escapeHtml(ord.paymentMethod || "Cashless")}
+            </span>
+          </div>
+        ` : `
+          <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:8px 12px; margin-bottom:10px; font-size:0.82rem; font-weight:700; color:#991b1b;">
+            🚫 Order cancelled — Refund: ₹${ord.refundAmount != null ? ord.refundAmount : ord.total}${ord.cancellationFee ? ` (Fee: ₹${ord.cancellationFee})` : " (Full Refund)"}
+          </div>
+        `}
 
         <div style="background:#f8fafc; border-radius:10px; padding:10px 12px; margin-bottom:10px; border:1px solid #f1f5f9;">
           <div style="font-size:0.75rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">Order Summary</div>
           ${itemsRows || '<div style="font-size:0.86rem;">Selected Meals</div>'}
           <div style="border-top:1px dashed #e2e8f0; margin-top:6px; padding-top:6px; display:flex; justify-content:space-between; font-weight:800; font-size:0.95rem;">
-            <span>Total Paid</span>
+            <span>Total (${escapeHtml(ord.paymentMethod || "Cashless")})</span>
             <span style="color:var(--primary);">₹${ord.total}</span>
           </div>
+          ${ratingRows}
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:0.8rem; color:var(--text-muted);">Show token at counter to collect</span>
-          <button type="button" class="btn-banner-cancel" onclick="cancelOrder('${ord.id}')"
-            style="padding:6px 14px; font-size:0.82rem; background:#fee2e2; border:1.5px solid #fca5a5; color:#dc2626; border-radius:8px; cursor:pointer; font-weight:700; display:inline-flex; align-items:center; gap:4px;">
-            <span>❌</span> Cancel Order
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button type="button" onclick="printOrderKOT('${ord.id}')"
+            style="padding:6px 12px; font-size:0.8rem; background:#eef2ff; border:1px solid #c7d2fe; color:#4338ca; border-radius:8px; cursor:pointer; font-weight:700;">
+            🖨️ Receipt / KOT
           </button>
+          ${(!isPickedUp && !isCancelled) ? `
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              ${isReady ? `
+                <button type="button" onclick="markOrderPickedUp('${ord.id}')"
+                  style="padding:6px 12px; font-size:0.8rem; background:#dcfce7; border:1.5px solid #86efac; color:#15803d; border-radius:8px; cursor:pointer; font-weight:800; display:inline-flex; align-items:center; gap:4px;">
+                  <span>✓</span> Delivery Done
+                </button>
+              ` : ""}
+              <button type="button" class="btn-banner-cancel" onclick="cancelOrder('${ord.id}')"
+                style="padding:6px 14px; font-size:0.82rem; background:#fee2e2; border:1.5px solid #fca5a5; color:#dc2626; border-radius:8px; cursor:pointer; font-weight:700; display:inline-flex; align-items:center; gap:4px;">
+                <span>❌</span> Cancel Order
+              </button>
+            </div>
+          ` : `<span style="font-size:0.78rem; color:${isCancelled ? '#dc2626' : '#059669'}; font-weight:800;">${isCancelled ? '🚫 Cancelled' : '✓ Completed'}</span>`}
         </div>
       </div>
     `;
   }).join('');
+}
+
+function rateOrderDish(orderId, dishId, rating) {
+  const order = myOrders.find(o => o.id === orderId) || liveOrders.find(o => o.id === orderId);
+  if (!order) return;
+  if (!order.dishRatings) order.dishRatings = {};
+  order.dishRatings[dishId] = rating;
+  saveUserData();
+  try { localStorage.setItem("savitha_live_orders", JSON.stringify(liveOrders)); } catch (e) {}
+
+  const dish = DISHES.find(d => d.id === dishId);
+  if (dish) {
+    dish.reviews = (dish.reviews || 100) + 1;
+    dish.rating = Number((((dish.rating || 4.8) * 10 + rating) / 11).toFixed(1));
+    renderDishes();
+  }
+
+  fetch(`${API_BASE}/api/orders/${order.id}/rate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ dish_id: dishId, rating: rating })
+  }).catch(() => {});
+
+  renderMyOrdersList();
+  showToast(`⭐ Thanks for rating ${dish ? dish.name : "your meal"} (${rating}/5)!`, "success");
 }
 
 function viewOrderTokenDetails(orderId) {
@@ -1810,6 +2549,8 @@ function openCancelOrderModal(orderId) {
   `;
 
   modal.classList.add("show");
+  const box = modal.querySelector(".modal-box");
+  if (box) box.scrollTop = 0;
 }
 
 function closeCancelOrderModal() {
@@ -1824,7 +2565,10 @@ function confirmCancellationWithCharge(orderId, fee, refund) {
     || myOrders.find(o => o.id === orderId || o.token === orderId)
     || (lastPlacedOrder && (lastPlacedOrder.id === orderId || lastPlacedOrder.token === orderId) ? lastPlacedOrder : null);
 
-  if (!target) return;
+  if (!target) {
+    showToast("Order not found or already cancelled.", "warning");
+    return;
+  }
 
   // Remove from live cooking queue in kitchen
   liveOrders = liveOrders.filter(o => o.id !== target.id && o.token !== target.token);
@@ -1832,9 +2576,12 @@ function confirmCancellationWithCharge(orderId, fee, refund) {
   // Update in myOrders with cancellation status and fee
   const myOrd = myOrders.find(o => o.id === target.id || o.token === target.token);
   if (myOrd) {
-    myOrd.status = fee > 0 ? `Cancelled (₹${fee} Late Fee Applied)` : `Cancelled (Full Refund)`;
+    myOrd.status = fee > 0 ? `Cancelled (₹${fee} Late Fee)` : `Cancelled (Full Refund)`;
     myOrd.cancellationFee = fee;
     myOrd.refundAmount = refund;
+  }
+  if (lastPlacedOrder && (lastPlacedOrder.id === target.id || lastPlacedOrder.token === target.token)) {
+    lastPlacedOrder.status = myOrd ? myOrd.status : "Cancelled (Full Refund)";
   }
 
   try {
@@ -1842,64 +2589,34 @@ function confirmCancellationWithCharge(orderId, fee, refund) {
     localStorage.setItem("savitha_my_orders", JSON.stringify(myOrders));
     localStorage.removeItem("savitha_student_active_order");
   } catch (e) {}
+  saveUserData();
 
-  try {
-    fetch(`${API_BASE}/api/orders/${target.id}/cancel`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ cancellation_fee: fee, refund: refund, reason: fee > 0 ? "Last-minute cancellation charge" : "Grace window cancellation" })
-    }).catch(() => {});
-  } catch (e) {}
+  if (isBackendConnected) {
+    try {
+      fetch(`${API_BASE}/api/orders/${target.id}/cancel`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cancellation_fee: fee, refund: refund, reason: fee > 0 ? "Last-minute cancellation charge" : "Grace window cancellation" })
+      }).catch(() => {});
+    } catch (e) {}
+  }
 
   updateMyOrdersCount();
   renderMyOrdersList();
+  renderLiveOrders();
   updateLiveOrderBadge();
+  renderDisplayBoard();
   closeTokenModal();
 
   if (fee > 0) {
-    showToast(`Order ${target.token} cancelled. ₹${fee} late fee applied (₹${refund} refunded).`, "warning");
+    showToast(`🚫 Order ${target.token} cancelled. ₹${fee} late fee applied (₹${refund} refunded).`, "warning");
   } else {
-    showToast(`Order ${target.token} cancelled within grace window. Full refund of ₹${refund} issued.`, "info");
+    showToast(`✅ Order ${target.token} cancelled! Full refund of ₹${refund} issued.`, "success");
   }
 }
 
 function cancelOrder(orderId) {
   openCancelOrderModal(orderId);
-  return;
-
-  const target = liveOrders.find(o => o.id === orderId || o.token === orderId)
-    || myOrders.find(o => o.id === orderId || o.token === orderId)
-    || (lastPlacedOrder && (lastPlacedOrder.id === orderId || lastPlacedOrder.token === orderId) ? lastPlacedOrder : null);
-
-  if (!target) {
-    showToast("Order not found or already cancelled.", "warning");
-    return;
-  }
-
-  if (typeof confirm === "function" && !confirm(`Are you sure you want to cancel Order ${target.token}? It will be removed from the kitchen.`)) {
-    return;
-  }
-
-  // Remove from live queue and myOrders immediately
-  liveOrders = liveOrders.filter(o => o.id !== target.id && o.token !== target.token);
-  myOrders = myOrders.filter(o => o.id !== target.id && o.token !== target.token);
-
-  try {
-    localStorage.setItem("savitha_live_orders", JSON.stringify(liveOrders));
-    localStorage.setItem("savitha_my_orders", JSON.stringify(myOrders));
-    localStorage.removeItem("savitha_student_active_order");
-  } catch (e) {}
-
-  try {
-    fetch(`${API_BASE}/api/orders/${target.id}`, { method: "DELETE" }).catch(() => {});
-  } catch (e) {}
-
-  updateMyOrdersCount();
-  renderMyOrdersList();
-  updateLiveOrderBadge();
-  closeTokenModal();
-
-  showToast(`Order ${target.token} cancelled.`, "info");
 }
 
 // =========================================================================
@@ -2034,7 +2751,7 @@ function loadUserData(user) {
   }
 
   // Also query backend for this user's phone if available
-  if (user.phone) {
+  if (isBackendConnected && user.phone) {
     const cleanPhone = String(user.phone).replace(/\D/g, '').slice(-10);
     if (cleanPhone.length === 10) {
       fetch(`${API_BASE}/api/orders?phone=${cleanPhone}`)
@@ -2049,7 +2766,11 @@ function loadUserData(user) {
                   myOrders.unshift(backendOrder);
                   changed = true;
                 } else if (existing.status !== backendOrder.status) {
+                  const wasCooking = existing.status === "Cooking";
                   Object.assign(existing, backendOrder);
+                  if (wasCooking && String(backendOrder.status || "").toLowerCase().includes("ready")) {
+                    notifyOrderReady(existing);
+                  }
                   changed = true;
                 }
               }
@@ -2228,39 +2949,82 @@ function openProfileModal() {
   const totalOrders = myOrders.length;
   const streak = parseInt(localStorage.getItem(`savitha_streak_${currentUser.id}`) || String(totalOrders), 10);
   const activeOrdersCount = myOrders.filter(o => o.status === "Cooking").length;
+  const wallet = getUserWallet();
+
+  // Compute student spend analytics & favorite dish
+  const totalSpent = myOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+  const totalSaved = myOrders.reduce((s, o) => s + Number(o.discount || 0), 0);
+  const dishCounts = {};
+  myOrders.forEach(o => (o.items || []).forEach(it => {
+    dishCounts[it.name] = (dishCounts[it.name] || 0) + (it.qty || 1);
+  }));
+  const favDish = Object.entries(dishCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || "Veg Biryani";
+
+  const recentTxHtml = (wallet.transactions || []).slice(0, 3).map(tx => `
+    <div style="display:flex; justify-content:space-between; font-size:0.76rem; padding:4px 0; border-bottom:1px dashed rgba(255,255,255,0.2);">
+      <span>${escapeHtml(tx.description)}</span>
+      <strong>${tx.tx_type === "credit" ? "+" : "-"}₹${tx.amount}</strong>
+    </div>
+  `).join("");
+
+  const qrPayload = encodeURIComponent(`SAVITHA-MEAL-ID:${currentUser.username || currentUser.id}:${currentUser.name}`);
 
   body.innerHTML = `
-    <div style="text-align:center; padding:10px 0 16px 0; border-bottom:1px solid var(--border);">
-      <div style="width:68px; height:68px; border-radius:50%; background:linear-gradient(135deg, #4f46e5 0%, #818cf8 100%); color:#fff; font-size:2rem; display:inline-flex; align-items:center; justify-content:center; margin-bottom:10px; box-shadow:0 4px 12px rgba(79, 70, 229, 0.25);">
+    <div style="text-align:center; padding:6px 0 12px 0; border-bottom:1px solid var(--border);">
+      <div style="width:58px; height:58px; border-radius:50%; background:linear-gradient(135deg, #4f46e5 0%, #818cf8 100%); color:#fff; font-size:1.7rem; display:inline-flex; align-items:center; justify-content:center; margin-bottom:8px; box-shadow:0 4px 12px rgba(79, 70, 229, 0.25);">
         ${icon}
       </div>
-      <h3 style="font-size:1.25rem; font-weight:900; color:var(--text-main); margin:0;">${currentUser.name || "Student"}</h3>
-      <div style="font-size:0.84rem; color:var(--primary); font-weight:800; margin-top:2px;">
-        Account ID: ${currentUser.username || currentUser.id || "SAV101"}
-      </div>
-      <div style="display:inline-block; font-size:0.75rem; background:#e0e7ff; color:#3730a3; padding:2px 10px; border-radius:999px; font-weight:800; margin-top:6px;">
-        ${isWorker ? "Kitchen Staff Member" : "Registered Student Account"}
+      <h3 style="font-size:1.18rem; font-weight:900; color:var(--text-main); margin:0;">${escapeHtml(currentUser.name || "Student")}</h3>
+      <div style="font-size:0.8rem; color:var(--primary); font-weight:800; margin-top:2px;">
+        Account ID: ${escapeHtml(currentUser.username || currentUser.id || "SAV101")} • ${escapeHtml(currentUser.year || "Campus")}
       </div>
     </div>
 
-    <div style="padding:14px 0; font-size:0.88rem;">
-      <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed #e2e8f0;">
-        <span style="color:var(--text-muted);">Department / Year:</span>
-        <strong style="color:var(--text-main);">${currentUser.year || "3rd Year"}</strong>
+    ${!isWorker ? `
+      <!-- Campus Meal Credit Card -->
+      <div class="meal-card-banner">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+          <div>
+            <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; opacity:0.85;">💳 ${escapeHtml(wallet.tier || "Campus Meal Credit")}</div>
+            <div style="font-size:1.8rem; font-weight:900; line-height:1.1; margin:4px 0;">₹${Number(wallet.balance || 0).toLocaleString("en-IN")}</div>
+            <div style="font-size:0.72rem; opacity:0.85;">Valid until ${escapeHtml(wallet.validUntil || "2026-12-31")}</div>
+          </div>
+          <div style="text-align:center; background:#ffffff; padding:4px; border-radius:8px;">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=64x64&data=${qrPayload}" alt="Meal ID QR" style="width:54px; height:54px; display:block;">
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          ${recentTxHtml}
+        </div>
+        <button type="button" onclick="topUpUserWallet(500)"
+          style="margin-top:10px; width:100%; padding:7px; border-radius:8px; border:none; background:rgba(255,255,255,0.2); color:#fff; font-weight:800; font-size:0.8rem; cursor:pointer;">
+          ➕ Instant Top-Up +₹500 Meal Credit
+        </button>
       </div>
-      <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed #e2e8f0;">
-        <span style="color:var(--text-muted);">Mobile Number:</span>
-        <strong style="color:var(--text-main);">${currentUser.phone || "Not specified"}</strong>
+
+      <!-- Student Dining & Spend Analytics -->
+      <div class="spend-analytics-grid">
+        <div class="spend-stat-box">
+          <div style="font-size:0.68rem; color:var(--text-muted); font-weight:800; text-transform:uppercase;">Total Spent</div>
+          <div style="font-size:1rem; font-weight:900; color:var(--primary);">₹${totalSpent}</div>
+        </div>
+        <div class="spend-stat-box">
+          <div style="font-size:0.68rem; color:var(--text-muted); font-weight:800; text-transform:uppercase;">Saved</div>
+          <div style="font-size:1rem; font-weight:900; color:#059669;">₹${totalSaved}</div>
+        </div>
+        <div class="spend-stat-box">
+          <div style="font-size:0.68rem; color:var(--text-muted); font-weight:800; text-transform:uppercase;">Top Pick</div>
+          <div style="font-size:0.76rem; font-weight:900; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(favDish)}">${escapeHtml(favDish)}</div>
+        </div>
       </div>
-      <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed #e2e8f0;">
-        <span style="color:var(--text-muted);">Total Orders Placed:</span>
-        <strong style="color:var(--primary);">${totalOrders} orders</strong>
-      </div>
-      <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed #e2e8f0;">
+    ` : ''}
+
+    <div style="padding:8px 0; font-size:0.84rem;">
+      <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed #e2e8f0;">
         <span style="color:var(--text-muted);">Loyalty Stamp Streak:</span>
         <strong style="color:#059669;">${streak % 10} / 10 Orders</strong>
       </div>
-      <div style="display:flex; justify-content:space-between; padding:8px 0;">
+      <div style="display:flex; justify-content:space-between; padding:6px 0;">
         <span style="color:var(--text-muted);">Active In-Kitchen Orders:</span>
         <strong style="color:${activeOrdersCount > 0 ? '#ea580c' : 'var(--text-main)'};">${activeOrdersCount} active</strong>
       </div>
@@ -2281,6 +3045,8 @@ function openProfileModal() {
   `;
 
   modal.classList.add("show");
+  const box = modal.querySelector(".modal-box");
+  if (box) box.scrollTop = 0;
 }
 
 function closeProfileModal() {
@@ -2731,13 +3497,20 @@ function performSwitchMode(mode) {
   const viewLogin = document.getElementById("view-login");
   const viewOrder = document.getElementById("view-order");
   const viewMgr = document.getElementById("view-manager");
+  const viewDisplay = document.getElementById("view-display");
   const floatingBar = document.getElementById("cart-floating-bar");
 
   // Deactivate all nav buttons
-  const navBtns = ["about", "login", "home", "feedback", "reviews", "kitchen"];
+  const navBtns = ["about", "login", "home", "feedback", "reviews", "kitchen", "display"];
   navBtns.forEach(b => {
     const el = document.getElementById(`nav-btn-${b}`);
     if (el) el.classList.remove("active");
+  });
+
+  // Reset mobile bottom nav active states
+  ["mob-nav-about", "mob-nav-menu", "mob-nav-orders", "mob-nav-cart", "mob-nav-share"].forEach(id => {
+    const mEl = document.getElementById(id);
+    if (mEl) mEl.classList.remove("active");
   });
 
   if (btnOrder) btnOrder.classList.remove("active");
@@ -2747,6 +3520,7 @@ function performSwitchMode(mode) {
   if (viewAbout) viewAbout.style.display = "none";
   if (viewLogin) viewLogin.style.display = "none";
   if (viewOrder) viewOrder.style.display = "none";
+  if (viewDisplay) viewDisplay.style.display = "none";
   if (viewMgr) {
     viewMgr.style.display = "none";
     viewMgr.classList.remove("show");
@@ -2765,6 +3539,8 @@ function performSwitchMode(mode) {
 
   if (mode === "about") {
     // In About webpage, we should NOT be able to see Menu and My Orders!
+    if (navAbout) navAbout.style.display = "inline-flex";
+    if (navReviews) navReviews.style.display = "inline-flex";
     if (navHome) navHome.style.display = "none";
     if (navOrders) navOrders.style.display = "none";
     if (navKitchen) navKitchen.style.display = "none";
@@ -2778,8 +3554,13 @@ function performSwitchMode(mode) {
       viewAbout.style.display = "block";
       viewAbout.style.animation = "fadeIn 0.25s ease-out";
     }
+    updateMobileBottomNavForContext("about");
+    const mobAbout = document.getElementById("mob-nav-about");
+    if (mobAbout) mobAbout.classList.add("active");
   } else if (mode === "login") {
     // In Login view, Menu and My Orders are strictly hidden
+    if (navAbout) navAbout.style.display = "inline-flex";
+    if (navReviews) navReviews.style.display = "inline-flex";
     if (navHome) navHome.style.display = "none";
     if (navOrders) navOrders.style.display = "none";
     if (navKitchen) navKitchen.style.display = "none";
@@ -2815,7 +3596,10 @@ function performSwitchMode(mode) {
       viewLogin.style.display = "block";
       viewLogin.style.animation = "fadeIn 0.25s ease-out";
     }
+    updateMobileBottomNavForContext("login");
   } else if (mode === "manager") {
+    if (navAbout) navAbout.style.display = "none";
+    if (navReviews) navReviews.style.display = "none";
     if (navHome) navHome.style.display = "none";
     if (navOrders) navOrders.style.display = "none";
     if (navKitchen) {
@@ -2833,9 +3617,27 @@ function performSwitchMode(mode) {
       viewMgr.classList.add("show");
       viewMgr.style.animation = "fadeIn 0.25s ease-out";
     }
+    updateMobileBottomNavForContext("manager", "orders");
     switchManagerTab("orders");
+  } else if (mode === "display") {
+    updateMobileBottomNavForContext("display");
+    if (navHome) navHome.style.display = "none";
+    if (navOrders) navOrders.style.display = "none";
+    if (navKitchen) navKitchen.style.display = (currentUser && currentUser.role === "worker") ? "inline-flex" : "none";
+    const navDisp = document.getElementById("nav-btn-display");
+    if (navDisp) navDisp.classList.add("active");
+    if (toggle) toggle.style.display = "none";
+    if (cartBtn) cartBtn.style.display = "none";
+    if (floatingBar) floatingBar.classList.remove("show");
+    if (viewDisplay) {
+      viewDisplay.style.display = "block";
+      viewDisplay.style.animation = "fadeIn 0.25s ease-out";
+    }
+    renderDisplayBoard();
   } else {
-    // Mode is "order" or "home" - Menu and My Orders are visible
+    // Mode is "order" or "home" - Menu and My Orders are visible; hide About & Reviews after login
+    if (navAbout) navAbout.style.display = "none";
+    if (navReviews) navReviews.style.display = "none";
     if (navHome) {
       navHome.style.display = "inline-flex";
       navHome.classList.add("active");
@@ -2855,6 +3657,13 @@ function performSwitchMode(mode) {
       viewOrder.style.display = "block";
       viewOrder.style.animation = "fadeIn 0.25s ease-out";
     }
+    updateMobileBottomNavForContext(mode);
+    const mobMenu = document.getElementById("mob-nav-menu");
+    if (mobMenu) mobMenu.classList.add("active");
+    updateWalletHeaderPill();
+    updateAlertToggleUI();
+    const blockSel = document.getElementById("campus-block-select");
+    if (blockSel) blockSel.value = selectedCampusBlock;
     renderDishes();
     updateCartBar();
     updateMyOrdersCount();
@@ -2915,6 +3724,8 @@ function openAddReviewModal() {
 
   setSwiggyRating(5); // Default to 5 stars, freely changeable to 1, 2, 3, 4, 5
   modal.classList.add("show");
+  const box = modal.querySelector(".modal-box");
+  if (box) box.scrollTop = 0;
 }
 
 function closeAddReviewModal() {
@@ -3006,17 +3817,20 @@ async function handleWebsiteReviewSubmit(e) {
 }
 
 async function loadFeedback() {
-  try {
-    const res = await fetch(`${API_BASE}/api/feedback`);
-    if (res.ok) {
-      const data = await res.json();
-      if (data && Array.isArray(data.feedback)) {
-        feedbackList = data.feedback;
-      } else if (Array.isArray(data)) {
-        feedbackList = data;
+  if (isBackendConnected) {
+    try {
+      const res = await fetch(`${API_BASE}/api/feedback`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data && Array.isArray(data.feedback)) {
+          feedbackList = data.feedback;
+        } else if (Array.isArray(data)) {
+          feedbackList = data;
+        }
       }
-    }
-  } catch (e) {
+    } catch (e) {}
+  }
+  if (!feedbackList || feedbackList.length === 0) {
     try {
       const saved = localStorage.getItem("savitha_feedback");
       if (saved) feedbackList = JSON.parse(saved);
@@ -3112,7 +3926,7 @@ function renderFeedbackList() {
 // 8. CANTEEN MANAGER AI PREDICTOR LOGIC & LIVE ORDERS
 // =========================================================================
 function switchManagerTab(tabName) {
-  const tabs = ["orders", "inventory", "calc", "dailyplan", "stats", "history", "pwd", "pnl"];
+  const tabs = ["orders", "pos", "inventory", "calc", "dailyplan", "stats", "history", "payments", "ops", "pwd", "pnl"];
   tabs.forEach(t => {
     const btn = document.getElementById(`subtab-${t}-btn`);
     const pane = document.getElementById(`manager-pane-${t}`) || document.getElementById(`mgr-tab-${t}`);
@@ -3127,18 +3941,164 @@ function switchManagerTab(tabName) {
 
   if (tabName === "inventory") {
     renderInventoryDashboard();
+    renderRawInventory();
   } else if (tabName === "orders") {
     fetchLiveOrdersFromBackend();
     renderLiveOrders();
+  } else if (tabName === "pos") {
+    renderPOSMenu();
+    renderPOSCart();
+  } else if (tabName === "payments") {
+    renderManagerPaymentHistory();
+  } else if (tabName === "ops") {
+    renderOpsDashboard();
+    loadAttendanceHistoryFromBackend();
   } else if (tabName === "history") {
     loadHistory();
     renderHistoryTable();
   } else if (tabName === "pnl") {
     loadAndRenderPnL();
   }
+  updateMobileBottomNavForContext("manager", tabName);
+}
+
+function renderManagerPaymentHistory() {
+  const upiBox = document.getElementById("mgr-upi-history-list");
+  const manualBox = document.getElementById("mgr-manual-history-list");
+  const upiTotalBadge = document.getElementById("mgr-upi-total-badge");
+  const manualTotalBadge = document.getElementById("mgr-manual-total-badge");
+  if (!upiBox || !manualBox) return;
+
+  const { upiList, manualList } = getSeparatePaymentHistory();
+  const upiSum = upiList.reduce((s, x) => s + Number(x.amount || 0), 0);
+  const manualSum = manualList.reduce((s, x) => s + Number(x.amount || 0), 0);
+
+  if (upiTotalBadge) upiTotalBadge.textContent = `₹${upiSum.toLocaleString("en-IN")} (${upiList.length})`;
+  if (manualTotalBadge) manualTotalBadge.textContent = `₹${manualSum.toLocaleString("en-IN")} (${manualList.length})`;
+
+  upiBox.innerHTML = upiList.length === 0
+    ? `<div style="padding:20px; text-align:center; color:var(--text-muted); font-size:0.84rem;">No PhonePe / Paytm UPI payments recorded yet.</div>`
+    : upiList.map(tx => `
+        <div class="checklist-row">
+          <div>
+            <strong>${escapeHtml(tx.token)} • ${escapeHtml(tx.customerName)}</strong>
+            <div style="font-size:0.74rem; color:#0369a1;">📱 ${escapeHtml(tx.paymentMethod)} • Ref: <code>${escapeHtml(tx.upiRef || "Verified")}</code></div>
+            <div style="font-size:0.72rem; color:var(--text-muted);">🕒 ${escapeHtml(tx.time)}</div>
+          </div>
+          <strong style="font-size:0.98rem; color:#0284c7;">₹${tx.amount}</strong>
+        </div>
+      `).join("");
+
+  manualBox.innerHTML = manualList.length === 0
+    ? `<div style="padding:20px; text-align:center; color:var(--text-muted); font-size:0.84rem;">No Manual Pay transactions recorded yet. Use the form above to add one!</div>`
+    : manualList.map(tx => {
+        const isPaid = String(tx.paymentStatus || "").toLowerCase() === "paid";
+        return `
+          <div class="checklist-row">
+            <div>
+              <strong>${escapeHtml(tx.token)} • ${escapeHtml(tx.customerName)}</strong>
+              <div style="font-size:0.74rem; color:#047857;">💵 ${escapeHtml(tx.paymentMethod)} (${escapeHtml(tx.paymentStatus)})</div>
+              <div style="font-size:0.72rem; color:var(--text-muted);">🕒 ${escapeHtml(tx.time)}${tx.notes ? ` • ${escapeHtml(tx.notes)}` : ""}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              ${!isPaid ? `<button type="button" onclick="markManualOrderPaid('${tx.id}')" style="padding:4px 9px; font-size:0.72rem; border-radius:6px; border:none; background:#059669; color:#fff; font-weight:800; cursor:pointer;">✓ Mark Paid</button>` : ""}
+              <strong style="font-size:0.98rem; color:#059669;">₹${tx.amount}</strong>
+            </div>
+          </div>
+        `;
+      }).join("");
+}
+
+function submitStaffManualPayment(e) {
+  if (e) e.preventDefault();
+  const nameEl = document.getElementById("staff-man-name");
+  const tokenEl = document.getElementById("staff-man-token");
+  const amtEl = document.getElementById("staff-man-amount");
+  const methodEl = document.getElementById("staff-man-method");
+  const notesEl = document.getElementById("staff-man-notes");
+
+  const customerName = (nameEl?.value || "").trim() || "Walk-In Guest";
+  let token = (tokenEl?.value || "").trim().toUpperCase();
+  if (!token) token = `#M-${Math.floor(10 + Math.random() * 89)}`;
+  if (!token.startsWith("#")) token = "#" + token;
+  const amount = parseInt(amtEl?.value || "0", 10);
+  if (!amount || amount <= 0) {
+    showToast("Please enter a valid payment amount.", "warning");
+    return;
+  }
+  const paymentMethod = methodEl?.value || "Manual Cash";
+  const notes = (notesEl?.value || "").trim() || "Staff Manual Entry";
+  const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+  const manualOrder = {
+    id: "man_" + Date.now(),
+    token,
+    userId: "staff_manual",
+    username: "staff_manual",
+    customer: customerName,
+    customerName,
+    customer_name: customerName,
+    customerYear: notes,
+    items: [{ dishId: "manual_entry", name: notes, qty: 1, price: amount }],
+    total: amount,
+    paymentMethod,
+    paymentStatus: "Paid",
+    paymentChannel: "Manual Pay",
+    notes,
+    counterNo: "Counter 1",
+    blockName: selectedCampusBlock || "Main Dining Complex",
+    orderSource: "Manual Staff",
+    time: timeStr,
+    status: "Picked Up",
+    timestamp: Date.now()
+  };
+
+  recordPaymentHistoryEntry(manualOrder);
+  liveOrders.unshift(manualOrder);
+  try { localStorage.setItem("savitha_live_orders", JSON.stringify(liveOrders)); } catch (err) {}
+
+  if (isBackendConnected) {
+    fetch(`${API_BASE}/api/payments/manual`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(manualOrder)
+    }).catch(() => {});
+  }
+
+  if (nameEl) nameEl.value = "";
+  if (tokenEl) tokenEl.value = "";
+  if (amtEl) amtEl.value = "";
+  if (notesEl) notesEl.value = "";
+
+  renderManagerPaymentHistory();
+  renderLiveOrders();
+  showToast(`💵 Manual payment ₹${amount} recorded for ${customerName} (${token})!`, "success");
+}
+
+function markManualOrderPaid(orderId) {
+  const ord = liveOrders.find(o => o.id === orderId);
+  if (ord) {
+    ord.paymentStatus = "Paid";
+    try { localStorage.setItem("savitha_live_orders", JSON.stringify(liveOrders)); } catch (e) {}
+  }
+  try {
+    const manList = JSON.parse(localStorage.getItem("savitha_manual_history") || "[]");
+    const m = manList.find(x => x.id === orderId);
+    if (m) {
+      m.paymentStatus = "Paid";
+      localStorage.setItem("savitha_manual_history", JSON.stringify(manList));
+    }
+  } catch (e) {}
+  if (isBackendConnected) {
+    fetch(`${API_BASE}/api/payments/manual/${orderId}/mark-paid`, { method: "POST" }).catch(() => {});
+  }
+  renderManagerPaymentHistory();
+  renderLiveOrders();
+  showToast("✓ Marked manual payment as Paid!", "success");
 }
 
 async function fetchLiveOrdersFromBackend() {
+  if (!isBackendConnected) return;
   try {
     const res = await fetch(`${API_BASE}/api/orders`);
     if (res.ok) {
@@ -3147,6 +4107,7 @@ async function fetchLiveOrdersFromBackend() {
       if (Array.isArray(orders) && orders.length > 0) {
         const existingIds = new Set(liveOrders.map(o => o.id));
         let changed = false;
+        let myOrdersChanged = false;
         orders.forEach(backendOrder => {
           if (!backendOrder.customer && backendOrder.customerName) {
             backendOrder.customer = backendOrder.customerName;
@@ -3157,15 +4118,38 @@ async function fetchLiveOrdersFromBackend() {
           } else {
             const local = liveOrders.find(o => o.id === backendOrder.id);
             if (local && (local.status !== backendOrder.status || (!local.customer && backendOrder.customer))) {
+              const wasCooking = local.status === "Cooking";
               Object.assign(local, backendOrder);
+              if (wasCooking && String(backendOrder.status || "").toLowerCase().includes("ready") && currentUser && isOrderForUser(local, currentUser)) {
+                notifyOrderReady(local);
+              }
               changed = true;
             }
           }
+          // Sync updated status into logged-in user's myOrders so picked-up / delivered orders clear automatically
+          if (currentUser && currentUser.id && isOrderForUser(backendOrder, currentUser)) {
+            const mOrd = myOrders.find(m => m.id === backendOrder.id || m.token === backendOrder.token);
+            if (mOrd) {
+              if (mOrd.status !== backendOrder.status) {
+                mOrd.status = backendOrder.status;
+                myOrdersChanged = true;
+              }
+            } else if (!isOrderDeliveredOrClosed(backendOrder)) {
+              myOrders.unshift(backendOrder);
+              myOrdersChanged = true;
+            }
+          }
         });
+        if (myOrdersChanged) {
+          saveUserData();
+          updateMyOrdersCount();
+          renderMyOrdersList();
+        }
         if (changed) {
           try { localStorage.setItem("savitha_live_orders", JSON.stringify(liveOrders)); } catch (e) {}
           renderLiveOrders();
           updateLiveOrderBadge();
+          renderDisplayBoard();
         }
       }
     }
@@ -3200,11 +4184,12 @@ function renderLiveOrders() {
   const container = document.getElementById("live-orders-container");
   if (!container) return;
 
-  let orders = liveOrders;
+  // Hide delivered / handed-over / cancelled tickets from the active Live Orders queue
+  let orders = liveOrders.filter(o => !isOrderDeliveredOrClosed(o));
   if (currentLiveOrderFilter === "prep" || currentLiveOrderFilter === "cooking") {
-    orders = liveOrders.filter(o => o.status === "Cooking");
+    orders = orders.filter(o => o.status === "Cooking");
   } else if (currentLiveOrderFilter === "ready") {
-    orders = liveOrders.filter(o => o.status === "Ready");
+    orders = orders.filter(o => String(o.status || "").toLowerCase().includes("ready"));
   }
 
   if (orders.length === 0) {
@@ -3217,14 +4202,18 @@ function renderLiveOrders() {
   }
 
   container.innerHTML = orders.map(ord => {
-    const isReady = ord.status === "Ready";
+    const sLower = String(ord.status || "").toLowerCase();
+    const isPickedUp = sLower.includes("picked");
+    const isReady = isPickedUp || sLower.includes("ready");
     const statusBg = isReady ? "#dcfce7" : "#fef3c7";
     const statusColor = isReady ? "#16a34a" : "#d97706";
-    const actionBtn = isReady 
-      ? `<span style="font-size:0.8rem; color:#16a34a; font-weight:800;">✓ Ready for Pickup</span>`
-      : `<button type="button" class="btn-calc" onclick="markOrderReady('${ord.id}')" style="padding:6px 14px; font-size:0.82rem; background:linear-gradient(135deg, #10b981 0%, #059669 100%); color:#fff; border:none; border-radius:8px; cursor:pointer;">
-           <span>🔔</span> Call Token (Ready)
-         </button>`;
+    const actionBtn = isPickedUp
+      ? `<span style="font-size:0.8rem; color:#059669; font-weight:800;">🎉 Collected</span>`
+      : (isReady
+        ? `<button type="button" class="btn-calc" onclick="markOrderPickedUp('${ord.id}')" style="padding:6px 12px; font-size:0.8rem; background:#4f46e5; color:#fff; border:none; border-radius:8px; cursor:pointer;">✓ Hand Over</button>`
+        : `<button type="button" class="btn-calc" onclick="markOrderReady('${ord.id}')" style="padding:6px 14px; font-size:0.82rem; background:linear-gradient(135deg, #10b981 0%, #059669 100%); color:#fff; border:none; border-radius:8px; cursor:pointer;">
+             <span>🔔</span> Call Token (Ready)
+           </button>`);
 
     const itemsStr = (ord.items || []).map(i => `${i.qty}x ${i.name}`).join(", ");
 
@@ -3235,39 +4224,83 @@ function renderLiveOrders() {
     const studentYear = ord.customerYear || ord.customer_year || ord.year || "";
     const studentPhone = ord.customerPhone || ord.customer_phone || ord.phone || "";
 
-    const yearTag = studentYear 
-      ? `<span style="display:inline-block; background:#e0f2fe; color:#0369a1; font-size:0.75rem; font-weight:700; padding:2px 8px; border-radius:6px; margin-left:6px;">${escapeHtml(studentYear)}</span>` 
+    const yearTag = studentYear
+      ? `<span style="display:inline-block; background:#e0f2fe; color:#0369a1; font-size:0.75rem; font-weight:700; padding:2px 8px; border-radius:6px; margin-left:6px;">${escapeHtml(studentYear)}</span>`
       : "";
 
     const phoneTag = studentPhone
       ? `<span style="font-size:0.78rem; color:var(--text-muted); margin-left:6px;">📞 ${escapeHtml(studentPhone)}</span>`
       : "";
 
+    const sourceBadge = ord.orderSource === "POS"
+      ? `<span style="font-size:0.7rem; background:#ede9fe; color:#6d28d9; padding:2px 7px; border-radius:6px; font-weight:800;">🧾 POS</span>`
+      : "";
+
     return `
-      <div style="background:#ffffff; border:1.5px solid var(--border); border-radius:12px; padding:14px; margin-bottom:12px; box-shadow:var(--shadow-sm);">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span style="font-size:1.15rem; font-weight:900; color:var(--primary); background:#eef2ff; padding:3px 9px; border-radius:8px; border:1px solid #c7d2fe;">${ord.token}</span>
-            <div style="display:flex; align-items:center; flex-wrap:wrap;">
+      <div class="live-order-card" style="background:#ffffff; border:1.5px solid var(--border); border-radius:12px; padding:14px; margin-bottom:12px; box-shadow:var(--shadow-sm);">
+        <div class="live-order-top" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+          <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
+            <span class="live-order-token" style="font-size:1.05rem; font-weight:900; color:var(--primary); background:#eef2ff; padding:4px 9px; border-radius:8px; border:1px solid #c7d2fe; white-space:nowrap; flex-shrink:0;">${ord.token}</span>
+            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:4px; min-width:0;">
               <span style="font-weight:800; font-size:0.95rem; color:var(--text-main);">👤 ${escapeHtml(studentName)}</span>
               ${yearTag}
               ${phoneTag}
+              ${sourceBadge}
             </div>
           </div>
-          <span style="font-size:0.75rem; font-weight:800; padding:3px 9px; border-radius:999px; background:${statusBg}; color:${statusColor};">
+          <span style="font-size:0.75rem; font-weight:800; padding:3px 9px; border-radius:999px; background:${statusBg}; color:${statusColor}; white-space:nowrap; flex-shrink:0;">
             ${ord.status}
           </span>
         </div>
-        <div style="font-size:0.86rem; color:var(--text-main); margin-bottom:10px;">
+        <div style="font-size:0.76rem; color:#4f46e5; font-weight:700; margin-bottom:6px; line-height:1.35;">
+          📍 ${escapeHtml(ord.blockName || "Main Dining Complex")} • ${escapeHtml(ord.counterNo || "Counter 1")} • 💳 ${escapeHtml(ord.paymentMethod || "Cashless")}
+        </div>
+        <div style="font-size:0.86rem; color:var(--text-main); margin-bottom:10px; line-height:1.4;">
           <strong>Items:</strong> ${itemsStr || "Dishes"}
         </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #f1f5f9; padding-top:8px;">
-          <span style="font-weight:800; font-size:0.9rem; color:var(--primary);">₹${ord.total} <span style="font-size:0.75rem; color:var(--text-muted); font-weight:normal;">(${ord.time || "Just now"})</span></span>
-          ${actionBtn}
+        <div class="live-order-footer" style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #f1f5f9; padding-top:8px; gap:8px; flex-wrap:wrap;">
+          <span style="font-weight:800; font-size:0.92rem; color:var(--primary);">₹${ord.total} <span style="font-size:0.75rem; color:var(--text-muted); font-weight:normal;">(${ord.time || "Just now"})</span></span>
+          <div class="live-order-actions" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            ${studentPhone ? `<button type="button" onclick="openStudentWhatsApp('${ord.id}')" style="padding:6px 10px; font-size:0.78rem; background:#dcfce7; border:1px solid #86efac; color:#15803d; border-radius:8px; cursor:pointer; font-weight:800; white-space:nowrap;" title="Message ${escapeHtml(studentName)} on WhatsApp to ask where they are">💬 WhatsApp</button>` : ""}
+            <button type="button" onclick="printOrderKOT('${ord.id}')" style="padding:6px 10px; font-size:0.78rem; background:#f1f5f9; border:1px solid #cbd5e1; color:#0f172a; border-radius:8px; cursor:pointer; font-weight:700; white-space:nowrap;">🖨️ KOT</button>
+            ${actionBtn}
+          </div>
         </div>
       </div>
     `;
   }).join('');
+}
+
+function openStudentWhatsApp(orderId) {
+  const ord = liveOrders.find(o => o.id === orderId || o.token === orderId);
+  if (!ord) {
+    showToast("Order details not found.", "warning");
+    return;
+  }
+  const rawPhone = String(ord.customerPhone || ord.customer_phone || ord.phone || "").trim();
+  let digits = rawPhone.replace(/\D/g, "");
+  if (digits.length === 11 && digits.startsWith("0")) {
+    digits = digits.slice(1);
+  }
+  if (digits.length === 10) {
+    digits = "91" + digits;
+  }
+  if (digits.length < 10) {
+    showToast("No valid student mobile number on this order.", "warning");
+    return;
+  }
+
+  let studentName = ord.customer || ord.customerName || ord.customer_name || "Student";
+  if (studentName.toLowerCase() === "student") studentName = "Student";
+  const itemsStr = (ord.items || []).map(i => `${i.qty}x ${i.name}`).join(", ") || "Food Items";
+  const statusStr = ord.status || "Preparing";
+  const counterStr = ord.counterNo || "Counter 1";
+  const blockStr = ord.blockName || "CBIT Canteen";
+
+  const msg = `Hi ${studentName}, your Savitha Canteen (${blockStr}) order *${ord.token}* (${itemsStr} • ₹${ord.total}) is currently *${statusStr}* at *${counterStr}*. Where are you right now? Please share your location or let us know when you're coming to collect!`;
+  const waUrl = `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
+  window.open(waUrl, "_blank", "noopener,noreferrer");
+  showToast(`💬 Opening WhatsApp chat with ${studentName}...`, "success");
 }
 
 function markOrderReady(orderId) {
@@ -3280,7 +4313,10 @@ function markOrderReady(orderId) {
     const myMatch = myOrders.find(o => o.id === orderId || o.token === orderId);
     if (myMatch) {
       myMatch.status = "Ready";
-      try { localStorage.setItem("savitha_my_orders", JSON.stringify(myOrders)); } catch (e) {}
+      if (currentUser && currentUser.id) {
+        try { localStorage.setItem(`savitha_my_orders_${currentUser.id}`, JSON.stringify(myOrders)); } catch (e) {}
+      }
+      renderMyOrdersList();
     }
 
     try {
@@ -3289,8 +4325,37 @@ function markOrderReady(orderId) {
 
     renderLiveOrders();
     updateLiveOrderBadge();
-    showToast(`Token ${target.token} is marked READY! Notification alerted.`, "success");
+    renderDisplayBoard();
+    notifyOrderReady(target);
   }
+}
+
+function markOrderPickedUp(orderId) {
+  const target = liveOrders.find(o => o.id === orderId || o.token === orderId);
+  const myMatch = myOrders.find(o => o.id === orderId || o.token === orderId);
+  const resolvedId = target ? target.id : (myMatch ? myMatch.id : orderId);
+  const resolvedToken = target ? target.token : (myMatch ? myMatch.token : orderId);
+
+  if (target) {
+    target.status = "Picked Up";
+    try { localStorage.setItem("savitha_live_orders", JSON.stringify(liveOrders)); } catch (e) {}
+  }
+  if (myMatch) {
+    myMatch.status = "Picked Up";
+    saveUserData();
+  }
+  updateMyOrdersCount();
+  renderMyOrdersList();
+
+  fetch(`${API_BASE}/api/orders/${resolvedId}/status`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status: "Picked Up" })
+  }).catch(() => {});
+  renderLiveOrders();
+  updateLiveOrderBadge();
+  renderDisplayBoard();
+  showToast(`🎉 Token ${resolvedToken} delivery completed & cleared from active list!`, "success");
 }
 
 function confirmTokenInKitchen(tokenQuery) {
@@ -3300,12 +4365,12 @@ function confirmTokenInKitchen(tokenQuery) {
     showToast("Please enter a token number (e.g. A-14)", "info");
     return;
   }
-  const target = liveOrders.find(o => o.token.toUpperCase().replace("#", "") === query);
+  const target = liveOrders.find(o => o.token.toUpperCase().replace("#", "") === query && !isOrderDeliveredOrClosed(o));
   if (target) {
-    markOrderReady(target.id);
+    markOrderPickedUp(target.id);
     if (input) input.value = "";
   } else {
-    showToast(`Token #${query} not found in live orders queue.`, "warning");
+    showToast(`Token #${query} not found in active live orders queue.`, "warning");
   }
 }
 
@@ -3795,21 +4860,41 @@ function exportPnLReport() {
 // =========================================================================
 // 9. SYSTEM HEALTH & UTILITIES
 // =========================================================================
+function isStaticPreviewOrigin() {
+  if (typeof window === "undefined" || !window.location) return true;
+  if (window.location.protocol === "file:") return true;
+  const port = String(window.location.port || "");
+  if (["5500", "5501", "3000", "5173", "8080"].includes(port)) return true;
+  return false;
+}
+
 async function checkServerHealth() {
   const pill = document.getElementById("backend-status");
+  if (isStaticPreviewOrigin()) {
+    isBackendConnected = false;
+    if (pill) {
+      pill.innerHTML = "● Kitchen Ready";
+      pill.style.background = "#fff2ea";
+      pill.style.color = "#ea580c";
+    }
+    return;
+  }
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 1500);
     const res = await fetch(`${API_BASE}/api/health`, { signal: controller.signal });
     clearTimeout(timeoutId);
     if (res.ok) {
-      isBackendConnected = true;
-      if (pill) {
-        pill.innerHTML = "● Kitchen API Online";
-        pill.style.background = "#dcfce7";
-        pill.style.color = "#16a34a";
+      const data = await res.json().catch(() => null);
+      if (data && data.status === "healthy") {
+        isBackendConnected = true;
+        if (pill) {
+          pill.innerHTML = "● Kitchen API Online";
+          pill.style.background = "#dcfce7";
+          pill.style.color = "#16a34a";
+        }
+        return;
       }
-      return;
     }
   } catch (e) {}
 
@@ -3825,8 +4910,12 @@ function showToast(message, type = "info") {
   const container = document.getElementById("toast-container");
   if (!container) return;
 
+  while (container.children.length >= 2) {
+    container.firstElementChild.remove();
+  }
+
   const toast = document.createElement("div");
-  toast.className = `toast ${type}`;
+  toast.className = `toast toast-item ${type}`;
   toast.textContent = message;
 
   container.appendChild(toast);
@@ -4020,20 +5109,25 @@ if (typeof window !== "undefined" && typeof window.addEventListener === "functio
 
 // DOM Ready Initialization
 if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
-  document.addEventListener("DOMContentLoaded", () => {
+  document.addEventListener("DOMContentLoaded", async () => {
     initTheme();
     initUserAuth();
     updateKitchenPasswordDisplay();
+    await loadCustomMenuOverrides(false);
     renderDishes();
     initManagerDefaults();
     updateLiveOrderBadge();
     updateMyOrdersCount();
     loadHistory();
+    await checkServerHealth();
     loadFeedback();
-    fetchLiveOrdersFromBackend();
-    checkServerHealth();
-    setInterval(checkServerHealth, 12000);
-    setInterval(fetchLiveOrdersFromBackend, 4000);
+    if (isBackendConnected) {
+      await loadCustomMenuOverrides(true);
+      renderDishes();
+      fetchLiveOrdersFromBackend();
+      setInterval(checkServerHealth, 12000);
+      setInterval(fetchLiveOrdersFromBackend, 4000);
+    }
   });
 }
 
@@ -4044,13 +5138,35 @@ if (typeof document !== "undefined" && typeof document.addEventListener === "fun
 function openNetworkShareModal() {
   const modal = document.getElementById("network-share-modal");
   if (!modal) return;
+  refreshNetworkShareQR();
+  const guide = document.getElementById("pwa-phone-install-guide");
+  const btn = document.getElementById("btn-pwa-install");
+  const isLocalHost = window.location && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+  const isHttps = window.location && window.location.protocol === "https:";
+  if (guide) {
+    // Show install guide immediately if browser hasn't offered a 1-click prompt (e.g. phone over LAN HTTP)
+    guide.style.display = (!deferredInstallPrompt && (!isLocalHost && !isHttps)) ? "block" : "none";
+  }
+  if (btn) {
+    btn.innerHTML = deferredInstallPrompt
+      ? `<span>📲</span> Install Savitha Canteen App Now (1-Click)`
+      : `<span>📲</span> Install Savitha Canteen App on Device`;
+  }
+  modal.classList.add("show");
+  const box = modal.querySelector(".modal-box");
+  if (box) box.scrollTop = 0;
+}
 
-  let targetUrl = window.location.origin;
-  if (!targetUrl || targetUrl.includes("localhost") || targetUrl.includes("127.0.0.1")) {
-    targetUrl = "http://10.209.246.16:5000";
+function refreshNetworkShareQR() {
+  let savedCustom = "";
+  try { savedCustom = localStorage.getItem("savitha_custom_lan_url") || ""; } catch (e) {}
+  let targetUrl = savedCustom || window.location.origin;
+  if (!targetUrl || targetUrl.includes("localhost") || targetUrl.includes("127.0.0.1") || targetUrl.startsWith("file:")) {
+    targetUrl = "http://10.180.141.16:5000";
   }
 
-  fetch(`${API_BASE}/api/network-info`)
+  const infoUrl = isBackendConnected ? `${API_BASE}/api/network-info` : "http://127.0.0.1:5000/api/network-info";
+  fetch(infoUrl)
     .then(r => r.ok ? r.json() : null)
     .then(data => {
       if (data && data.lan_url) {
@@ -4061,14 +5177,26 @@ function openNetworkShareModal() {
     .catch(() => {
       applyNetworkShareUrl(targetUrl);
     });
+}
 
-  modal.classList.add("show");
+function applyCustomShareUrl() {
+  const inp = document.getElementById("network-custom-url-input");
+  let val = (inp?.value || "").trim();
+  if (!val) return;
+  if (!val.startsWith("http://") && !val.startsWith("https://")) {
+    val = "http://" + val;
+  }
+  try { localStorage.setItem("savitha_custom_lan_url", val); } catch (e) {}
+  applyNetworkShareUrl(val);
+  showToast(`📱 Phone QR updated to ${val}`, "success");
 }
 
 function applyNetworkShareUrl(url) {
   const textEl = document.getElementById("network-share-url-text");
   const imgEl = document.getElementById("network-qr-image");
+  const inpEl = document.getElementById("network-custom-url-input");
   if (textEl) textEl.textContent = url;
+  if (inpEl && !inpEl.value) inpEl.value = url;
   if (imgEl) {
     imgEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`;
   }
@@ -4099,4 +5227,1597 @@ function fallbackCopy(text) {
   document.execCommand("copy");
   document.body.removeChild(ta);
   showToast("📋 Link copied! Open it on other phones or laptops.", "success");
+}
+
+// =========================================================================
+// 11. LIVE TV DISPLAY WALLBOARD, COUNTER POS, KOT PRINT, RAW STORE,
+//     DAILY HYGIENE CHECKLIST, STAFF ATTENDANCE, FACILITY LOG & PWA
+// =========================================================================
+
+function openDisplayMode() {
+  if (document.getElementById("view-manager")?.classList.contains("show")) {
+    previousDisplayMode = "manager";
+  } else if (document.getElementById("view-order")?.style.display === "block") {
+    previousDisplayMode = "order";
+  } else {
+    previousDisplayMode = "about";
+  }
+  performSwitchMode("display");
+  if (displayRefreshTimer) clearInterval(displayRefreshTimer);
+  displayRefreshTimer = setInterval(renderDisplayBoard, 3000);
+}
+
+function exitDisplayMode() {
+  if (displayRefreshTimer) {
+    clearInterval(displayRefreshTimer);
+    displayRefreshTimer = null;
+  }
+  performSwitchMode(previousDisplayMode || "about");
+}
+
+function renderDisplayBoard() {
+  const viewDisplay = document.getElementById("view-display");
+  if (!viewDisplay || viewDisplay.style.display === "none") return;
+
+  const clockEl = document.getElementById("display-live-clock");
+  if (clockEl) {
+    clockEl.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  }
+  const blockEl = document.getElementById("display-block-label");
+  if (blockEl) {
+    blockEl.textContent = `📍 ${selectedCampusBlock} • Counters 1–4`;
+  }
+
+  const readyOrders = liveOrders.filter(o => String(o.status || "").toLowerCase().includes("ready") && !String(o.status || "").toLowerCase().includes("picked"));
+  const prepOrders = liveOrders.filter(o => String(o.status || "").toLowerCase().includes("cook") || String(o.status || "").toLowerCase().includes("prep"));
+
+  const readyCountEl = document.getElementById("display-ready-count");
+  const prepCountEl = document.getElementById("display-prep-count");
+  if (readyCountEl) readyCountEl.textContent = readyOrders.length;
+  if (prepCountEl) prepCountEl.textContent = prepOrders.length;
+
+  const readyBox = document.getElementById("display-ready-tokens");
+  if (readyBox) {
+    readyBox.innerHTML = readyOrders.length === 0
+      ? `<div style="grid-column:1/-1; color:#94a3b8; font-size:0.9rem; padding:12px;">No tokens waiting at pickup right now.</div>`
+      : readyOrders.map(o => `
+          <div class="display-token-card">
+            <div class="display-token-num">${escapeHtml(o.token)}</div>
+            <div style="font-size:0.78rem; font-weight:800; color:#a7f3d0; margin-top:4px;">${escapeHtml(o.counterNo || "Counter 1")}</div>
+            <div style="font-size:0.74rem; color:#ecfdf5;">${escapeHtml(o.customer || "Student")}</div>
+          </div>
+        `).join("");
+  }
+
+  const prepBox = document.getElementById("display-prep-tokens");
+  if (prepBox) {
+    prepBox.innerHTML = prepOrders.length === 0
+      ? `<div style="color:#94a3b8; font-size:0.86rem;">All active orders are ready!</div>`
+      : prepOrders.map(o => `<span class="display-prep-pill">${escapeHtml(o.token)} • ${escapeHtml(o.counterNo || "Counter 1")}</span>`).join("");
+  }
+
+  const menuBox = document.getElementById("display-menu-list");
+  if (menuBox) {
+    const inv = getInventory();
+    menuBox.innerHTML = DISHES.map(d => {
+      const invItem = inv[d.id] || { stock: 40, status: "in_stock" };
+      const isOut = invItem.stock <= 0 || invItem.status === "out_of_stock";
+      const isLow = !isOut && invItem.stock <= (invItem.threshold || 10);
+      const badge = isOut
+        ? `<span style="background:#ef4444; color:#fff; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:800;">Sold Out</span>`
+        : (isLow
+          ? `<span style="background:#f59e0b; color:#111827; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:800;">Few Left (${invItem.stock})</span>`
+          : `<span style="background:#10b981; color:#064e3b; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:800;">Available</span>`);
+      return `
+        <div class="display-menu-row">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span>${d.isVeg ? "🟢" : "🔴"}</span>
+            <strong style="color:#f8fafc;">${escapeHtml(d.name)}</strong>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <strong style="color:#38bdf8;">₹${d.price}</strong>
+            ${badge}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+}
+
+// --- Walk-In Counter Billing POS & Printable KOT ---
+let posCart = {};
+
+function renderPOSMenu() {
+  const grid = document.getElementById("pos-menu-grid");
+  if (!grid) return;
+  const q = (document.getElementById("pos-search-input")?.value || "").trim().toLowerCase();
+  const inv = getInventory();
+  const filtered = DISHES.filter(d => !q || d.name.toLowerCase().includes(q));
+
+  grid.innerHTML = filtered.map(d => {
+    const invItem = inv[d.id] || { stock: 40, status: "in_stock" };
+    const isOut = invItem.stock <= 0 || invItem.status === "out_of_stock";
+    return `
+      <button type="button" class="pos-dish-tile" ${isOut ? "disabled" : ""} onclick="addPOSItem('${d.id}')">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.72rem; font-weight:800;">
+          <span>${d.isVeg ? "🟢 Veg" : "🔴 Non-Veg"}</span>
+          <span style="color:${isOut ? '#dc2626' : '#059669'};">${isOut ? "Out" : `${invItem.stock} left`}</span>
+        </div>
+        <strong style="font-size:0.84rem; color:var(--text-main); line-height:1.2;">${escapeHtml(d.name)}</strong>
+        <div style="font-size:0.95rem; font-weight:900; color:var(--primary); margin-top:auto;">₹${d.price}</div>
+      </button>
+    `;
+  }).join("");
+}
+
+function addPOSItem(dishId) {
+  const invItem = getInventoryItem(dishId);
+  if (invItem && (invItem.stock <= 0 || invItem.status === "out_of_stock")) {
+    showToast("Item is currently Sold Out!", "warning");
+    return;
+  }
+  posCart[dishId] = (posCart[dishId] || 0) + 1;
+  renderPOSCart();
+}
+
+function updatePOSQty(dishId, delta) {
+  const next = (posCart[dishId] || 0) + delta;
+  if (next <= 0) delete posCart[dishId];
+  else posCart[dishId] = next;
+  renderPOSCart();
+}
+
+function clearPOSCart() {
+  posCart = {};
+  renderPOSCart();
+}
+
+function renderPOSCart() {
+  const box = document.getElementById("pos-cart-items");
+  const totalEl = document.getElementById("pos-cart-total");
+  if (!box) return;
+  const entries = Object.entries(posCart);
+  if (entries.length === 0) {
+    box.innerHTML = `<div style="text-align:center; padding:32px 10px; color:var(--text-muted); font-size:0.85rem;">Tap dishes on the left to build a walk-in bill.</div>`;
+    if (totalEl) totalEl.textContent = "₹0";
+    return;
+  }
+  let total = 0;
+  box.innerHTML = entries.map(([id, qty]) => {
+    const dish = DISHES.find(d => d.id === id);
+    if (!dish) return "";
+    const lineTotal = dish.price * qty;
+    total += lineTotal;
+    return `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid var(--border); gap:6px; font-size:0.84rem;">
+        <div style="flex:1; min-width:0;">
+          <strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(dish.name)}</strong>
+          <span style="font-size:0.74rem; color:var(--text-muted);">₹${dish.price} x ${qty}</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:4px;">
+          <button type="button" onclick="updatePOSQty('${id}', -1)" style="width:24px; height:24px; border-radius:6px; border:1px solid var(--border); cursor:pointer;">−</button>
+          <span style="min-width:18px; text-align:center; font-weight:800;">${qty}</span>
+          <button type="button" onclick="updatePOSQty('${id}', 1)" style="width:24px; height:24px; border-radius:6px; border:1px solid var(--border); cursor:pointer;">+</button>
+        </div>
+        <strong style="min-width:44px; text-align:right;">₹${lineTotal}</strong>
+      </div>
+    `;
+  }).join("");
+  if (totalEl) totalEl.textContent = `₹${total}`;
+}
+
+function checkoutPOSOrder() {
+  const entries = Object.entries(posCart);
+  if (entries.length === 0) {
+    showToast("Add at least 1 dish to generate a counter bill!", "warning");
+    return;
+  }
+  const custName = (document.getElementById("pos-customer-name")?.value || "").trim() || "Walk-In Guest";
+  const payMethod = document.getElementById("pos-payment-method")?.value || "Cash";
+  let total = 0;
+  const items = entries.map(([id, qty]) => {
+    const dish = DISHES.find(d => d.id === id);
+    const price = dish ? dish.price : 50;
+    total += price * qty;
+    return { dishId: id, name: dish ? dish.name : id, qty, price };
+  });
+
+  const letters = ["P", "A", "B"];
+  const token = `#${letters[Math.floor(Math.random() * letters.length)]}-${Math.floor(10 + Math.random() * 89)}`;
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const posOrder = {
+    id: "pos_" + Date.now(),
+    token,
+    userId: "pos_walkin",
+    username: "pos_walkin",
+    customer: custName,
+    customerName: custName,
+    customer_name: custName,
+    customerYear: "Walk-In POS",
+    customer_year: "Walk-In POS",
+    customerPhone: "",
+    items,
+    total,
+    paymentMethod: payMethod,
+    paymentStatus: "Paid",
+    paymentChannel: payMethod === "UPI" ? "UPI" : "Manual Pay",
+    upiRef: payMethod === "UPI" ? ("POS" + String(Date.now()).slice(-7)) : "",
+    counterNo: assignCounterForItems(items),
+    blockName: selectedCampusBlock || "Main Dining Complex",
+    orderSource: "POS",
+    time: timeStr,
+    arrivalTime: timeStr,
+    arrivalMinutes: 5,
+    status: "Cooking",
+    timestamp: Date.now()
+  };
+
+  recordPaymentHistoryEntry(posOrder);
+  liveOrders.unshift(posOrder);
+  try { localStorage.setItem("savitha_live_orders", JSON.stringify(liveOrders)); } catch (e) {}
+  if (isBackendConnected) {
+    fetch(`${API_BASE}/api/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(posOrder)
+    }).catch(() => {});
+  }
+
+  decrementOrderInventory(items);
+  posCart = {};
+  if (document.getElementById("pos-customer-name")) document.getElementById("pos-customer-name").value = "";
+  renderPOSMenu();
+  renderPOSCart();
+  renderLiveOrders();
+  updateLiveOrderBadge();
+  showToast(`🧾 POS Bill Created! Token ${token} (${payMethod})`, "success");
+  printOrderKOT(posOrder.id);
+}
+
+function printOrderKOT(orderId) {
+  const modal = document.getElementById("kot-print-modal");
+  const content = document.getElementById("kot-ticket-content");
+  if (!modal || !content) return;
+  const ord = (orderId ? (liveOrders.find(o => o.id === orderId) || myOrders.find(o => o.id === orderId)) : lastPlacedOrder) || liveOrders[0] || myOrders[0];
+  if (!ord) {
+    showToast("No order selected for KOT print.", "info");
+    return;
+  }
+  const itemsHtml = (ord.items || []).map(i => `
+    <div style="display:flex; justify-content:space-between;">
+      <span>${i.qty} x ${escapeHtml(i.name)}</span>
+      <span>₹${i.price * i.qty}</span>
+    </div>
+  `).join("");
+  content.innerHTML = `
+    <div style="text-align:center; border-bottom:1px dashed #6b7280; padding-bottom:8px; margin-bottom:8px;">
+      <strong style="font-size:1rem;">SAVITHA CANTEEN KOT</strong><br>
+      <span>${escapeHtml(ord.blockName || "Main Dining Complex")}</span><br>
+      <span>${escapeHtml(ord.counterNo || "Counter 1")} • ${escapeHtml(ord.orderSource || "Online")}</span>
+    </div>
+    <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+      <strong>TOKEN: ${escapeHtml(ord.token)}</strong>
+      <span>${escapeHtml(ord.time || "")}</span>
+    </div>
+    <div style="margin-bottom:8px;">Customer: ${escapeHtml(ord.customer || "Student")}</div>
+    <div style="border-top:1px dashed #6b7280; border-bottom:1px dashed #6b7280; padding:6px 0; margin-bottom:8px;">
+      ${itemsHtml}
+    </div>
+    <div style="display:flex; justify-content:space-between; font-weight:bold;">
+      <span>TOTAL (${escapeHtml(ord.paymentMethod || "Paid")})</span>
+      <span>₹${ord.total}</span>
+    </div>
+    <div style="text-align:center; margin-top:10px; font-size:0.74rem;">
+      *** Thank You! Zero-Wait Campus Dining ***
+    </div>
+  `;
+  modal.classList.add("show");
+  const box = modal.querySelector(".modal-box");
+  if (box) box.scrollTop = 0;
+}
+
+function closeKOTModal() {
+  const modal = document.getElementById("kot-print-modal");
+  if (modal) modal.classList.remove("show");
+}
+
+// --- Centralized Raw Material Store & AI BOM ---
+const DEFAULT_RAW_INVENTORY = [
+  { id: "raw_rice", name: "Basmati & Sona Masoori Rice", unit: "kg", stock: 85, min_threshold: 25, ai_need: 42 },
+  { id: "raw_chicken", name: "Fresh Dressed Chicken", unit: "kg", stock: 28, min_threshold: 10, ai_need: 22 },
+  { id: "raw_paneer", name: "Fresh Malai Paneer", unit: "kg", stock: 14, min_threshold: 5, ai_need: 12 },
+  { id: "raw_oil", name: "Refined Sunflower Oil", unit: "L", stock: 32, min_threshold: 12, ai_need: 15 },
+  { id: "raw_batter", name: "Dosa & Idli Fermented Batter", unit: "L", stock: 40, min_threshold: 15, ai_need: 32 },
+  { id: "raw_potato", name: "Potatoes & Fresh Onions", unit: "kg", stock: 50, min_threshold: 15, ai_need: 28 },
+  { id: "raw_milk", name: "Full-Cream Dairy Milk", unit: "L", stock: 36, min_threshold: 12, ai_need: 25 },
+  { id: "raw_flour", name: "Wheat Atta & Besan Flour", unit: "kg", stock: 45, min_threshold: 12, ai_need: 20 },
+  { id: "raw_cheese", name: "Mozzarella & Cheddar Cheese", unit: "kg", stock: 9, min_threshold: 3, ai_need: 7 },
+  { id: "raw_spices", name: "Biryani Masala & Whole Spices", unit: "kg", stock: 12, min_threshold: 4, ai_need: 4 }
+];
+
+function getRawInventory() {
+  try {
+    const raw = localStorage.getItem("savitha_raw_inventory");
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  localStorage.setItem("savitha_raw_inventory", JSON.stringify(DEFAULT_RAW_INVENTORY));
+  return [...DEFAULT_RAW_INVENTORY];
+}
+
+function saveRawInventory(list) {
+  try { localStorage.setItem("savitha_raw_inventory", JSON.stringify(list)); } catch (e) {}
+}
+
+function switchInventorySubTab(subtab, btn) {
+  const dishesBtn = document.getElementById("inv-subtab-dishes-btn");
+  const rawBtn = document.getElementById("inv-subtab-raw-btn");
+  const dishesPane = document.getElementById("inventory-dishes-pane");
+  const rawPane = document.getElementById("inventory-raw-store-pane");
+  if (dishesBtn) dishesBtn.classList.toggle("active", subtab === "dishes");
+  if (rawBtn) rawBtn.classList.toggle("active", subtab === "raw");
+  if (dishesPane) dishesPane.style.display = subtab === "dishes" ? "block" : "none";
+  if (rawPane) rawPane.style.display = subtab === "raw" ? "block" : "none";
+  if (subtab === "raw") renderRawInventory();
+}
+
+function renderRawInventory() {
+  const tbody = document.getElementById("raw-inventory-table-body");
+  if (!tbody) return;
+  const list = getRawInventory();
+  tbody.innerHTML = list.map(item => {
+    const isLow = item.stock <= item.min_threshold;
+    const statusBadge = item.stock <= 0
+      ? `<span style="background:#fee2e2; color:#dc2626; padding:3px 9px; border-radius:999px; font-size:0.74rem; font-weight:800;">🔴 Depleted</span>`
+      : (isLow
+        ? `<span style="background:#fef3c7; color:#b45309; padding:3px 9px; border-radius:999px; font-size:0.74rem; font-weight:800;">🟡 Reorder Soon</span>`
+        : `<span style="background:#dcfce7; color:#15803d; padding:3px 9px; border-radius:999px; font-size:0.74rem; font-weight:800;">🟢 Sufficient</span>`);
+    return `
+      <tr style="border-bottom:1px solid var(--border);">
+        <td style="padding:11px 16px; font-weight:800; color:var(--text-main);">${escapeHtml(item.name)}</td>
+        <td style="padding:11px 14px; font-weight:900; color:var(--primary);">${item.stock} ${item.unit}</td>
+        <td style="padding:11px 14px; font-weight:700; color:#475569;">~${item.ai_need || 15} ${item.unit}</td>
+        <td style="padding:11px 14px; color:var(--text-muted);">${item.min_threshold} ${item.unit}</td>
+        <td style="padding:11px 14px;">${statusBadge}</td>
+        <td style="padding:11px 16px; text-align:right;">
+          <button type="button" onclick="adjustRawStock('${item.id}', -5)" style="padding:4px 9px; border-radius:6px; border:1px solid var(--border); cursor:pointer; font-weight:800;">-5</button>
+          <button type="button" onclick="adjustRawStock('${item.id}', 10)" style="padding:4px 10px; border-radius:6px; border:none; background:var(--primary); color:#fff; cursor:pointer; font-weight:800; margin-left:4px;">+10 ${item.unit}</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function adjustRawStock(itemId, delta) {
+  const list = getRawInventory();
+  const target = list.find(i => i.id === itemId);
+  if (!target) return;
+  target.stock = Math.max(0, Number((target.stock + delta).toFixed(1)));
+  saveRawInventory(list);
+  fetch(`${API_BASE}/api/raw-inventory/update`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: itemId, stock: target.stock })
+  }).catch(() => {});
+  renderRawInventory();
+}
+
+function restockAllRawIngredients() {
+  const list = getRawInventory();
+  list.forEach(item => {
+    if (item.stock <= item.min_threshold + 5) item.stock += 20;
+  });
+  saveRawInventory(list);
+  renderRawInventory();
+  showToast("🌾 Replenished low raw store ingredients (+20 units)!", "success");
+}
+
+// --- Daily FSSAI Checklist, Staff Attendance & Facility Management ---
+const DEFAULT_CHECKLIST_TASKS = [
+  { id: "chk_1", shift: "Morning 7:00 AM", assigned_to: "Lakshmi Devi", task_text: "Sanitize prep tables, knives & cutting boards", completed: true, verified_at: "07:05 AM" },
+  { id: "chk_2", shift: "Morning 7:15 AM", assigned_to: "Ramesh Gowda", task_text: "Verify cooking oil quality & bain-marie temperature (≥65°C)", completed: true, verified_at: "07:20 AM" },
+  { id: "chk_3", shift: "Pre-Lunch 11:30 AM", assigned_to: "Kavitha M.", task_text: "Check fresh drinking water RO TDS & dining hall cleanliness", completed: false, verified_at: "" },
+  { id: "chk_4", shift: "Lunch Peak 12:30 PM", assigned_to: "Suresh Babu", task_text: "Verify Counters 1–4 token display screens & POS printers", completed: false, verified_at: "" },
+  { id: "chk_5", shift: "Evening 4:30 PM", assigned_to: "Kavitha M.", task_text: "Log surplus food portions into AI waste tracker", completed: false, verified_at: "" },
+  { id: "chk_6", shift: "Closing 8:30 PM", assigned_to: "Ramesh Gowda", task_text: "Cold-storage temperature check & gas valve safety lock", completed: false, verified_at: "" }
+];
+
+const DEFAULT_STAFF_ROSTER = [
+  { id: "stf_1", staff_name: "Ramesh Gowda", role_title: "Head Chef (Biryani & Meals)", shift: "6:30 AM – 3:00 PM", status: "On Duty", check_in_time: "06:45 AM", check_out_time: "—" },
+  { id: "stf_2", staff_name: "Lakshmi Devi", role_title: "South Indian Tiffin Counter 1", shift: "7:00 AM – 3:30 PM", status: "On Duty", check_in_time: "07:00 AM", check_out_time: "—" },
+  { id: "stf_3", staff_name: "Suresh Babu", role_title: "Snacks, Tea & POS Counter 3", shift: "8:00 AM – 5:00 PM", status: "On Duty", check_in_time: "08:00 AM", check_out_time: "—" },
+  { id: "stf_4", staff_name: "Kavitha M.", role_title: "Store & Hygiene Supervisor", shift: "11:00 AM – 8:30 PM", status: "Off Duty", check_in_time: "—", check_out_time: "—" }
+];
+
+const DEFAULT_FACILITY_ISSUES = [
+  { id: "fac_1", area: "Drinking Water Station", issue: "Refill paper cup dispenser near Counter 2", priority: "Normal", status: "Open", reported_at: "10:15 AM" }
+];
+
+function renderOpsDashboard() {
+  const dateKey = new Date().toISOString().slice(0, 10);
+  // 1. Checklist
+  let tasks = [];
+  try {
+    tasks = JSON.parse(localStorage.getItem(`savitha_checklist_${dateKey}`) || "null") || DEFAULT_CHECKLIST_TASKS.map(t => ({ ...t }));
+  } catch (e) {
+    tasks = DEFAULT_CHECKLIST_TASKS.map(t => ({ ...t }));
+  }
+  localStorage.setItem(`savitha_checklist_${dateKey}`, JSON.stringify(tasks));
+  const doneCount = tasks.filter(t => t.completed).length;
+  const progEl = document.getElementById("ops-checklist-progress");
+  if (progEl) progEl.textContent = `${doneCount} / ${tasks.length} Done`;
+
+  const chkBox = document.getElementById("ops-checklist-list");
+  if (chkBox) {
+    chkBox.innerHTML = tasks.map(t => `
+      <label class="checklist-row" style="cursor:pointer;">
+        <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:0;">
+          <input type="checkbox" ${t.completed ? "checked" : ""} onchange="toggleChecklistTask('${t.id}')" style="width:17px; height:17px; accent-color:#10b981; flex-shrink:0;">
+          <div style="min-width:0;">
+            <div style="font-weight:700; text-decoration:${t.completed ? "line-through" : "none"}; color:${t.completed ? "var(--text-muted)" : "var(--text-main)"};">${escapeHtml(t.task_text)}</div>
+            <div style="font-size:0.72rem; color:var(--primary); font-weight:700;">
+              ${escapeHtml(t.shift || "Daily")} • 👤 ${escapeHtml(t.assigned_to || "Kitchen Staff")}
+              ${t.completed && t.verified_at ? ` • Verified @ ${escapeHtml(t.verified_at)}` : ""}
+            </div>
+          </div>
+        </div>
+        <span style="font-size:0.72rem; font-weight:800; color:${t.completed ? "#059669" : "#d97706"}; flex-shrink:0;">${t.completed ? "✓ Verified" : "Pending"}</span>
+      </label>
+    `).join("");
+  }
+
+  // 2. Staff Attendance (Check-In & Check-Out Details)
+  let roster = [];
+  try {
+    roster = JSON.parse(localStorage.getItem(`savitha_attendance_${dateKey}`) || "null") || DEFAULT_STAFF_ROSTER.map(s => ({ ...s }));
+  } catch (e) {
+    roster = DEFAULT_STAFF_ROSTER.map(s => ({ ...s }));
+  }
+  localStorage.setItem(`savitha_attendance_${dateKey}`, JSON.stringify(roster));
+  const onDuty = roster.filter(s => s.status === "On Duty").length;
+  const attSum = document.getElementById("ops-attendance-summary");
+  if (attSum) attSum.textContent = `${onDuty} / ${roster.length} On Duty`;
+
+  const attBox = document.getElementById("ops-attendance-list");
+  if (attBox) {
+    attBox.innerHTML = roster.map(s => {
+      const active = s.status === "On Duty";
+      const checkedOut = s.status === "Checked Out";
+      const statusPill = active
+        ? `<span style="background:#dcfce7; color:#15803d; padding:2px 7px; border-radius:999px; font-size:0.68rem; font-weight:800;">🟢 On Duty</span>`
+        : (checkedOut
+          ? `<span style="background:#fef3c7; color:#b45309; padding:2px 7px; border-radius:999px; font-size:0.68rem; font-weight:800;">🟠 Checked Out</span>`
+          : `<span style="background:#f1f5f9; color:#64748b; padding:2px 7px; border-radius:999px; font-size:0.68rem; font-weight:800;">⚪ Off Duty</span>`);
+      return `
+        <div class="attendance-row" style="flex-wrap:wrap;">
+          <div style="flex:1; min-width:170px;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <strong style="color:var(--text-main);">${escapeHtml(s.staff_name)}</strong>
+              ${statusPill}
+            </div>
+            <div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">
+              ${escapeHtml(s.role_title)}${s.shift ? ` • Shift: ${escapeHtml(s.shift)}` : ""}
+            </div>
+            <div style="font-size:0.73rem; font-weight:700; color:#334155; margin-top:2px;">
+              In: <span style="color:#059669;">${escapeHtml(s.check_in_time || "—")}</span> &nbsp;|&nbsp; Out: <span style="color:#dc2626;">${escapeHtml(s.check_out_time || "—")}</span>
+            </div>
+          </div>
+          <div style="display:flex; gap:5px; align-items:center;">
+            ${!active ? `
+              <button type="button" onclick="checkInWorker('${s.id}')"
+                style="padding:5px 11px; border-radius:999px; border:none; font-size:0.74rem; font-weight:800; cursor:pointer; background:#10b981; color:#ffffff;">
+                🟢 Check In
+              </button>
+            ` : `
+              <button type="button" onclick="checkOutWorker('${s.id}')"
+                style="padding:5px 11px; border-radius:999px; border:none; font-size:0.74rem; font-weight:800; cursor:pointer; background:#ef4444; color:#ffffff;">
+                🔴 Check Out
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // Render Check-In / Check-Out Event Log
+  const logBox = document.getElementById("ops-attendance-log");
+  if (logBox) {
+    let logs = [];
+    try { logs = JSON.parse(localStorage.getItem(`savitha_attendance_log_${dateKey}`) || "[]"); } catch (e) {}
+    if (logs.length === 0) {
+      logs = roster.filter(s => s.check_in_time && s.check_in_time !== "—").map(s => ({
+        staff_name: s.staff_name,
+        action: s.check_out_time && s.check_out_time !== "—" ? "Checked Out" : "Checked In",
+        time: s.check_out_time && s.check_out_time !== "—" ? s.check_out_time : s.check_in_time,
+        role_title: s.role_title
+      }));
+    }
+    logBox.innerHTML = logs.length === 0
+      ? `<div style="font-size:0.76rem; color:var(--text-muted);">No check-in / check-out activity logged yet today.</div>`
+      : logs.slice(0, 12).map(l => `
+          <div style="display:flex; justify-content:space-between; font-size:0.75rem; padding:4px 8px; background:#f8fafc; border-radius:6px; border:1px solid #e2e8f0;">
+            <span><strong>${escapeHtml(l.staff_name)}</strong> (${escapeHtml(l.role_title || "Staff")})</span>
+            <span style="font-weight:800; color:${l.action.includes("Out") ? "#dc2626" : "#059669"};">${escapeHtml(l.action)} @ ${escapeHtml(l.time)}</span>
+          </div>
+        `).join("");
+  }
+
+  // Render full multi-day Check-In / Check-Out History table
+  if (typeof renderAttendanceHistoryTable === "function") {
+    renderAttendanceHistoryTable();
+  }
+
+  // 3. Facility Issues
+  let issues = [];
+  try {
+    issues = JSON.parse(localStorage.getItem("savitha_facility_issues") || "null") || DEFAULT_FACILITY_ISSUES.map(i => ({ ...i }));
+  } catch (e) {
+    issues = DEFAULT_FACILITY_ISSUES.map(i => ({ ...i }));
+  }
+  localStorage.setItem("savitha_facility_issues", JSON.stringify(issues));
+  const facBox = document.getElementById("ops-facility-list");
+  if (facBox) {
+    facBox.innerHTML = issues.map(iss => {
+      const resolved = iss.status === "Resolved";
+      return `
+        <div class="facility-row">
+          <div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span style="background:#eef2ff; color:#4338ca; font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:6px;">${escapeHtml(iss.area)}</span>
+              ${iss.priority === "Urgent" ? `<span style="background:#fee2e2; color:#dc2626; font-size:0.7rem; font-weight:800; padding:2px 6px; border-radius:6px;">🔥 Urgent</span>` : ""}
+              <span style="font-size:0.72rem; color:var(--text-muted);">${escapeHtml(iss.reported_at)}</span>
+            </div>
+            <div style="font-weight:700; margin-top:4px; color:var(--text-main);">${escapeHtml(iss.issue)}</div>
+          </div>
+          <button type="button" onclick="toggleFacilityStatus('${iss.id}')"
+            style="padding:5px 12px; border-radius:8px; border:none; font-size:0.76rem; font-weight:800; cursor:pointer; background:${resolved ? "#dcfce7" : "#fef3c7"}; color:${resolved ? "#15803d" : "#b45309"};">
+            ${resolved ? "✓ Resolved" : "Mark Resolved"}
+          </button>
+        </div>
+      `;
+    }).join("");
+  }
+}
+
+function addChecklistTask(e) {
+  if (e) e.preventDefault();
+  const taskEl = document.getElementById("chk-task-input");
+  const personEl = document.getElementById("chk-person-input");
+  const shiftEl = document.getElementById("chk-shift-input");
+  const taskText = (taskEl?.value || "").trim();
+  const person = (personEl?.value || "").trim() || "Kitchen Staff";
+  const shift = (shiftEl?.value || "").trim() || "Daily";
+  if (!taskText) return;
+
+  const dateKey = new Date().toISOString().slice(0, 10);
+  const tasks = JSON.parse(localStorage.getItem(`savitha_checklist_${dateKey}`) || "[]");
+  const newTask = {
+    id: "chk_" + Date.now(),
+    shift,
+    assigned_to: person,
+    task_text: taskText,
+    completed: false,
+    verified_at: ""
+  };
+  tasks.push(newTask);
+  localStorage.setItem(`savitha_checklist_${dateKey}`, JSON.stringify(tasks));
+  if (isBackendConnected) {
+    fetch(`${API_BASE}/api/ops/checklist`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...newTask, date_key: dateKey, completed_by: person })
+    }).catch(() => {});
+  }
+  if (taskEl) taskEl.value = "";
+  if (personEl) personEl.value = "";
+  if (shiftEl) shiftEl.value = "";
+  renderOpsDashboard();
+  showToast(`📋 Assigned "${taskText}" to ${person}!`, "success");
+}
+
+function toggleChecklistTask(taskId) {
+  const dateKey = new Date().toISOString().slice(0, 10);
+  const tasks = JSON.parse(localStorage.getItem(`savitha_checklist_${dateKey}`) || "[]");
+  const t = tasks.find(x => x.id === taskId);
+  if (t) {
+    t.completed = !t.completed;
+    t.verified_at = t.completed ? new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+    localStorage.setItem(`savitha_checklist_${dateKey}`, JSON.stringify(tasks));
+    if (isBackendConnected) {
+      fetch(`${API_BASE}/api/ops/checklist`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...t, date_key: dateKey, completed_by: t.assigned_to || "Kitchen Staff" })
+      }).catch(() => {});
+    }
+  }
+  renderOpsDashboard();
+}
+
+function addStaffWorker(e) {
+  if (e) e.preventDefault();
+  const nameEl = document.getElementById("stf-name-input");
+  const roleEl = document.getElementById("stf-role-input");
+  const shiftEl = document.getElementById("stf-shift-input");
+  const staffName = (nameEl?.value || "").trim();
+  const roleTitle = (roleEl?.value || "").trim() || "Canteen Staff";
+  const shift = (shiftEl?.value || "").trim() || "Day Shift";
+  if (!staffName) return;
+
+  const dateKey = new Date().toISOString().slice(0, 10);
+  const roster = JSON.parse(localStorage.getItem(`savitha_attendance_${dateKey}`) || "[]");
+  const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const worker = {
+    id: "stf_" + Date.now(),
+    staff_name: staffName,
+    role_title: roleTitle,
+    shift,
+    status: "On Duty",
+    check_in_time: nowStr,
+    check_out_time: "—"
+  };
+  const ts = Date.now();
+  const logId = `attlog_${worker.id}_${ts}`;
+  roster.push(worker);
+  localStorage.setItem(`savitha_attendance_${dateKey}`, JSON.stringify(roster));
+  appendAttendanceLog(dateKey, worker.staff_name, worker.role_title, "Checked In", nowStr, {
+    log_id: logId,
+    staff_id: worker.id,
+    shift: worker.shift,
+    check_in_time: nowStr,
+    check_out_time: "—",
+    duration: "",
+    timestamp: ts
+  });
+  if (isBackendConnected) {
+    fetch(`${API_BASE}/api/ops/attendance`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...worker,
+        date_key: dateKey,
+        action: "Checked In",
+        event_time: nowStr,
+        log_id: logId,
+        timestamp: ts
+      })
+    }).catch(() => {});
+  }
+  if (nameEl) nameEl.value = "";
+  if (roleEl) roleEl.value = "";
+  if (shiftEl) shiftEl.value = "";
+  renderOpsDashboard();
+  showToast(`🪪 Added ${staffName} & checked in at ${nowStr}!`, "success");
+}
+
+function parseClockMinutes(timeStr) {
+  if (!timeStr || typeof timeStr !== "string") return null;
+  const m = timeStr.trim().match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i);
+  if (!m) return null;
+  let hrs = parseInt(m[1], 10);
+  const mins = parseInt(m[2], 10);
+  const mer = (m[3] || "").toUpperCase();
+  if (mer === "PM" && hrs < 12) hrs += 12;
+  if (mer === "AM" && hrs === 12) hrs = 0;
+  return hrs * 60 + mins;
+}
+
+function calculateShiftDuration(inTimeStr, outTimeStr) {
+  const start = parseClockMinutes(inTimeStr);
+  const end = parseClockMinutes(outTimeStr);
+  if (start === null || end === null) return "";
+  let diff = end - start;
+  if (diff < 0) diff += 24 * 60;
+  const h = Math.floor(diff / 60);
+  const m = diff % 60;
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+function getAttendanceHistoryList() {
+  let list = [];
+  try {
+    list = JSON.parse(localStorage.getItem("savitha_attendance_history") || "null");
+  } catch (e) {
+    list = null;
+  }
+  if (!Array.isArray(list)) {
+    list = [];
+    // Seed from existing daily attendance & logs stored locally so past check-ins are visible right away
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        if (k.startsWith("savitha_attendance_log_")) {
+          const dKey = k.replace("savitha_attendance_log_", "");
+          const dayLogs = JSON.parse(localStorage.getItem(k) || "[]");
+          dayLogs.forEach((l, idx) => {
+            list.push({
+              log_id: `seed_log_${dKey}_${idx}_${l.staff_name}`,
+              staff_id: "",
+              date_key: dKey,
+              staff_name: l.staff_name || "Staff",
+              role_title: l.role_title || "Kitchen",
+              shift: l.shift || "",
+              action: l.action || "Checked In",
+              event_time: l.time || "—",
+              check_in_time: l.action === "Checked In" ? (l.time || "—") : (l.check_in_time || "—"),
+              check_out_time: l.action === "Checked Out" ? (l.time || "—") : (l.check_out_time || "—"),
+              duration: l.duration || "",
+              timestamp: Date.parse(dKey) || (Date.now() - idx * 1000)
+            });
+          });
+        } else if (k.startsWith("savitha_attendance_") && !k.startsWith("savitha_attendance_log_") && k !== "savitha_attendance_history") {
+          const dKey = k.replace("savitha_attendance_", "");
+          const dayRoster = JSON.parse(localStorage.getItem(k) || "[]");
+          dayRoster.forEach((s, idx) => {
+            if (s.check_in_time && s.check_in_time !== "—") {
+              const hasOut = s.check_out_time && s.check_out_time !== "—";
+              list.push({
+                log_id: `seed_roster_${dKey}_${s.id || idx}`,
+                staff_id: s.id || "",
+                date_key: dKey,
+                staff_name: s.staff_name || "Staff",
+                role_title: s.role_title || "Kitchen",
+                shift: s.shift || "",
+                action: hasOut ? "Checked Out" : "Checked In",
+                event_time: hasOut ? s.check_out_time : s.check_in_time,
+                check_in_time: s.check_in_time,
+                check_out_time: hasOut ? s.check_out_time : "—",
+                duration: hasOut ? calculateShiftDuration(s.check_in_time, s.check_out_time) : "",
+                timestamp: Date.parse(dKey) || Date.now()
+              });
+            }
+          });
+        }
+      }
+      // Deduplicate seeded items cleanly
+      const seen = new Set();
+      list = list.filter(item => {
+        const sig = `${item.date_key}|${item.staff_name}|${item.action}|${item.event_time}`;
+        if (seen.has(sig)) return false;
+        seen.add(sig);
+        return true;
+      });
+      localStorage.setItem("savitha_attendance_history", JSON.stringify(list));
+    } catch (e) {}
+  }
+  return list;
+}
+
+function appendAttendanceLog(dateKey, staffName, roleTitle, action, timeStr, extra = {}) {
+  try {
+    const key = `savitha_attendance_log_${dateKey}`;
+    const logs = JSON.parse(localStorage.getItem(key) || "[]");
+    logs.unshift({ staff_name: staffName, role_title: roleTitle, action, time: timeStr });
+    localStorage.setItem(key, JSON.stringify(logs.slice(0, 50)));
+
+    const hist = getAttendanceHistoryList();
+    const ts = extra.timestamp || Date.now();
+    hist.unshift({
+      log_id: extra.log_id || `attlog_${ts}`,
+      staff_id: extra.staff_id || "",
+      date_key: dateKey,
+      staff_name: staffName,
+      role_title: roleTitle || "Kitchen",
+      shift: extra.shift || "",
+      action,
+      event_time: timeStr,
+      check_in_time: extra.check_in_time || (action === "Checked In" ? timeStr : "—"),
+      check_out_time: extra.check_out_time || (action === "Checked Out" ? timeStr : "—"),
+      duration: extra.duration || "",
+      timestamp: ts
+    });
+    localStorage.setItem("savitha_attendance_history", JSON.stringify(hist.slice(0, 500)));
+  } catch (e) {}
+}
+
+function checkInWorker(staffId) {
+  const dateKey = new Date().toISOString().slice(0, 10);
+  const roster = JSON.parse(localStorage.getItem(`savitha_attendance_${dateKey}`) || "[]");
+  const s = roster.find(x => x.id === staffId);
+  if (!s) return;
+  const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const ts = Date.now();
+  const logId = `attlog_${s.id}_${ts}`;
+  s.status = "On Duty";
+  s.check_in_time = nowStr;
+  s.check_out_time = "—";
+  localStorage.setItem(`savitha_attendance_${dateKey}`, JSON.stringify(roster));
+  appendAttendanceLog(dateKey, s.staff_name, s.role_title, "Checked In", nowStr, {
+    log_id: logId,
+    staff_id: s.id,
+    shift: s.shift || "",
+    check_in_time: nowStr,
+    check_out_time: "—",
+    duration: "",
+    timestamp: ts
+  });
+  if (isBackendConnected) {
+    fetch(`${API_BASE}/api/ops/attendance`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...s,
+        date_key: dateKey,
+        action: "Checked In",
+        event_time: nowStr,
+        log_id: logId,
+        timestamp: ts
+      })
+    }).catch(() => {});
+  }
+  renderOpsDashboard();
+  showToast(`🟢 ${s.staff_name} checked IN at ${nowStr}`, "success");
+}
+
+function checkOutWorker(staffId) {
+  const dateKey = new Date().toISOString().slice(0, 10);
+  const roster = JSON.parse(localStorage.getItem(`savitha_attendance_${dateKey}`) || "[]");
+  const s = roster.find(x => x.id === staffId);
+  if (!s) return;
+  const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const ts = Date.now();
+  const logId = `attlog_${s.id}_${ts}`;
+  const duration = calculateShiftDuration(s.check_in_time, nowStr);
+  s.status = "Checked Out";
+  s.check_out_time = nowStr;
+  localStorage.setItem(`savitha_attendance_${dateKey}`, JSON.stringify(roster));
+  appendAttendanceLog(dateKey, s.staff_name, s.role_title, "Checked Out", nowStr, {
+    log_id: logId,
+    staff_id: s.id,
+    shift: s.shift || "",
+    check_in_time: s.check_in_time || "—",
+    check_out_time: nowStr,
+    duration,
+    timestamp: ts
+  });
+  if (isBackendConnected) {
+    fetch(`${API_BASE}/api/ops/attendance`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...s,
+        date_key: dateKey,
+        action: "Checked Out",
+        event_time: nowStr,
+        duration,
+        log_id: logId,
+        timestamp: ts
+      })
+    }).catch(() => {});
+  }
+  renderOpsDashboard();
+  showToast(`🔴 ${s.staff_name} checked OUT at ${nowStr}${duration ? ` (${duration})` : ""}`, "info");
+}
+
+async function loadAttendanceHistoryFromBackend() {
+  if (!isBackendConnected) {
+    renderAttendanceHistoryTable();
+    return;
+  }
+  try {
+    const resp = await fetch(`${API_BASE}/api/ops/attendance/history`);
+    if (resp.ok) {
+      const data = await resp.json();
+      const serverList = Array.isArray(data.history) ? data.history : [];
+      const localList = getAttendanceHistoryList();
+      const byId = new Map();
+      localList.forEach(item => {
+        if (item.log_id) byId.set(item.log_id, item);
+      });
+      serverList.forEach(item => {
+        if (item.log_id) byId.set(item.log_id, item);
+      });
+      const merged = Array.from(byId.values()).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, 500);
+      localStorage.setItem("savitha_attendance_history", JSON.stringify(merged));
+    }
+  } catch (e) {}
+  renderAttendanceHistoryTable();
+}
+
+function refreshAttendanceHistory() {
+  loadAttendanceHistoryFromBackend();
+  showToast("🔄 Refreshed staff check-in & check-out history!", "info");
+}
+
+function resetAttendanceHistoryFilters() {
+  const sEl = document.getElementById("att-hist-search");
+  const dEl = document.getElementById("att-hist-date");
+  const aEl = document.getElementById("att-hist-action");
+  if (sEl) sEl.value = "";
+  if (dEl) dEl.value = "";
+  if (aEl) aEl.value = "all";
+  renderAttendanceHistoryTable();
+}
+
+function renderAttendanceHistoryTable() {
+  const tbody = document.getElementById("ops-attendance-history-tbody");
+  const summaryEl = document.getElementById("att-hist-summary");
+  if (!tbody) return;
+
+  const q = (document.getElementById("att-hist-search")?.value || "").trim().toLowerCase();
+  const dateFilter = (document.getElementById("att-hist-date")?.value || "").trim();
+  const actionFilter = document.getElementById("att-hist-action")?.value || "all";
+
+  const allLogs = getAttendanceHistoryList();
+  const filtered = allLogs.filter(item => {
+    if (dateFilter && item.date_key !== dateFilter) return false;
+    if (actionFilter !== "all" && item.action !== actionFilter) return false;
+    if (q) {
+      const text = `${item.staff_name || ""} ${item.role_title || ""} ${item.shift || ""}`.toLowerCase();
+      if (!text.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (summaryEl) {
+    const checkIns = filtered.filter(x => x.action === "Checked In").length;
+    const checkOuts = filtered.filter(x => x.action === "Checked Out").length;
+    summaryEl.textContent = `${checkIns} Check-In${checkIns === 1 ? "" : "s"} • ${checkOuts} Check-Out${checkOuts === 1 ? "" : "s"}`;
+  }
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7" style="padding:18px; text-align:center; color:var(--text-muted); font-size:0.84rem;">
+          No check-in / check-out history records match the selected filters.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = filtered.slice(0, 150).map(item => {
+    const isOut = item.action === "Checked Out";
+    const actionBadge = isOut
+      ? `<span style="background:#fee2e2; color:#b91c1c; padding:3px 9px; border-radius:999px; font-size:0.72rem; font-weight:800; white-space:nowrap;">🔴 Checked Out</span>`
+      : `<span style="background:#dcfce7; color:#15803d; padding:3px 9px; border-radius:999px; font-size:0.72rem; font-weight:800; white-space:nowrap;">🟢 Checked In</span>`;
+    const dur = item.duration || ((item.check_in_time && item.check_in_time !== "—" && item.check_out_time && item.check_out_time !== "—")
+      ? calculateShiftDuration(item.check_in_time, item.check_out_time) : "");
+
+    return `
+      <tr style="border-bottom:1px solid #f1f5f9;">
+        <td style="padding:10px 12px; font-weight:700; color:#475569; white-space:nowrap;">${escapeHtml(item.date_key || "—")}</td>
+        <td style="padding:10px 12px; font-weight:800; color:var(--text-main);">${escapeHtml(item.staff_name || "Staff")}</td>
+        <td style="padding:10px 12px; color:var(--text-muted); font-size:0.78rem;">
+          ${escapeHtml(item.role_title || "Kitchen")}${item.shift ? `<div style="font-size:0.7rem; color:#64748b;">Shift: ${escapeHtml(item.shift)}</div>` : ""}
+        </td>
+        <td style="padding:10px 12px;">${actionBadge}</td>
+        <td style="padding:10px 12px; font-weight:800; color:#059669; white-space:nowrap;">${escapeHtml(item.check_in_time || (isOut ? "—" : item.event_time) || "—")}</td>
+        <td style="padding:10px 12px; font-weight:800; color:#dc2626; white-space:nowrap;">${escapeHtml(item.check_out_time || (isOut ? item.event_time : "—") || "—")}</td>
+        <td style="padding:10px 12px; font-weight:700; color:#334155; white-space:nowrap;">${escapeHtml(dur || "—")}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function toggleStaffAttendance(staffId) {
+  const dateKey = new Date().toISOString().slice(0, 10);
+  const roster = JSON.parse(localStorage.getItem(`savitha_attendance_${dateKey}`) || "[]");
+  const s = roster.find(x => x.id === staffId);
+  if (!s) return;
+  if (s.status === "On Duty") checkOutWorker(staffId);
+  else checkInWorker(staffId);
+}
+
+function submitFacilityIssue(e) {
+  if (e) e.preventDefault();
+  const area = document.getElementById("facility-area-input")?.value || "Main Dining Hall";
+  const issueText = (document.getElementById("facility-issue-input")?.value || "").trim();
+  const priority = document.getElementById("facility-priority-input")?.value || "Normal";
+  if (!issueText) return;
+  const issues = JSON.parse(localStorage.getItem("savitha_facility_issues") || "[]");
+  const newIssue = {
+    id: "fac_" + Date.now(),
+    area,
+    issue: issueText,
+    priority,
+    status: "Open",
+    reported_at: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+  };
+  issues.unshift(newIssue);
+  localStorage.setItem("savitha_facility_issues", JSON.stringify(issues));
+  if (document.getElementById("facility-issue-input")) document.getElementById("facility-issue-input").value = "";
+  fetch(`${API_BASE}/api/ops/facility`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(newIssue)
+  }).catch(() => {});
+  renderOpsDashboard();
+  showToast("🛠️ Facility ticket logged!", "info");
+}
+
+function toggleFacilityStatus(issueId) {
+  const issues = JSON.parse(localStorage.getItem("savitha_facility_issues") || "[]");
+  const target = issues.find(i => i.id === issueId);
+  if (target) {
+    target.status = target.status === "Resolved" ? "Open" : "Resolved";
+    localStorage.setItem("savitha_facility_issues", JSON.stringify(issues));
+    fetch(`${API_BASE}/api/ops/facility`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(target)
+    }).catch(() => {});
+  }
+  renderOpsDashboard();
+}
+
+// --- PWA Install Support ---
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const btn = document.getElementById("btn-pwa-install");
+    if (btn) btn.innerHTML = `<span>📲</span> Install Savitha Canteen App Now (1-Click)`;
+  });
+}
+
+function triggerPWAInstall() {
+  const guide = document.getElementById("pwa-phone-install-guide");
+  if (deferredInstallPrompt) {
+    if (guide) guide.style.display = "none";
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(() => { deferredInstallPrompt = null; }).catch(() => {});
+  } else if (guide) {
+    guide.style.display = "block";
+    guide.style.borderColor = "#4f46e5";
+    guide.style.boxShadow = "0 0 0 3px rgba(79, 70, 229, 0.22)";
+  }
+}
+
+function updateMobileBottomNavForContext(mode, activeStaffTab = "orders") {
+  const nav = document.getElementById("mobile-bottom-nav");
+  if (!nav) return;
+
+  if (mode === "manager") {
+    const activeOrdersCount = Array.isArray(liveOrders) ? liveOrders.filter(o => o.status !== "Picked Up").length : 0;
+    nav.setAttribute("data-role-mode", "staff");
+    nav.innerHTML = `
+      <button type="button" class="mobile-nav-item ${activeStaffTab === "orders" ? "active" : ""}" id="mob-staff-live" onclick="switchManagerTab('orders')">
+        <span class="mob-nav-icon">🔔</span>
+        <span class="mob-nav-label">Live</span>
+        <span class="mob-nav-badge" id="mob-staff-live-badge" style="${activeOrdersCount > 0 ? "display:flex;" : "display:none;"}">${activeOrdersCount}</span>
+      </button>
+      <button type="button" class="mobile-nav-item ${activeStaffTab === "pos" ? "active" : ""}" id="mob-staff-pos" onclick="switchManagerTab('pos')">
+        <span class="mob-nav-icon">🧾</span>
+        <span class="mob-nav-label">Counter POS</span>
+      </button>
+      <button type="button" class="mobile-nav-item ${activeStaffTab === "inventory" ? "active" : ""}" id="mob-staff-stock" onclick="switchManagerTab('inventory')">
+        <span class="mob-nav-icon">📦</span>
+        <span class="mob-nav-label">Stock/Menu</span>
+      </button>
+      <button type="button" class="mobile-nav-item ${activeStaffTab === "ops" ? "active" : ""}" id="mob-staff-ops" onclick="switchManagerTab('ops')">
+        <span class="mob-nav-icon">📋</span>
+        <span class="mob-nav-label">Staff/Ops</span>
+      </button>
+      <button type="button" class="mobile-nav-item" id="mob-nav-share" onclick="openNetworkShareModal()">
+        <span class="mob-nav-icon">📱</span>
+        <span class="mob-nav-label">QR ID</span>
+      </button>
+    `;
+    return;
+  }
+
+  // Restore student/guest bottom nav if previously in staff mode
+  if (nav.getAttribute("data-role-mode") === "staff") {
+    nav.setAttribute("data-role-mode", "student");
+    nav.innerHTML = `
+      <button type="button" class="mobile-nav-item" id="mob-nav-about" onclick="navigateToSection('about')">
+        <span class="mob-nav-icon">🏛️</span>
+        <span class="mob-nav-label">About</span>
+      </button>
+      <button type="button" class="mobile-nav-item" id="mob-nav-menu" onclick="handleMenuAccessRequest()">
+        <span class="mob-nav-icon">🍽️</span>
+        <span class="mob-nav-label">Food Menu</span>
+      </button>
+      <button type="button" class="mobile-nav-item" id="mob-nav-orders" onclick="openMyOrdersModal()">
+        <span class="mob-nav-icon">📦</span>
+        <span class="mob-nav-label">Orders</span>
+        <span class="mob-nav-badge" id="mob-orders-badge" style="display:none;">0</span>
+      </button>
+      <button type="button" class="mobile-nav-item" id="mob-nav-cart" onclick="openCartModal()">
+        <span class="mob-nav-icon">🛒</span>
+        <span class="mob-nav-label">Cart</span>
+        <span class="mob-nav-badge" id="mob-cart-badge" style="display:none;">0</span>
+      </button>
+      <button type="button" class="mobile-nav-item" id="mob-nav-share" onclick="openNetworkShareModal()">
+        <span class="mob-nav-icon">📱</span>
+        <span class="mob-nav-label">QR ID</span>
+      </button>
+    `;
+    if (typeof updateMyOrdersCount === "function") updateMyOrdersCount();
+    if (typeof updateCartBar === "function") updateCartBar();
+  }
+}
+
+// =========================================================================
+// STAFF MENU & TODAY'S SPECIAL CUSTOMIZATION ENGINE
+// =========================================================================
+const DEFAULT_TODAYS_SPECIAL = {
+  title: "Royal Dum Biryani Combo",
+  desc: "Biryani Bowl + Pakoda + Chilled Lime Soda",
+  price: 99,
+  originalPrice: 149,
+  badge: "🔥 TODAY'S SPECIAL",
+  image: "assets/veg_biryani.jpg"
+};
+
+function getStoredJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function saveStoredJson(key, val) {
+  try {
+    localStorage.setItem(key, JSON.stringify(val));
+  } catch (e) {}
+}
+
+function applyTodaysSpecialToUI(specialObj) {
+  if (!specialObj || typeof specialObj !== "object") return;
+  const spec = { ...DEFAULT_TODAYS_SPECIAL, ...specialObj };
+  const price = Math.max(1, parseInt(spec.price, 10) || 99);
+  const origPrice = Math.max(price, parseInt(spec.originalPrice, 10) || price);
+  const savePct = origPrice > price ? Math.round(((origPrice - price) / origPrice) * 100) : 0;
+
+  const elBadge = document.getElementById("special-banner-badge");
+  const elSave = document.getElementById("special-banner-save");
+  const elTitle = document.getElementById("special-banner-title");
+  const elDesc = document.getElementById("special-banner-desc");
+  const elPrice = document.getElementById("special-banner-price");
+  const elOrig = document.getElementById("special-banner-orig-price");
+  const elBtn = document.getElementById("btn-add-special-deal");
+  const elImg = document.getElementById("special-banner-img");
+
+  if (elBadge) elBadge.textContent = spec.badge || "🔥 TODAY'S SPECIAL";
+  if (elSave) {
+    elSave.textContent = savePct > 0 ? `Save ${savePct}%` : "Special Deal";
+    elSave.style.display = "inline-block";
+  }
+  if (elTitle) elTitle.textContent = spec.title || "Today's Special";
+  if (elDesc) elDesc.textContent = spec.desc || "";
+  if (elPrice) elPrice.textContent = `₹${price}`;
+  if (elOrig) {
+    if (origPrice > price) {
+      elOrig.textContent = `₹${origPrice}`;
+      elOrig.style.display = "inline";
+    } else {
+      elOrig.style.display = "none";
+    }
+  }
+  if (elBtn) elBtn.innerHTML = `<span class="cart-btn-icon">🛒</span> Add @ ₹${price}`;
+  if (elImg && spec.image) elImg.src = spec.image;
+
+  // Keep todays_special_combo in DISHES and inventory synced
+  const fullName = `Today's Special: ${spec.title}`;
+  const dishEntry = DISHES.find(d => d.id === "todays_special_combo");
+  if (dishEntry) {
+    dishEntry.name = fullName;
+    dishEntry.price = price;
+    dishEntry.originalPrice = origPrice > price ? origPrice : null;
+    dishEntry.desc = spec.desc || dishEntry.desc;
+    dishEntry.image = spec.image || dishEntry.image;
+    dishEntry.demandStatus = `${spec.badge || "🔥 DEAL OF THE DAY"} • FLAT ₹${price}`;
+  }
+  const inv = getInventory();
+  const invEntry = inv.find(i => i.id === "todays_special_combo");
+  if (invEntry) {
+    invEntry.name = fullName;
+    invEntry.price = price;
+    saveInventory();
+  }
+}
+
+function upsertDishInCatalog(dishData) {
+  if (!dishData || !dishData.id) return;
+  const normalized = {
+    id: String(dishData.id),
+    name: String(dishData.name || "Untitled Dish"),
+    category: String(dishData.category || "lunch"),
+    price: Math.max(1, parseInt(dishData.price, 10) || 40),
+    originalPrice: dishData.originalPrice ? Math.max(1, parseInt(dishData.originalPrice, 10) || 0) : null,
+    isVeg: dishData.isVeg !== undefined ? Boolean(dishData.isVeg) : true,
+    image: String(dishData.image || "assets/veg_biryani.jpg"),
+    desc: String(dishData.desc || ""),
+    demandStatus: String(dishData.demandStatus || "⭐ Chef's Fresh Pick"),
+    rating: Number(dishData.rating) || 4.8,
+    reviews: parseInt(dishData.reviews, 10) || 45
+  };
+  if (normalized.originalPrice && normalized.originalPrice <= normalized.price) {
+    normalized.originalPrice = null;
+  }
+
+  const idx = DISHES.findIndex(d => d.id === normalized.id);
+  if (idx !== -1) {
+    DISHES[idx] = { ...DISHES[idx], ...normalized };
+  } else {
+    DISHES.push(normalized);
+  }
+
+  const inv = getInventory();
+  const invIdx = inv.findIndex(i => i.id === normalized.id);
+  if (invIdx !== -1) {
+    inv[invIdx].name = normalized.name;
+    inv[invIdx].category = normalized.category;
+    inv[invIdx].price = normalized.price;
+  } else {
+    inv.push({
+      id: normalized.id,
+      name: normalized.name,
+      category: normalized.category,
+      price: normalized.price,
+      stock: 50,
+      threshold: 10,
+      status: "in_stock",
+      lastUpdated: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    });
+  }
+  saveInventory();
+}
+
+function removeDishFromCatalog(dishId) {
+  const dIdx = DISHES.findIndex(d => d.id === dishId);
+  if (dIdx !== -1) DISHES.splice(dIdx, 1);
+
+  const inv = getInventory();
+  const iIdx = inv.findIndex(i => i.id === dishId);
+  if (iIdx !== -1) {
+    inv.splice(iIdx, 1);
+    saveInventory();
+  }
+}
+
+function refreshAllMenuViews() {
+  renderDishes();
+  renderInventoryDashboard();
+  updateInventoryBadge();
+  if (typeof renderPOSMenu === "function") renderPOSMenu();
+  if (typeof renderDisplayBoard === "function") renderDisplayBoard();
+}
+
+async function loadCustomMenuOverrides(fetchFromApi = false) {
+  // 1. Apply local overrides first so UI renders immediately
+  const localDeleted = getStoredJson("savitha_deleted_dishes", []);
+  localDeleted.forEach(id => removeDishFromCatalog(id));
+
+  const localDishes = getStoredJson("savitha_custom_dishes", {});
+  Object.values(localDishes).forEach(d => {
+    if (!localDeleted.includes(d.id)) upsertDishInCatalog(d);
+  });
+
+  const localSpec = getStoredJson("savitha_todays_special", null);
+  if (localSpec) applyTodaysSpecialToUI(localSpec);
+
+  // 2. Sync with Flask backend if connected
+  if (fetchFromApi && isBackendConnected) {
+    try {
+      const resp = await fetch(`${API_BASE}/api/menu`);
+      if (resp.ok) {
+        const data = await resp.json();
+        const serverDeleted = Array.isArray(data.deleted_ids) ? data.deleted_ids : [];
+        if (serverDeleted.length > 0) {
+          saveStoredJson("savitha_deleted_dishes", serverDeleted);
+          serverDeleted.forEach(id => removeDishFromCatalog(id));
+        }
+        if (Array.isArray(data.dishes) && data.dishes.length > 0) {
+          const map = getStoredJson("savitha_custom_dishes", {});
+          data.dishes.forEach(d => {
+            if (!serverDeleted.includes(d.id)) {
+              map[d.id] = d;
+              upsertDishInCatalog(d);
+            }
+          });
+          saveStoredJson("savitha_custom_dishes", map);
+        }
+        if (data.todays_special) {
+          saveStoredJson("savitha_todays_special", data.todays_special);
+          applyTodaysSpecialToUI(data.todays_special);
+        }
+        refreshAllMenuViews();
+      }
+    } catch (e) {}
+  }
+}
+
+function openEditSpecialModal() {
+  const spec = getStoredJson("savitha_todays_special", null) || (() => {
+    const combo = DISHES.find(d => d.id === "todays_special_combo");
+    return combo ? {
+      title: combo.name.replace(/^Today's Special:\s*/i, ""),
+      desc: combo.desc,
+      price: combo.price,
+      originalPrice: combo.originalPrice || 149,
+      badge: "🔥 TODAY'S SPECIAL",
+      image: combo.image
+    } : { ...DEFAULT_TODAYS_SPECIAL };
+  })();
+
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val ?? "";
+  };
+  setVal("edit-spec-title", spec.title);
+  setVal("edit-spec-desc", spec.desc);
+  setVal("edit-spec-price", spec.price);
+  setVal("edit-spec-orig-price", spec.originalPrice || "");
+  setVal("edit-spec-badge", spec.badge || "🔥 TODAY'S SPECIAL");
+  setVal("edit-spec-image", spec.image || "assets/veg_biryani.jpg");
+
+  const modal = document.getElementById("edit-special-modal");
+  if (modal) modal.classList.add("show");
+}
+
+function closeEditSpecialModal() {
+  const modal = document.getElementById("edit-special-modal");
+  if (modal) modal.classList.remove("show");
+}
+
+async function saveTodaysSpecialEdit(event) {
+  if (event) event.preventDefault();
+  const title = (document.getElementById("edit-spec-title")?.value || "").trim();
+  const desc = (document.getElementById("edit-spec-desc")?.value || "").trim();
+  const price = parseInt(document.getElementById("edit-spec-price")?.value || "99", 10);
+  const origRaw = document.getElementById("edit-spec-orig-price")?.value;
+  const originalPrice = origRaw ? parseInt(origRaw, 10) : null;
+  const badge = (document.getElementById("edit-spec-badge")?.value || "🔥 TODAY'S SPECIAL").trim();
+  const image = (document.getElementById("edit-spec-image")?.value || "assets/veg_biryani.jpg").trim();
+
+  if (!title || isNaN(price) || price < 1) {
+    showToast("Please enter a valid deal title and price.", "warning");
+    return;
+  }
+
+  const payload = { title, desc, price, originalPrice, badge, image };
+  saveStoredJson("savitha_todays_special", payload);
+  applyTodaysSpecialToUI(payload);
+  refreshAllMenuViews();
+
+  if (isBackendConnected) {
+    try {
+      await fetch(`${API_BASE}/api/menu/special`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+    } catch (e) {}
+  }
+
+  closeEditSpecialModal();
+  showToast(`🌟 Updated Today's Special: "${title}" @ ₹${price}!`, "success");
+}
+
+function openEditDishModal(dishId) {
+  const dish = DISHES.find(d => d.id === dishId) || getInventoryItem(dishId);
+  if (!dish) {
+    showToast("Dish not found.", "warning");
+    return;
+  }
+  const titleEl = document.getElementById("edit-dish-modal-title");
+  if (titleEl) titleEl.textContent = `Edit Dish: ${dish.name}`;
+
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val ?? "";
+  };
+  setVal("edit-dish-id", dish.id);
+  setVal("edit-dish-name", dish.name);
+  setVal("edit-dish-category", dish.category || "lunch");
+  setVal("edit-dish-veg", dish.isVeg === false ? "false" : "true");
+  setVal("edit-dish-price", dish.price);
+  setVal("edit-dish-orig-price", dish.originalPrice || "");
+  setVal("edit-dish-demand", dish.demandStatus || "");
+  setVal("edit-dish-image", dish.image || "assets/veg_biryani.jpg");
+  setVal("edit-dish-desc", dish.desc || "");
+
+  const delBtn = document.getElementById("btn-delete-dish");
+  if (delBtn) {
+    delBtn.style.display = dish.id === "todays_special_combo" ? "none" : "inline-flex";
+  }
+
+  const modal = document.getElementById("edit-dish-modal");
+  if (modal) modal.classList.add("show");
+}
+
+function openAddNewDishModal() {
+  const titleEl = document.getElementById("edit-dish-modal-title");
+  if (titleEl) titleEl.textContent = "Add New Menu Dish";
+
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val ?? "";
+  };
+  setVal("edit-dish-id", "");
+  setVal("edit-dish-name", "");
+  setVal("edit-dish-category", "lunch");
+  setVal("edit-dish-veg", "true");
+  setVal("edit-dish-price", "");
+  setVal("edit-dish-orig-price", "");
+  setVal("edit-dish-demand", "⭐ Fresh Kitchen Addition");
+  setVal("edit-dish-image", "assets/veg_biryani.jpg");
+  setVal("edit-dish-desc", "");
+
+  const delBtn = document.getElementById("btn-delete-dish");
+  if (delBtn) delBtn.style.display = "none";
+
+  const modal = document.getElementById("edit-dish-modal");
+  if (modal) modal.classList.add("show");
+}
+
+function closeEditDishModal() {
+  const modal = document.getElementById("edit-dish-modal");
+  if (modal) modal.classList.remove("show");
+}
+
+async function saveDishEdit(event) {
+  if (event) event.preventDefault();
+  let dishId = (document.getElementById("edit-dish-id")?.value || "").trim();
+  const name = (document.getElementById("edit-dish-name")?.value || "").trim();
+  const category = (document.getElementById("edit-dish-category")?.value || "lunch").trim();
+  const isVeg = (document.getElementById("edit-dish-veg")?.value || "true") === "true";
+  const price = parseInt(document.getElementById("edit-dish-price")?.value || "0", 10);
+  const origRaw = document.getElementById("edit-dish-orig-price")?.value;
+  const originalPrice = origRaw ? parseInt(origRaw, 10) : null;
+  const demandStatus = (document.getElementById("edit-dish-demand")?.value || "⭐ Chef's Fresh Pick").trim();
+  const image = (document.getElementById("edit-dish-image")?.value || "assets/veg_biryani.jpg").trim();
+  const desc = (document.getElementById("edit-dish-desc")?.value || "").trim();
+
+  if (!name || isNaN(price) || price < 1) {
+    showToast("Please enter a valid dish name and price.", "warning");
+    return;
+  }
+
+  const isNew = !dishId;
+  if (isNew) {
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "dish";
+    dishId = `custom_${slug}_${Date.now().toString().slice(-4)}`;
+  }
+
+  const existing = DISHES.find(d => d.id === dishId);
+  const payload = {
+    id: dishId,
+    name,
+    category,
+    price,
+    originalPrice,
+    isVeg,
+    image,
+    desc,
+    demandStatus,
+    rating: existing ? existing.rating : 4.8,
+    reviews: existing ? existing.reviews : 32
+  };
+
+  // Remove from deleted list if re-added
+  const deleted = getStoredJson("savitha_deleted_dishes", []).filter(id => id !== dishId);
+  saveStoredJson("savitha_deleted_dishes", deleted);
+
+  const customMap = getStoredJson("savitha_custom_dishes", {});
+  customMap[dishId] = payload;
+  saveStoredJson("savitha_custom_dishes", customMap);
+
+  upsertDishInCatalog(payload);
+  refreshAllMenuViews();
+
+  if (isBackendConnected) {
+    try {
+      await fetch(`${API_BASE}/api/menu/dish`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+    } catch (e) {}
+  }
+
+  closeEditDishModal();
+  showToast(isNew ? `➕ Added "${name}" (₹${price}) to menu!` : `✅ Updated "${name}" (₹${price})!`, "success");
+}
+
+async function deleteCustomDish() {
+  const dishId = (document.getElementById("edit-dish-id")?.value || "").trim();
+  if (!dishId || dishId === "todays_special_combo") {
+    showToast("Today's Special cannot be deleted — edit it instead.", "warning");
+    return;
+  }
+  const dish = DISHES.find(d => d.id === dishId);
+  const dishName = dish ? dish.name : dishId;
+
+  const deleted = getStoredJson("savitha_deleted_dishes", []);
+  if (!deleted.includes(dishId)) deleted.push(dishId);
+  saveStoredJson("savitha_deleted_dishes", deleted);
+
+  const customMap = getStoredJson("savitha_custom_dishes", {});
+  delete customMap[dishId];
+  saveStoredJson("savitha_custom_dishes", customMap);
+
+  removeDishFromCatalog(dishId);
+  refreshAllMenuViews();
+
+  if (isBackendConnected) {
+    try {
+      await fetch(`${API_BASE}/api/menu/dish/${encodeURIComponent(dishId)}`, {
+        method: "DELETE"
+      });
+    } catch (e) {}
+  }
+
+  closeEditDishModal();
+  showToast(`🗑️ Removed "${dishName}" from menu.`, "info");
+}
+
+if (typeof window !== "undefined") {
+  window.handleMenuSearch = handleMenuSearch;
+  window.executeMenuSearch = executeMenuSearch;
+  window.clearMenuSearch = clearMenuSearch;
+  window.toggleCartCouponBox = toggleCartCouponBox;
+  window.toggleCartCustomerEdit = toggleCartCustomerEdit;
+  window.selectPaymentChannel = selectPaymentChannel;
+  window.selectManualSubMethod = selectManualSubMethod;
+  window.connectPhonePePay = connectPhonePePay;
+  window.connectPaytmPay = connectPaytmPay;
+  window.submitStaffManualPayment = submitStaffManualPayment;
+  window.markManualOrderPaid = markManualOrderPaid;
+  window.copyUpiId = copyUpiId;
+  window.renderManagerPaymentHistory = renderManagerPaymentHistory;
+  window.topUpUserWallet = topUpUserWallet;
+  window.selectPaymentMethod = selectPaymentChannel;
+  window.setSelectedBlock = setSelectedBlock;
+  window.toggleOrderAlerts = toggleOrderAlerts;
+  window.rateOrderDish = rateOrderDish;
+  window.markOrderPickedUp = markOrderPickedUp;
+  window.openDisplayMode = openDisplayMode;
+  window.exitDisplayMode = exitDisplayMode;
+  window.renderDisplayBoard = renderDisplayBoard;
+  window.renderPOSMenu = renderPOSMenu;
+  window.addPOSItem = addPOSItem;
+  window.updatePOSQty = updatePOSQty;
+  window.clearPOSCart = clearPOSCart;
+  window.checkoutPOSOrder = checkoutPOSOrder;
+  window.printOrderKOT = printOrderKOT;
+  window.closeKOTModal = closeKOTModal;
+  window.switchInventorySubTab = switchInventorySubTab;
+  window.adjustRawStock = adjustRawStock;
+  window.restockAllRawIngredients = restockAllRawIngredients;
+  window.toggleChecklistTask = toggleChecklistTask;
+  window.addChecklistTask = addChecklistTask;
+  window.addStaffWorker = addStaffWorker;
+  window.checkInWorker = checkInWorker;
+  window.checkOutWorker = checkOutWorker;
+  window.toggleStaffAttendance = toggleStaffAttendance;
+  window.loadAttendanceHistoryFromBackend = loadAttendanceHistoryFromBackend;
+  window.renderAttendanceHistoryTable = renderAttendanceHistoryTable;
+  window.refreshAttendanceHistory = refreshAttendanceHistory;
+  window.resetAttendanceHistoryFilters = resetAttendanceHistoryFilters;
+  window.refreshNetworkShareQR = refreshNetworkShareQR;
+  window.applyCustomShareUrl = applyCustomShareUrl;
+  window.submitFacilityIssue = submitFacilityIssue;
+  window.toggleFacilityStatus = toggleFacilityStatus;
+  window.triggerPWAInstall = triggerPWAInstall;
+  window.updateMobileBottomNavForContext = updateMobileBottomNavForContext;
+  window.openStudentWhatsApp = openStudentWhatsApp;
+  window.openEditSpecialModal = openEditSpecialModal;
+  window.closeEditSpecialModal = closeEditSpecialModal;
+  window.saveTodaysSpecialEdit = saveTodaysSpecialEdit;
+  window.openEditDishModal = openEditDishModal;
+  window.openAddNewDishModal = openAddNewDishModal;
+  window.closeEditDishModal = closeEditDishModal;
+  window.saveDishEdit = saveDishEdit;
+  window.deleteCustomDish = deleteCustomDish;
+}
+
+if (typeof document !== "undefined") {
+  document.addEventListener("DOMContentLoaded", () => {
+    updateWalletHeaderPill();
+    updateAlertToggleUI();
+    if (window.location && window.location.protocol.startsWith("http") && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+    if (window.location && window.location.search && window.location.search.includes("mode=display")) {
+      setTimeout(() => openDisplayMode(), 150);
+    }
+  });
 }
