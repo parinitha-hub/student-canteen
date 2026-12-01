@@ -2606,80 +2606,78 @@
        ========================================================================= -->
   <div id="network-share-modal" class="modal-overlay" role="dialog" aria-modal="true"
     aria-labelledby="share-modal-title" onclick="if(event.target===this) closeNetworkShareModal()">
-    <div class="modal-box network-share-box" style="max-width:440px; text-align:center; padding:24px 20px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+    <div class="modal-box network-share-box" style="max-width:390px; text-align:center; padding:20px; border-radius:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
         <div style="display:flex; align-items:center; gap:8px;">
-          <span style="font-size:1.4rem;">📱</span>
-          <h3 id="share-modal-title" style="font-size:1.15rem; font-weight:800; color:var(--text-main); margin:0;">Open
-            on Other Phones &amp; Laptops</h3>
+          <span style="font-size:1.25rem;">📱</span>
+          <h3 id="share-modal-title" style="font-size:1.08rem; font-weight:900; color:var(--text-main); margin:0;">Scan QR to Login</h3>
         </div>
         <button type="button" class="modal-close-btn" onclick="closeNetworkShareModal()"
-          aria-label="Close modal">×</button>
+          aria-label="Close modal"
+          style="width:32px; height:32px; border-radius:50%; background:#f1f5f9; color:#334155; border:none; font-size:1.15rem; font-weight:700; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;">×</button>
       </div>
 
-      <p style="font-size:0.86rem; color:var(--text-muted); margin:0 0 16px 0; line-height:1.4;">
-        Connect your phone or other device to the same Wi-Fi network and scan the QR code or open this URL:
+      <p style="font-size:0.82rem; color:var(--text-muted); margin:0 0 14px 0;">
+        Connect to the same Wi-Fi and scan with your phone camera.
       </p>
 
-      <!-- QR Code Display Area -->
+      <!-- Clean QR Code Card -->
       <div
-        style="background:#ffffff; padding:16px; border-radius:14px; border:2px solid #e2e8f0; display:inline-block; margin-bottom:14px; box-shadow:0 4px 12px rgba(0,0,0,0.06);">
+        style="background:#ffffff; padding:12px; border-radius:16px; border:1.5px solid #e2e8f0; display:inline-block; margin-bottom:14px; box-shadow:0 6px 20px rgba(15, 23, 42, 0.06);">
         <img id="network-qr-image"
           src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&amp;data=http%3A%2F%2F10.188.231.16%3A5000%2F%3Flogin%3D1"
           alt="QR code to open Savitha Canteen on phone"
-          style="width:180px; height:180px; display:block; border-radius:8px;">
-        <div style="font-size:0.75rem; font-weight:700; color:#64748b; margin-top:8px;">📷 Scan with Phone Camera / Scanner to Login</div>
+          style="width:164px; height:164px; display:block; border-radius:10px;">
       </div>
 
-      <!-- LAN URL Box with 1-Click Copy & Refresh -->
+      <!-- Single Clean LAN URL Pill -->
       <div
-        style="background:#f1f5f9; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+        style="background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:12px; padding:8px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
         <span id="network-share-url-text"
-          style="font-size:0.82rem; font-weight:800; color:var(--primary); font-family:monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">http://10.188.231.16:5000/?login=1</span>
+          style="font-size:0.78rem; font-weight:800; color:var(--primary); font-family:monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">http://10.188.231.16:5000/?login=1</span>
         <div style="display:flex; gap:5px; flex-shrink:0;">
-          <button type="button" onclick="refreshNetworkShareQR()" title="Detect live Wi-Fi IP"
-            style="padding:6px 10px; font-size:0.78rem; font-weight:700; background:#e2e8f0; color:#0f172a; border:none; border-radius:6px; cursor:pointer;">
+          <button type="button" onclick="refreshNetworkShareQR()" title="Refresh Wi-Fi IP"
+            style="padding:5px 8px; font-size:0.76rem; font-weight:700; background:#e2e8f0; color:#0f172a; border:none; border-radius:7px; cursor:pointer;">
             🔄
           </button>
           <button type="button" class="btn-copy-link" onclick="copyNetworkShareLink()"
-            style="padding:6px 12px; font-size:0.8rem; font-weight:700; background:var(--primary); color:#ffffff; border:none; border-radius:6px; cursor:pointer; white-space:nowrap;">
+            style="padding:5px 10px; font-size:0.76rem; font-weight:800; background:var(--primary); color:#ffffff; border:none; border-radius:7px; cursor:pointer; white-space:nowrap;">
             📋 Copy
           </button>
         </div>
       </div>
 
-      <!-- Optional Custom IP / Port Override -->
-      <div style="display:flex; gap:6px; margin-bottom:12px;">
-        <input type="text" id="network-custom-url-input" class="input-field"
-          placeholder="Custom Wi-Fi URL (e.g. http://10.188.231.16:5000/?login=1)"
-          style="flex:1; font-size:0.78rem; padding:6px 10px;">
-        <button type="button" onclick="applyCustomShareUrl()"
-          style="padding:6px 12px; font-size:0.78rem; font-weight:800; background:#0284c7; color:#fff; border:none; border-radius:8px; cursor:pointer; white-space:nowrap;">
-          Update QR
+      <!-- Subtle Toggle for Custom IP / URL -->
+      <div style="margin-bottom:12px;">
+        <button type="button"
+          onclick="var w=document.getElementById('network-custom-url-wrap'); w.style.display = w.style.display==='none' ? 'flex' : 'none';"
+          style="background:none; border:none; padding:2px 6px; font-size:0.74rem; font-weight:700; color:#64748b; cursor:pointer;">
+          ⚙️ Change IP / Custom URL
         </button>
-      </div>
-
-      <div
-        style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px 12px; text-align:left; font-size:0.8rem; color:#1e40af; line-height:1.4; margin-bottom:12px;">
-        💡 <strong>Quick Tip:</strong> Both devices must be on the same Wi-Fi hotspot or campus network. Any phone
-        (Android or iPhone) can place orders hot and fresh!
+        <div id="network-custom-url-wrap" style="display:none; gap:6px; margin-top:6px;">
+          <input type="text" id="network-custom-url-input" class="input-field"
+            placeholder="http://10.188.231.16:5000/?login=1"
+            style="flex:1; font-size:0.76rem; padding:6px 10px;">
+          <button type="button" onclick="applyCustomShareUrl()"
+            style="padding:6px 12px; font-size:0.76rem; font-weight:800; background:#0284c7; color:#fff; border:none; border-radius:8px; cursor:pointer; white-space:nowrap;">
+            Update
+          </button>
+        </div>
       </div>
 
       <!-- Install as Mobile App (PWA) -->
       <button type="button" id="btn-pwa-install" class="btn-calc" onclick="triggerPWAInstall()"
-        style="width:100%; padding:11px; background:linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%); font-size:0.88rem;">
-        <span>📲</span> Install Savitha Canteen App on Device
+        style="width:100%; padding:10px; border-radius:12px; background:linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%); font-size:0.86rem;">
+        <span>📲</span> Install Savitha Canteen App
       </button>
 
-      <!-- Clear Phone & Laptop App Install Instructions -->
+      <!-- Phone & Laptop Install Guide (shown when needed) -->
       <div id="pwa-phone-install-guide"
-        style="display:none; margin-top:10px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:11px; text-align:left; font-size:0.77rem; color:#334155; line-height:1.45;">
-        <div style="font-weight:900; color:#0f172a; margin-bottom:5px; display:flex; align-items:center; gap:6px;">
-          <span>📲</span> How to Install Savitha Canteen App:
-        </div>
-        <div style="margin-bottom:4px;"><strong>• Laptop (Edge / Chrome):</strong> Click the <strong>Install App (⊞ / ⊕)</strong> icon in the top-right address bar, or open menu <strong>(⋯ / ⋮) → Apps → Install this site as an app</strong>.</div>
-        <div style="margin-bottom:4px;"><strong>• Android Phone (Chrome):</strong> Tap <strong>⋮</strong> (top-right 3 dots) → tap <strong>Add to home screen</strong> (or <strong>Install app</strong>) → tap <strong>Install</strong>.</div>
-        <div><strong>• iPhone (Safari):</strong> Tap <strong>Share (⬆️)</strong> at bottom → tap <strong>Add to Home Screen</strong> → tap <strong>Add</strong>.</div>
+        style="display:none; margin-top:10px; background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:12px; padding:10px; text-align:left; font-size:0.75rem; color:#334155; line-height:1.45;">
+        <div style="font-weight:900; color:#0f172a; margin-bottom:4px;">📲 How to Install App:</div>
+        <div style="margin-bottom:3px;"><strong>• Laptop:</strong> Click <strong>Install App (⊞ / ⊕)</strong> in address bar or <strong>Menu → Apps → Install</strong>.</div>
+        <div style="margin-bottom:3px;"><strong>• Android:</strong> Tap <strong>⋮ → Add to home screen → Install</strong>.</div>
+        <div><strong>• iPhone:</strong> Tap <strong>Share (⬆️) → Add to Home Screen → Add</strong>.</div>
       </div>
     </div>
   </div>
