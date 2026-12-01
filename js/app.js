@@ -6350,14 +6350,34 @@ if (typeof window !== "undefined") {
 
 function triggerPWAInstall() {
   const guide = document.getElementById("pwa-phone-install-guide");
+  const isStandalone = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
+  if (isStandalone) {
+    showToast("✅ Savitha Canteen is already running as an App!", "success");
+    return;
+  }
   if (deferredInstallPrompt) {
     if (guide) guide.style.display = "none";
     deferredInstallPrompt.prompt();
-    deferredInstallPrompt.userChoice.then(() => { deferredInstallPrompt = null; }).catch(() => {});
-  } else if (guide) {
-    guide.style.display = "block";
-    guide.style.borderColor = "#4f46e5";
-    guide.style.boxShadow = "0 0 0 3px rgba(79, 70, 229, 0.22)";
+    deferredInstallPrompt.userChoice.then((choice) => {
+      if (choice && choice.outcome === "accepted") {
+        showToast("🎉 Installing Savitha Canteen App...", "success");
+      }
+      deferredInstallPrompt = null;
+    }).catch(() => {});
+  } else {
+    if (guide) {
+      guide.style.display = "block";
+      guide.style.borderColor = "#4f46e5";
+      guide.style.boxShadow = "0 0 0 3px rgba(79, 70, 229, 0.22)";
+      try { guide.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+    }
+    const isLocalHost = window.location && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+    const isHttps = window.location && window.location.protocol === "https:";
+    if (!isLocalHost && !isHttps) {
+      showToast("📲 On phone Wi-Fi HTTP: tap browser ⋮ → 'Add to home screen' (or use HTTPS link for 1-click App install)!", "info");
+    } else {
+      showToast("📲 Click the Install App (⊕ / ⊞) icon in your browser address bar, or follow steps below!", "info");
+    }
   }
 }
 

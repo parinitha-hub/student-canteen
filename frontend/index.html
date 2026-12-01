@@ -2627,6 +2627,7 @@
         <img id="network-qr-image"
           src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&amp;data=http%3A%2F%2F10.188.231.16%3A5000%2F%3Flogin%3D1"
           alt="QR code to open Savitha Canteen on phone"
+          onerror="if(!this.dataset.fb){this.dataset.fb='1';var u=document.getElementById('network-share-url-text')?.textContent||'http://10.188.231.16:5000/?login=1';this.src='https://quickchart.io/qr?size=200&text='+encodeURIComponent(u);}"
           style="width:164px; height:164px; display:block; border-radius:10px;">
       </div>
 
