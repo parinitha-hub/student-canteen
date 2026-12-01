@@ -1,4 +1,4 @@
-const CACHE_NAME = "savitha-canteen-v12";
+const CACHE_NAME = "savitha-canteen-v13";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
