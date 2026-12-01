@@ -1,6 +1,6 @@
 /**
  * Savitha Canteen - Complete Client-side Controller & AI Kitchen Engine
- * Developed & Architected by Parinitha.S (Lead Developer) & Pranathi Kurpad (Web Developer)
+ * Developed & Architected by Parinitha.S, Pranathi Kurpad, Mohith M & Nithya N
  */
 
 // =========================================================================
@@ -661,9 +661,19 @@ try {
   myOrders = [];
 }
 
-const API_BASE = (typeof window !== "undefined" && window.location && window.location.origin && window.location.origin.startsWith("http")) 
-  ? window.location.origin 
-  : "http://127.0.0.1:5000";
+const API_BASE = (() => {
+  if (typeof window === "undefined" || !window.location) return "http://127.0.0.1:5000";
+  const proto = window.location.protocol || "";
+  const port = String(window.location.port || "");
+  const host = window.location.hostname || "127.0.0.1";
+  if (proto === "file:" || ["5500", "5501", "3000", "5173", "8080"].includes(port)) {
+    return `http://${host}:5000`;
+  }
+  if (window.location.origin && window.location.origin.startsWith("http")) {
+    return window.location.origin;
+  }
+  return "http://127.0.0.1:5000";
+})();
 
 // =========================================================================
 // 3. COLOR THEMES & PALETTE SWITCHER
@@ -1244,6 +1254,14 @@ function addTodaysSpecialToCart() {
   openCartModal();
 }
 
+function getLoyaltyKeys() {
+  const uid = (typeof currentUser !== "undefined" && currentUser && currentUser.id) ? currentUser.id : "";
+  return {
+    streakKey: uid ? `savitha_streak_${uid}` : "savitha_user_order_count",
+    rewardKey: uid ? `savitha_free10_unlocked_${uid}` : "savitha_free10_unlocked"
+  };
+}
+
 function renderLoyaltyStampCard() {
   const track = document.getElementById("stamp-track");
   const fill = document.getElementById("stamp-progress-fill");
@@ -1251,37 +1269,42 @@ function renderLoyaltyStampCard() {
   const hint = document.getElementById("stamp-reward-hint");
   const badgeText = document.getElementById("loyalty-badge-text");
 
-  const streakKey = (currentUser && currentUser.id) ? `savitha_streak_${currentUser.id}` : "savitha_user_order_count";
-  let streak = parseInt(localStorage.getItem(streakKey) || "0", 10);
+  const { streakKey, rewardKey } = getLoyaltyKeys();
+  const streak = parseInt(localStorage.getItem(streakKey) || "0", 10);
   const currentCycle = streak % 10;
-  const isTenthUnlocked = streak > 0 && (currentCycle === 0 || streak >= 10);
+  const isTenthJustCompleted = streak > 0 && currentCycle === 0;
+  const displayOrders = isTenthJustCompleted ? 10 : currentCycle;
+  const hasReward = isTenthJustCompleted || localStorage.getItem(rewardKey) === "true";
 
   if (fill) {
-    const percent = isTenthUnlocked ? 100 : currentCycle * 10;
+    const percent = displayOrders * 10;
     fill.style.width = `${percent}%`;
   }
 
   if (text) {
-    text.innerHTML = `<strong>${isTenthUnlocked ? 10 : currentCycle} / 10</strong> Orders Placed`;
+    text.innerHTML = `<strong>${displayOrders} / 10</strong> Orders Placed`;
   }
 
   if (badgeText) {
-    badgeText.textContent = isTenthUnlocked ? "🎉 10th FREE UNLOCKED!" : `Order ${currentCycle}/10`;
+    badgeText.textContent = isTenthJustCompleted ? "🎉 10th REWARD WON!" : `Order ${displayOrders}/10`;
   }
 
   if (hint) {
-    if (isTenthUnlocked) {
-      hint.innerHTML = `<span style="color:#059669; font-weight:800;">🎉 10th Order FREE SMALL ITEM Unlocked! Tap 'FREE10' to claim up to ₹35 off beverages/snacks! ☕</span>`;
+    if (isTenthJustCompleted) {
+      hint.innerHTML = `<span style="color:#059669; font-weight:800;">🎁 10th Order Reward Won! Use 'FREE10' • Next order starts from 1st (1/10)</span>`;
+    } else if (hasReward) {
+      const remaining = 10 - displayOrders;
+      hint.innerHTML = `<span style="color:#059669; font-weight:800;">🎁 Reward ready ('FREE10')! • Order ${displayOrders}/10 (${remaining} left to next 10th)</span>`;
     } else {
-      const remaining = 10 - currentCycle;
-      hint.innerHTML = `<span style="color:var(--primary); font-weight:700;">${remaining} more order${remaining !== 1 ? 's' : ''} to unlock your Free Small Item (Beverage / Snack)! ☕</span>`;
+      const remaining = 10 - displayOrders;
+      hint.innerHTML = `<span style="color:var(--primary); font-weight:700;">${remaining} more order${remaining !== 1 ? 's' : ''} to unlock 10th Order Reward! ☕</span>`;
     }
   }
 
   if (track) {
     let stampsHtml = "";
     for (let i = 1; i <= 10; i++) {
-      const isCompleted = isTenthUnlocked ? true : i <= currentCycle;
+      const isCompleted = i <= displayOrders;
       const isTenth = (i === 10);
       let circleClass = "stamp-circle";
       if (isCompleted) circleClass += " active";
@@ -1298,12 +1321,46 @@ function renderLoyaltyStampCard() {
   }
 }
 
+function openTenthRewardModal(orderCount, token) {
+  const modal = document.getElementById("tenth-reward-modal");
+  const msgEl = document.getElementById("tenth-reward-msg");
+  if (msgEl) {
+    const tokenNote = token ? ` (Order Token: <strong>${escapeHtml(token)}</strong>)` : "";
+    msgEl.innerHTML = `Congratulations! You reached your <strong>10th Order Milestone</strong> (Total Orders: #${orderCount})${tokenNote} and won a <strong>Free Small Item Reward</strong> (Beverage / Snack up to ₹35 OFF with code <strong>FREE10</strong>)!`;
+  }
+  if (modal) {
+    modal.classList.add("show");
+  } else {
+    showToast("🎁 10th Order Reward Won! Next order starts from 1st (1/10)!", "success");
+  }
+}
+
+function closeTenthRewardModal() {
+  const modal = document.getElementById("tenth-reward-modal");
+  if (modal) modal.classList.remove("show");
+}
+
+function claimTenthRewardFromPopup() {
+  closeTenthRewardModal();
+  if (Object.keys(cart || {}).length > 0) {
+    openCartModal();
+    applyQuickCoupon("FREE10");
+  } else {
+    showToast("🎁 Reward ready! Add any Beverage/Snack to cart & tap 'FREE10' to claim up to ₹35 OFF!", "success");
+  }
+}
+
 function simulateOrderStreak() {
-  const sKey = (currentUser && currentUser.id) ? `savitha_streak_${currentUser.id}` : "savitha_user_order_count";
-  localStorage.setItem(sKey, "10");
+  const { streakKey, rewardKey } = getLoyaltyKeys();
+  const prev = parseInt(localStorage.getItem(streakKey) || "0", 10);
+  const nextTenth = prev < 10 ? 10 : ((Math.floor(prev / 10) + 1) * 10);
+  localStorage.setItem(streakKey, String(nextTenth));
+  localStorage.setItem(rewardKey, "true");
   renderLoyaltyStampCard();
-  applyQuickCoupon("FREE10");
-  showToast("🎉 10th Order Milestone Reached! Free Small Item (Beverage/Snack) Coupon (FREE10) activated! ☕", "success");
+  openTenthRewardModal(nextTenth, "");
+  if (Object.keys(cart || {}).length > 0) {
+    applyQuickCoupon("FREE10");
+  }
 }
 
 function applyQuickCoupon(code) {
@@ -1377,12 +1434,12 @@ function executeApplyCoupon(code) {
 
   // Strict Milestone Check for FREE10: Must complete 10 orders!
   if (code === "FREE10") {
-    const streakKey = (currentUser && currentUser.id) ? `savitha_streak_${currentUser.id}` : "savitha_user_order_count";
-  let streak = parseInt(localStorage.getItem(streakKey) || "0", 10);
-    const isTenthUnlocked = streak > 0 && (streak % 10 === 0 || streak >= 10);
+    const { streakKey, rewardKey } = getLoyaltyKeys();
+    const streak = parseInt(localStorage.getItem(streakKey) || "0", 10);
+    const isTenthUnlocked = (streak > 0 && streak % 10 === 0) || localStorage.getItem(rewardKey) === "true";
     if (!isTenthUnlocked) {
       const remaining = 10 - (streak % 10);
-      const msg = `⚠️ FREE10 unlocks only after completing 10 orders! (${remaining} more order${remaining !== 1 ? 's' : ''} needed).`;
+      const msg = `⚠️ FREE10 unlocks on your 10th order! (${remaining} more order${remaining !== 1 ? 's' : ''} needed).`;
       if (msgEl) {
         msgEl.style.display = "block";
         msgEl.style.color = "#f59e0b";
@@ -1399,7 +1456,7 @@ function executeApplyCoupon(code) {
   try {
     usedCoupons = JSON.parse(localStorage.getItem("savitha_used_coupons") || "{}");
   } catch (e) {}
-  if (usedCoupons[code] && usedCoupons[code] === todayStr) {
+  if (code !== "FREE10" && usedCoupons[code] && usedCoupons[code] === todayStr) {
     const msg = `⚠️ Coupon '${code}' has already been redeemed today! Promotional coupons are limited to 1 per student per day.`;
     if (msgEl) {
       msgEl.style.display = "block";
@@ -2062,13 +2119,21 @@ function placeOrderAndGenerateToken() {
     }
   }
 
-  // Increment loyalty streak
-  const streakKey = (currentUser && currentUser.id) ? `savitha_streak_${currentUser.id}` : "savitha_user_order_count";
-  let currentStreak = parseInt(localStorage.getItem(streakKey) || "0", 10) + 1;
+  // Increment loyalty streak (1 -> 10 triggers reward popup, then next order starts from 1st)
+  const { streakKey, rewardKey } = getLoyaltyKeys();
+  const currentStreak = parseInt(localStorage.getItem(streakKey) || "0", 10) + 1;
   localStorage.setItem(streakKey, String(currentStreak));
 
   const usedCoupon = activeCoupon ? activeCoupon.code : null;
   activeCoupon = null; // reset for next cart
+
+  const hitTenthMilestone = currentStreak > 0 && currentStreak % 10 === 0;
+  if (usedCoupon === "FREE10") {
+    localStorage.removeItem(rewardKey);
+  }
+  if (hitTenthMilestone) {
+    localStorage.setItem(rewardKey, "true");
+  }
 
   const letters = ["A", "B", "C", "D"];
   const randomLetter = letters[Math.floor(Math.random() * letters.length)];
@@ -2180,6 +2245,9 @@ function placeOrderAndGenerateToken() {
 
   // If we order anything, it is visible ONLY in My Orders, not anywhere else!
   openMyOrdersModal();
+  if (hitTenthMilestone) {
+    openTenthRewardModal(currentStreak, token);
+  }
   if (usedCoupon === "FREE10") {
     showToast(`🎉 10th ORDER FREE ITEM (Drink/Snack) CLAIMED! Token: ${token}`, "success");
   } else {
@@ -4870,15 +4938,6 @@ function isStaticPreviewOrigin() {
 
 async function checkServerHealth() {
   const pill = document.getElementById("backend-status");
-  if (isStaticPreviewOrigin()) {
-    isBackendConnected = false;
-    if (pill) {
-      pill.innerHTML = "● Kitchen Ready";
-      pill.style.background = "#fff2ea";
-      pill.style.color = "#ea580c";
-    }
-    return;
-  }
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 1500);
@@ -6367,6 +6426,7 @@ function applyTodaysSpecialToUI(specialObj) {
 
   const elBadge = document.getElementById("special-banner-badge");
   const elSave = document.getElementById("special-banner-save");
+  const elDate = document.getElementById("special-banner-date");
   const elTitle = document.getElementById("special-banner-title");
   const elDesc = document.getElementById("special-banner-desc");
   const elPrice = document.getElementById("special-banner-price");
@@ -6378,6 +6438,9 @@ function applyTodaysSpecialToUI(specialObj) {
   if (elSave) {
     elSave.textContent = savePct > 0 ? `Save ${savePct}%` : "Special Deal";
     elSave.style.display = "inline-block";
+  }
+  if (elDate) {
+    elDate.textContent = spec.updatedDate || "Daily";
   }
   if (elTitle) elTitle.textContent = spec.title || "Today's Special";
   if (elDesc) elDesc.textContent = spec.desc || "";
@@ -6524,7 +6587,36 @@ async function loadCustomMenuOverrides(fetchFromApi = false) {
   }
 }
 
+function populateSpecialPresetDropdown() {
+  const presetSel = document.getElementById("edit-spec-preset");
+  if (!presetSel) return;
+  const options = ['<option value="">-- Choose a dish from menu to auto-fill --</option>'];
+  DISHES.filter(d => d.id !== "todays_special_combo").forEach(d => {
+    options.push(`<option value="${escapeHtml(d.id)}">${escapeHtml(d.name)} (₹${d.price})</option>`);
+  });
+  presetSel.innerHTML = options.join("");
+}
+
+function applySpecialPreset(dishId) {
+  if (!dishId) return;
+  const dish = DISHES.find(d => d.id === dishId);
+  if (!dish) return;
+  const orig = Number(dish.originalPrice || dish.price || 100);
+  const offer = Math.max(10, Math.round(orig * 0.8));
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val ?? "";
+  };
+  setVal("edit-spec-title", `${dish.name} Special`);
+  setVal("edit-spec-desc", dish.desc || `Fresh ${dish.name} at special daily price`);
+  setVal("edit-spec-price", offer);
+  setVal("edit-spec-orig-price", orig);
+  setVal("edit-spec-badge", "🔥 TODAY'S SPECIAL");
+  setVal("edit-spec-image", dish.image || "assets/veg_biryani.jpg");
+}
+
 function openEditSpecialModal() {
+  populateSpecialPresetDropdown();
   const spec = getStoredJson("savitha_todays_special", null) || (() => {
     const combo = DISHES.find(d => d.id === "todays_special_combo");
     return combo ? {
@@ -6541,12 +6633,20 @@ function openEditSpecialModal() {
     const el = document.getElementById(id);
     if (el) el.value = val ?? "";
   };
+  setVal("edit-spec-preset", "");
   setVal("edit-spec-title", spec.title);
   setVal("edit-spec-desc", spec.desc);
   setVal("edit-spec-price", spec.price);
   setVal("edit-spec-orig-price", spec.originalPrice || "");
   setVal("edit-spec-badge", spec.badge || "🔥 TODAY'S SPECIAL");
   setVal("edit-spec-image", spec.image || "assets/veg_biryani.jpg");
+
+  const updatedEl = document.getElementById("edit-spec-last-updated");
+  if (updatedEl) {
+    updatedEl.textContent = spec.updatedDate
+      ? `Last Updated: ${spec.updatedDate} • Change anytime for today`
+      : "Update daily special for all students";
+  }
 
   const modal = document.getElementById("edit-special-modal");
   if (modal) modal.classList.add("show");
@@ -6572,23 +6672,22 @@ async function saveTodaysSpecialEdit(event) {
     return;
   }
 
-  const payload = { title, desc, price, originalPrice, badge, image };
+  const updatedDate = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+  const payload = { title, desc, price, originalPrice, badge, image, updatedDate };
   saveStoredJson("savitha_todays_special", payload);
   applyTodaysSpecialToUI(payload);
   refreshAllMenuViews();
 
-  if (isBackendConnected) {
-    try {
-      await fetch(`${API_BASE}/api/menu/special`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-    } catch (e) {}
-  }
+  try {
+    await fetch(`${API_BASE}/api/menu/special`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+  } catch (e) {}
 
   closeEditSpecialModal();
-  showToast(`🌟 Updated Today's Special: "${title}" @ ₹${price}!`, "success");
+  showToast(`🌟 Updated Today's Special (${updatedDate}): "${title}" @ ₹${price}!`, "success");
 }
 
 function openEditDishModal(dishId) {
@@ -6801,7 +6900,11 @@ if (typeof window !== "undefined") {
   window.openStudentWhatsApp = openStudentWhatsApp;
   window.openEditSpecialModal = openEditSpecialModal;
   window.closeEditSpecialModal = closeEditSpecialModal;
+  window.applySpecialPreset = applySpecialPreset;
   window.saveTodaysSpecialEdit = saveTodaysSpecialEdit;
+  window.openTenthRewardModal = openTenthRewardModal;
+  window.closeTenthRewardModal = closeTenthRewardModal;
+  window.claimTenthRewardFromPopup = claimTenthRewardFromPopup;
   window.openEditDishModal = openEditDishModal;
   window.openAddNewDishModal = openAddNewDishModal;
   window.closeEditDishModal = closeEditDishModal;
