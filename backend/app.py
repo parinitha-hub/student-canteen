@@ -1731,13 +1731,24 @@ def get_network_info():
         s.close()
     except Exception:
         pass
+    if not local_ip or local_ip.startswith("127.") or local_ip.startswith("169.254."):
+        try:
+            for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+                cand = info[4][0]
+                if cand and not cand.startswith("127.") and not cand.startswith("169.254."):
+                    local_ip = cand
+                    break
+        except Exception:
+            pass
     port = int(os.environ.get("PORT", 5000))
+    lan_url = f"http://{local_ip}:{port}"
     return jsonify({
         "status": "success",
         "local_ip": local_ip,
         "port": port,
-        "lan_url": f"http://{local_ip}:{port}",
-        "device_tip": "Connect any phone or other laptop to the same Wi-Fi and open this URL."
+        "lan_url": lan_url,
+        "login_url": f"{lan_url}/?login=1",
+        "device_tip": "Connect any phone or other laptop to the same Wi-Fi and scan QR to open Login."
     }), 200
 
 def run_server(port=None, host="0.0.0.0"):

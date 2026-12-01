@@ -3274,6 +3274,27 @@ function initUserAuth() {
   renderUserAuthSlot();
   applyRoleVisibility();
 
+  // If opened from QR scanner (?login=1 or #login), go straight to login (or menu/kitchen if already logged in)
+  let wantsLogin = false;
+  try {
+    const urlObj = new URL(window.location.href);
+    wantsLogin = urlObj.searchParams.get("login") === "1" || urlObj.searchParams.get("login") === "true" || window.location.hash === "#login";
+  } catch (e) {}
+
+  if (wantsLogin) {
+    if (currentUser && currentUser.role && !currentUser.isGuest) {
+      if (currentUser.role === "worker") {
+        performSwitchMode("manager");
+      } else {
+        performSwitchMode("order");
+        renderDishes();
+      }
+    } else {
+      performSwitchMode("login");
+    }
+    return;
+  }
+
   // ALWAYS start on the About page. Food menu is NEVER shown without explicitly entering the menu!
   performSwitchMode("about");
 }
@@ -5219,19 +5240,31 @@ function openNetworkShareModal() {
 function refreshNetworkShareQR() {
   let savedCustom = "";
   try { savedCustom = localStorage.getItem("savitha_custom_lan_url") || ""; } catch (e) {}
-  let targetUrl = savedCustom || window.location.origin;
-  if (!targetUrl || targetUrl.includes("localhost") || targetUrl.includes("127.0.0.1") || targetUrl.startsWith("file:")) {
-    targetUrl = "http://10.180.141.16:5000";
+  let targetUrl = "";
+  if (typeof window !== "undefined" && window.location && window.location.origin && window.location.origin.startsWith("http")) {
+    const host = window.location.hostname || "";
+    if (host && host !== "localhost" && host !== "127.0.0.1") {
+      targetUrl = `http://${host}:5000/?login=1`;
+    }
+  }
+  if (!targetUrl) {
+    targetUrl = savedCustom || "http://10.188.231.16:5000/?login=1";
   }
 
-  const infoUrl = isBackendConnected ? `${API_BASE}/api/network-info` : "http://127.0.0.1:5000/api/network-info";
+  // Always show immediate preview, then override with live Wi-Fi IP from Flask /api/network-info
+  applyNetworkShareUrl(targetUrl);
+
+  const infoUrl = `${API_BASE}/api/network-info`;
   fetch(infoUrl)
     .then(r => r.ok ? r.json() : null)
     .then(data => {
-      if (data && data.lan_url) {
-        targetUrl = data.lan_url;
+      if (data && (data.login_url || data.lan_url)) {
+        const liveUrl = data.login_url || `${String(data.lan_url).replace(/\/+$/, "")}/?login=1`;
+        if (savedCustom && savedCustom !== liveUrl && /^http:\/\/10\.180\.141\.16/i.test(savedCustom)) {
+          try { localStorage.removeItem("savitha_custom_lan_url"); } catch (e) {}
+        }
+        applyNetworkShareUrl(liveUrl);
       }
-      applyNetworkShareUrl(targetUrl);
     })
     .catch(() => {
       applyNetworkShareUrl(targetUrl);
@@ -5245,6 +5278,9 @@ function applyCustomShareUrl() {
   if (!val.startsWith("http://") && !val.startsWith("https://")) {
     val = "http://" + val;
   }
+  if (!val.includes("?login=") && !val.includes("#login")) {
+    val = val.replace(/\/+$/, "") + "/?login=1";
+  }
   try { localStorage.setItem("savitha_custom_lan_url", val); } catch (e) {}
   applyNetworkShareUrl(val);
   showToast(`📱 Phone QR updated to ${val}`, "success");
@@ -5255,7 +5291,7 @@ function applyNetworkShareUrl(url) {
   const imgEl = document.getElementById("network-qr-image");
   const inpEl = document.getElementById("network-custom-url-input");
   if (textEl) textEl.textContent = url;
-  if (inpEl && !inpEl.value) inpEl.value = url;
+  if (inpEl) inpEl.value = url;
   if (imgEl) {
     imgEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`;
   }

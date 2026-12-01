@@ -545,8 +545,8 @@
                 style="display:block; font-size:0.86rem; font-weight:700; margin-bottom:5px; color:var(--text-main);">
                 Mobile Phone Number
               </label>
-              <input type="tel" id="login-student-phone" class="simple-input" placeholder="10-digit mobile number"
-                maxlength="10" required autocomplete="tel"
+              <input type="tel" inputmode="tel" id="login-student-phone" class="simple-input" placeholder="10-digit mobile number"
+                maxlength="16" required autocomplete="tel"
                 style="width:100%; padding:11px 14px; border:1.5px solid var(--border); border-radius:10px; font-size:0.92rem; outline:none;"
                 onkeydown="if(event.key==='Enter'){handlePortalStudentLogin(event); return false;}">
             </div>
@@ -2229,8 +2229,8 @@
           <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:6px; margin-bottom:6px;">
             <input type="text" id="order-customer-name" class="input-field" placeholder="Your Name" value=""
               style="width:100%; font-size:0.82rem; padding:5px 8px;" required>
-            <input type="tel" id="order-customer-phone" class="input-field" placeholder="Phone"
-              maxlength="10" style="width:100%; font-size:0.82rem; padding:5px 8px;" value="">
+            <input type="tel" inputmode="tel" id="order-customer-phone" class="input-field" placeholder="Phone"
+              maxlength="16" style="width:100%; font-size:0.82rem; padding:5px 8px;" value="">
           </div>
           <select id="order-customer-year" class="input-field" style="width:100%; font-size:0.8rem; padding:5px 8px;">
             <option value="1st Year" selected>1st Year</option>
@@ -2625,17 +2625,17 @@
       <div
         style="background:#ffffff; padding:16px; border-radius:14px; border:2px solid #e2e8f0; display:inline-block; margin-bottom:14px; box-shadow:0 4px 12px rgba(0,0,0,0.06);">
         <img id="network-qr-image"
-          src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&amp;data=http://10.180.141.16:5000"
+          src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&amp;data=http%3A%2F%2F10.188.231.16%3A5000%2F%3Flogin%3D1"
           alt="QR code to open Savitha Canteen on phone"
           style="width:180px; height:180px; display:block; border-radius:8px;">
-        <div style="font-size:0.75rem; font-weight:700; color:#64748b; margin-top:8px;">📷 Scan with Phone Camera</div>
+        <div style="font-size:0.75rem; font-weight:700; color:#64748b; margin-top:8px;">📷 Scan with Phone Camera / Scanner to Login</div>
       </div>
 
       <!-- LAN URL Box with 1-Click Copy & Refresh -->
       <div
         style="background:#f1f5f9; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
         <span id="network-share-url-text"
-          style="font-size:0.82rem; font-weight:800; color:var(--primary); font-family:monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">http://10.180.141.16:5000</span>
+          style="font-size:0.82rem; font-weight:800; color:var(--primary); font-family:monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">http://10.188.231.16:5000/?login=1</span>
         <div style="display:flex; gap:5px; flex-shrink:0;">
           <button type="button" onclick="refreshNetworkShareQR()" title="Detect live Wi-Fi IP"
             style="padding:6px 10px; font-size:0.78rem; font-weight:700; background:#e2e8f0; color:#0f172a; border:none; border-radius:6px; cursor:pointer;">
@@ -2651,7 +2651,7 @@
       <!-- Optional Custom IP / Port Override -->
       <div style="display:flex; gap:6px; margin-bottom:12px;">
         <input type="text" id="network-custom-url-input" class="input-field"
-          placeholder="Custom Wi-Fi URL (e.g. http://10.180.141.16:5000)"
+          placeholder="Custom Wi-Fi URL (e.g. http://10.188.231.16:5000/?login=1)"
           style="flex:1; font-size:0.78rem; padding:6px 10px;">
         <button type="button" onclick="applyCustomShareUrl()"
           style="padding:6px 12px; font-size:0.78rem; font-weight:800; background:#0284c7; color:#fff; border:none; border-radius:8px; cursor:pointer; white-space:nowrap;">
