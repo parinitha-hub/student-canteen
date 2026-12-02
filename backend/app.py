@@ -1936,7 +1936,7 @@ def _finalize_razorpay_order_paid(conn, order_id, rzp_order_id, rzp_payment_id, 
     cursor = conn.cursor()
     cursor.execute("BEGIN IMMEDIATE")
 
-    # 1. Prevent duplicate payment processing
+    # 1. Prevent duplicate payment processing / reused UTRs across different orders
     cursor.execute(
         "SELECT order_id, razorpay_order_id FROM verified_payments WHERE razorpay_payment_id = ?",
         (rzp_payment_id,)
@@ -1946,7 +1946,7 @@ def _finalize_razorpay_order_paid(conn, order_id, rzp_order_id, rzp_payment_id, 
         existing_oid = dup_pay["order_id"] if isinstance(dup_pay, sqlite3.Row) else dup_pay[0]
         if order_id and existing_oid != order_id:
             conn.rollback()
-            return None, "Duplicate razorpay_payment_id belongs to a different order", 409
+            return None, "Duplicate payment/UTR reference: this payment ID was already used for another order", 409
         cursor.execute("SELECT * FROM live_orders WHERE id = ?", (existing_oid,))
         row = cursor.fetchone()
         conn.commit()
@@ -1981,6 +1981,8 @@ def _finalize_razorpay_order_paid(conn, order_id, rzp_order_id, rzp_payment_id, 
     verified_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     now_ms = int(datetime.now().timestamp() * 1000)
     payment_otp = str(row_dict.get("payment_otp") or "").strip() or f"{1000 + secrets.randbelow(9000)}"
+    existing_tok = str(row_dict.get("token") or "").strip()
+    issued_token = existing_tok if (existing_tok and existing_tok.upper() != "PENDING") else f"#{['A', 'B', 'C', 'D'][secrets.randbelow(4)]}-{10 + secrets.randbelow(89)}"
 
     cursor.execute('''
         INSERT INTO verified_payments (
@@ -1994,7 +1996,8 @@ def _finalize_razorpay_order_paid(conn, order_id, rzp_order_id, rzp_payment_id, 
 
     cursor.execute('''
         UPDATE live_orders
-        SET payment_status = 'PAID',
+        SET token = ?,
+            payment_status = 'PAID',
             status = 'CONFIRMED',
             razorpay_payment_id = ?,
             razorpay_signature = ?,
@@ -2004,7 +2007,7 @@ def _finalize_razorpay_order_paid(conn, order_id, rzp_order_id, rzp_payment_id, 
             payment_channel = 'Razorpay',
             verified_at = ?
         WHERE id = ?
-    ''', (rzp_payment_id, signature or "", rzp_payment_id, payment_otp, verified_at, target_order_id))
+    ''', (issued_token, rzp_payment_id, signature or "", rzp_payment_id, payment_otp, verified_at, target_order_id))
 
     cursor.execute("SELECT * FROM live_orders WHERE id = ?", (target_order_id,))
     updated_row = cursor.fetchone()
@@ -2066,7 +2069,7 @@ def create_razorpay_order():
                     "checkout_mode": "live" if is_live_mode else "sandbox",
                     "key_id": key_id,
                     "order_id": ex["id"],
-                    "token": ex["token"],
+                    "token": "" if str(ex["token"] or "").upper() == "PENDING" else ex["token"],
                     "razorpay_order_id": ex["razorpay_order_id"],
                     "amount_paise": int(ex["total"]) * 100,
                     "currency": "INR",
@@ -2083,8 +2086,7 @@ def create_razorpay_order():
 
         now_dt = datetime.now()
         order_id = f"ord_{int(now_dt.timestamp() * 1000)}_{secrets.token_hex(2)}"
-        letters = ["A", "B", "C", "D"]
-        token = f"#{letters[secrets.randbelow(4)]}-{10 + secrets.randbelow(89)}"
+        token = "PENDING"
         time_str = now_dt.strftime("%I:%M %p")
         total_qty = sum(int(it.get("qty") or 1) for it in norm_items)
         prep_mins = min(25, max(8, 8 + total_qty * 2))
@@ -2152,7 +2154,7 @@ def create_razorpay_order():
             "checkout_mode": "live" if is_live_mode else "sandbox",
             "key_id": key_id if is_live_mode else "",
             "order_id": order_id,
-            "token": token,
+            "token": "",
             "razorpay_order_id": rzp_order_id,
             "amount_paise": amount_paise,
             "currency": "INR",
@@ -2182,8 +2184,14 @@ def complete_razorpay_sandbox_payment():
         raw_upi_ref = "".join(ch for ch in str(data.get("upi_ref") or "").strip() if ch.isalnum() or ch in "-_")
         if not order_id or not rzp_order_id:
             return jsonify({"status": "error", "verified": False, "error": "Missing pending order reference"}), 400
+        if len(raw_upi_ref) < 8:
+            return jsonify({
+                "status": "error",
+                "verified": False,
+                "error": "Complete payment in PhonePe / GPay / Paytm and enter your valid 8-12 digit UPI UTR / Ref ID first."
+            }), 400
 
-        rzp_payment_id = raw_upi_ref if len(raw_upi_ref) >= 6 else f"pay_sbx_{secrets.token_hex(7)}"
+        rzp_payment_id = raw_upi_ref
         sig = hmac.new(
             _SANDBOX_HMAC_SECRET.encode("utf-8"),
             f"{rzp_order_id}|{rzp_payment_id}".encode("utf-8"),

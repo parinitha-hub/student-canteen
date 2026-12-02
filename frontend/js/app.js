@@ -2380,12 +2380,9 @@ function updateSwiggyPrimaryPayButtonLabel() {
     const meta = UPI_APP_META[selectedSandboxUpiApp] || UPI_APP_META.phonepe;
     launchBtn.textContent = `Pay ₹${rupees} via ${meta.shortName} →`;
     launchBtn.style.background = `linear-gradient(135deg, ${meta.color}, #15803d)`;
-  } else if (activeSwiggyPayTab === "card") {
-    launchBtn.textContent = `✅ Pay ₹${rupees} via Card`;
-    launchBtn.style.background = "linear-gradient(135deg,#16a34a,#15803d)";
   } else {
-    launchBtn.textContent = `✅ Pay ₹${rupees} via NetBanking`;
-    launchBtn.style.background = "linear-gradient(135deg,#16a34a,#15803d)";
+    launchBtn.textContent = `📱 Switch to UPI (PhonePe / GPay) to Pay ₹${rupees}`;
+    launchBtn.style.background = "linear-gradient(135deg,#4f46e5,#4338ca)";
   }
 }
 
@@ -2459,7 +2456,8 @@ function launchSelectedUpiApp(silentDesktop = false) {
 function handleSwiggyPrimaryPayClick() {
   if (!pendingSandboxCheckout) return;
   if (activeSwiggyPayTab !== "upi") {
-    completeSwiggySandboxPayment();
+    switchSwiggyPayTab("upi");
+    showToast("📱 Pay via PhonePe, Google Pay, or Paytm UPI so your order can be verified!", "info");
     return;
   }
   const step1 = document.getElementById("sbx-step-select");
@@ -2541,11 +2539,13 @@ function openSwiggySandboxCheckoutModal(createData, meta = {}) {
   const cancelBtn = document.getElementById("sbx-cancel-pay-btn");
   const upiInput = document.getElementById("sbx-upi-id-input");
   const utrInput = document.getElementById("sbx-upi-utr-input");
+  const backMethodBtn = document.getElementById("sbx-back-method-btn");
 
   if (amtEl) amtEl.textContent = `₹${rupees}`;
-  if (tokenEl) tokenEl.textContent = createData.token ? `Token ${createData.token}` : "Pending";
+  if (tokenEl) tokenEl.textContent = "Unpaid";
   if (upiInput) upiInput.value = "";
   if (utrInput) utrInput.value = "";
+  if (backMethodBtn) backMethodBtn.disabled = false;
   if (summaryEl) {
     const loc = [meta.blockName, meta.counterNo].filter(Boolean).join(" • ") || "Main Canteen";
     const itemsLabel = Array.isArray(createData.items) && createData.items.length
@@ -2555,7 +2555,7 @@ function openSwiggySandboxCheckoutModal(createData, meta = {}) {
   }
   if (confirmBtn) {
     confirmBtn.disabled = false;
-    confirmBtn.textContent = `✅ Payment Done — Confirm Order`;
+    confirmBtn.textContent = `✅ Verify Payment & Get Order`;
   }
   if (failBtn) failBtn.disabled = false;
   if (cancelBtn) cancelBtn.disabled = false;
@@ -2586,15 +2586,26 @@ async function completeSwiggySandboxPayment() {
   let upiRefVal = "";
   if (activeSwiggyPayTab === "upi") {
     const upiIdVal = ((document.getElementById("sbx-upi-id-input") || {}).value || "").trim();
-    const utrVal = ((document.getElementById("sbx-upi-utr-input") || {}).value || "").trim();
+    const utrInputEl = document.getElementById("sbx-upi-utr-input");
+    const utrVal = ((utrInputEl || {}).value || "").trim();
     if (upiIdVal.includes("@")) {
       finalLabel = `${(UPI_APP_META[selectedSandboxUpiApp] || {}).shortName || "UPI"} (${upiIdVal})`;
     }
     if (utrVal) {
-      upiRefVal = utrVal;
+      upiRefVal = utrVal.replace(/[^A-Za-z0-9_-]/g, "");
     } else if (upiIdVal && !upiIdVal.includes("@")) {
-      upiRefVal = upiIdVal;
+      upiRefVal = upiIdVal.replace(/[^A-Za-z0-9_-]/g, "");
     }
+  }
+
+  if (upiRefVal.length < 8) {
+    showToast("❌ Pay in PhonePe / GPay / Paytm first and enter your 8–12 digit UPI UTR / Transaction ID!", "error");
+    const utrInputEl = document.getElementById("sbx-upi-utr-input");
+    if (utrInputEl) {
+      utrInputEl.style.borderColor = "#ef4444";
+      utrInputEl.focus();
+    }
+    return;
   }
 
   if (confirmBtn) {
@@ -2623,10 +2634,10 @@ async function completeSwiggySandboxPayment() {
     if (!res.ok || !data || data.verified !== true ||
         data.payment_status !== "PAID" || data.order_status !== "CONFIRMED" || !data.order) {
       const errMsg = (data && data.error) || "Payment verification failed";
-      showToast(`❌ ${errMsg}. Order was NOT confirmed.`, "error");
+      showToast(`❌ ${errMsg}. Order was NOT created.`, "error");
       if (confirmBtn) {
         confirmBtn.disabled = false;
-        confirmBtn.textContent = `✅ Payment Done — Confirm Order`;
+        confirmBtn.textContent = `✅ Verify Payment & Get Order`;
       }
       if (failBtn) failBtn.disabled = false;
       if (cancelBtn) cancelBtn.disabled = false;
@@ -2643,7 +2654,7 @@ async function completeSwiggySandboxPayment() {
     showToast("❌ Server verification request failed. Order was NOT confirmed.", "error");
     if (confirmBtn) {
       confirmBtn.disabled = false;
-      confirmBtn.textContent = `✅ Payment Done — Confirm Order`;
+      confirmBtn.textContent = `✅ Verify Payment & Get Order`;
     }
     if (failBtn) failBtn.disabled = false;
     if (cancelBtn) cancelBtn.disabled = false;
