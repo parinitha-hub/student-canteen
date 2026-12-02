@@ -193,7 +193,8 @@ def init_db():
         "razorpay_payment_id TEXT",
         "razorpay_signature TEXT",
         "verified_at TEXT",
-        "idempotency_key TEXT"
+        "idempotency_key TEXT",
+        "payment_otp TEXT"
     ]:
         try:
             cursor.execute(f"ALTER TABLE live_orders ADD COLUMN {col_def}")
@@ -865,6 +866,7 @@ def _format_order_row(d):
         "upiRef": d.get("upi_ref") or "",
         "razorpayOrderId": d.get("razorpay_order_id") or "",
         "razorpayPaymentId": d.get("razorpay_payment_id") or "",
+        "paymentOtp": d.get("payment_otp") or "",
         "verifiedAt": d.get("verified_at") or "",
         "counterNo": d.get("counter_no") or "Counter 1",
         "blockName": d.get("block_name") or "Main Dining Complex",
@@ -1967,13 +1969,18 @@ def _finalize_razorpay_order_paid(conn, order_id, rzp_order_id, rzp_payment_id, 
         conn.rollback()
         return None, "Payment amount mismatch", 400
 
-    # If same razorpay_order_id already paid via another path, return existing order idempotently
+    # If same razorpay_order_id already paid via another path, ensure payment_otp exists and return idempotently
     if str(row_dict.get("payment_status") or "").upper() == "PAID" and str(row_dict.get("status") or "").upper() == "CONFIRMED":
+        if not str(row_dict.get("payment_otp") or "").strip():
+            gen_otp = f"{1000 + secrets.randbelow(9000)}"
+            cursor.execute("UPDATE live_orders SET payment_otp = ? WHERE id = ?", (gen_otp, target_order_id))
+            row_dict["payment_otp"] = gen_otp
         conn.commit()
         return _format_order_row(row_dict), None, 200
 
     verified_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     now_ms = int(datetime.now().timestamp() * 1000)
+    payment_otp = str(row_dict.get("payment_otp") or "").strip() or f"{1000 + secrets.randbelow(9000)}"
 
     cursor.execute('''
         INSERT INTO verified_payments (
@@ -1992,11 +1999,12 @@ def _finalize_razorpay_order_paid(conn, order_id, rzp_order_id, rzp_payment_id, 
             razorpay_payment_id = ?,
             razorpay_signature = ?,
             upi_ref = ?,
+            payment_otp = ?,
             payment_method = 'Razorpay Online',
             payment_channel = 'Razorpay',
             verified_at = ?
         WHERE id = ?
-    ''', (rzp_payment_id, signature or "", rzp_payment_id, verified_at, target_order_id))
+    ''', (rzp_payment_id, signature or "", rzp_payment_id, payment_otp, verified_at, target_order_id))
 
     cursor.execute("SELECT * FROM live_orders WHERE id = ?", (target_order_id,))
     updated_row = cursor.fetchone()
@@ -2211,6 +2219,7 @@ def complete_razorpay_sandbox_payment():
             "verified": True,
             "payment_status": "PAID",
             "order_status": "CONFIRMED",
+            "payment_otp": (order_obj or {}).get("paymentOtp") or "",
             "order": order_obj
         }), 200
     except Exception as e:
@@ -2265,6 +2274,7 @@ def verify_razorpay_payment():
             "verified": True,
             "payment_status": "PAID",
             "order_status": "CONFIRMED",
+            "payment_otp": (order_obj or {}).get("paymentOtp") or "",
             "order": order_obj
         }), 200
     except Exception as e:

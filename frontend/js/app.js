@@ -2843,6 +2843,8 @@ function openTokenModal() {
     const confirmedBadge = document.getElementById("token-confirmed-badge");
     const confirmedTitle = document.getElementById("token-confirmed-title");
     const payChip = document.getElementById("token-payment-id-chip");
+    const otpBox = document.getElementById("token-otp-box");
+    const otpCode = document.getElementById("token-otp-code");
     const isPaid = String(target.paymentStatus || "").toUpperCase() === "PAID";
     if (confirmedBadge) {
       confirmedBadge.textContent = isPaid
@@ -2851,6 +2853,15 @@ function openTokenModal() {
     }
     if (confirmedTitle) {
       confirmedTitle.textContent = isPaid ? "Order Confirmed!" : "Order Placed!";
+    }
+    if (otpBox && otpCode) {
+      if (isPaid && target.paymentOtp) {
+        otpBox.style.display = "flex";
+        otpCode.textContent = target.paymentOtp;
+      } else {
+        otpBox.style.display = "none";
+        otpCode.textContent = "----";
+      }
     }
     if (payChip) {
       if (target.razorpayPaymentId || target.upiRef) {
@@ -3061,9 +3072,12 @@ function renderMyOrdersList() {
             <span style="font-size:0.82rem; font-weight:700; color:#92400e; display:inline-flex; align-items:center; gap:5px;">
               <span>🛵</span> <strong>Estimated Food Arrival:</strong> <span style="color:#b45309; font-weight:800; font-size:0.92rem;">${ord.arrivalTime || ord.arrival_time || 'Ready in ~10 mins'}</span>
             </span>
-            <span style="font-size:0.76rem; font-weight:800; color:#d97706; background:#fef3c7; padding:2px 8px; border-radius:999px;">
-              💳 ${escapeHtml(ord.paymentMethod || "Cashless")}
-            </span>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span style="font-size:0.76rem; font-weight:800; color:#d97706; background:#fef3c7; padding:2px 8px; border-radius:999px;">
+                💳 ${escapeHtml(ord.paymentMethod || "Cashless")}
+              </span>
+              ${(String(ord.paymentStatus || "").toUpperCase() === "PAID" && ord.paymentOtp) ? `<span style="font-size:0.76rem; font-weight:900; color:#15803d; background:#dcfce7; border:1px solid #86efac; padding:2px 8px; border-radius:999px; letter-spacing:1px;">🔐 Paid OTP: ${escapeHtml(ord.paymentOtp)}</span>` : ""}
+            </div>
           </div>
         ` : `
           <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:8px 12px; margin-bottom:10px; font-size:0.82rem; font-weight:700; color:#991b1b;">
@@ -4963,6 +4977,7 @@ function renderLiveOrders() {
           <span style="background:${payBadgeBg}; color:${payBadgeColor}; font-weight:800; padding:2px 8px; border-radius:999px;">
             💳 ${escapeHtml(ord.paymentStatus || "Pending")} • ${escapeHtml(ord.paymentMethod || "Razorpay")}
           </span>
+          ${(payStatusUpper === "PAID" && ord.paymentOtp) ? `<span style="background:#eef2ff; color:#3730a3; border:1px solid #c7d2fe; font-weight:900; padding:2px 8px; border-radius:999px; letter-spacing:1px;">🔐 Paid OTP: ${escapeHtml(ord.paymentOtp)}</span>` : ""}
           ${payRef ? `<span style="color:#475569; font-weight:700; font-family:monospace;">Ref: ${escapeHtml(payRef)}</span>` : ""}
         </div>
         <div style="background:#f8fafc; border:1px solid #f1f5f9; border-radius:8px; padding:6px 10px; margin-bottom:10px;">
