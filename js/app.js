@@ -2333,6 +2333,61 @@ async function startRazorpayOnlineOrderCheckout({
 let pendingSandboxCheckout = null;
 let selectedSandboxMethod = "PhonePe UPI";
 let activeSwiggyPayTab = "upi";
+let selectedSandboxUpiApp = "phonepe";
+let swiggyUpiTimerId = null;
+
+const UPI_APP_META = {
+  phonepe: { shortName: "PhonePe", title: "Pay ₹{amt} via PhonePe", btn: "📲 Open PhonePe Again", color: "#5f259f", scheme: "phonepe://pay?" },
+  gpay: { shortName: "Google Pay", title: "Pay ₹{amt} via Google Pay", btn: "📲 Open Google Pay Again", color: "#1a73e8", scheme: "tez://upi/pay?" },
+  paytm: { shortName: "Paytm", title: "Pay ₹{amt} via Paytm", btn: "📲 Open Paytm Again", color: "#00baf2", scheme: "paytmmp://pay?" },
+  qr: { shortName: "UPI QR", title: "Scan QR to Pay ₹{amt}", btn: "📲 Open Any UPI App", color: "#16a34a", scheme: "upi://pay?" }
+};
+
+function stopSwiggyUpiCountdown() {
+  if (swiggyUpiTimerId) {
+    clearInterval(swiggyUpiTimerId);
+    swiggyUpiTimerId = null;
+  }
+}
+
+function startSwiggyUpiCountdown(seconds = 300) {
+  stopSwiggyUpiCountdown();
+  let remaining = seconds;
+  const timerEl = document.getElementById("sbx-upi-timer");
+  const render = () => {
+    if (!timerEl) return;
+    const m = String(Math.floor(remaining / 60)).padStart(2, "0");
+    const s = String(remaining % 60).padStart(2, "0");
+    timerEl.textContent = `⏳ ${m}:${s}`;
+  };
+  render();
+  swiggyUpiTimerId = setInterval(() => {
+    remaining -= 1;
+    if (remaining <= 0) {
+      stopSwiggyUpiCountdown();
+      if (timerEl) timerEl.textContent = "⏳ Expired";
+      return;
+    }
+    render();
+  }, 1000);
+}
+
+function updateSwiggyPrimaryPayButtonLabel() {
+  const launchBtn = document.getElementById("sbx-pay-launch-btn");
+  if (!launchBtn || !pendingSandboxCheckout) return;
+  const rupees = pendingSandboxCheckout.amount_rupees;
+  if (activeSwiggyPayTab === "upi") {
+    const meta = UPI_APP_META[selectedSandboxUpiApp] || UPI_APP_META.phonepe;
+    launchBtn.textContent = `Pay ₹${rupees} via ${meta.shortName} →`;
+    launchBtn.style.background = `linear-gradient(135deg, ${meta.color}, #15803d)`;
+  } else if (activeSwiggyPayTab === "card") {
+    launchBtn.textContent = `✅ Pay ₹${rupees} via Card`;
+    launchBtn.style.background = "linear-gradient(135deg,#16a34a,#15803d)";
+  } else {
+    launchBtn.textContent = `✅ Pay ₹${rupees} via NetBanking`;
+    launchBtn.style.background = "linear-gradient(135deg,#16a34a,#15803d)";
+  }
+}
 
 function switchSwiggyPayTab(tabName) {
   activeSwiggyPayTab = tabName || "upi";
@@ -2353,24 +2408,17 @@ function switchSwiggyPayTab(tabName) {
     const activeUpi = document.querySelector("#sbx-method-grid [data-sbx-method].active");
     selectedSandboxMethod = (activeUpi && activeUpi.getAttribute("data-sbx-method")) || "PhonePe UPI";
   }
+  updateSwiggyPrimaryPayButtonLabel();
 }
-
-let selectedSandboxUpiApp = "phonepe";
-
-const UPI_APP_META = {
-  phonepe: { title: "Scan or Open PhonePe", btn: "🚀 Open PhonePe App", color: "#5f259f", scheme: "phonepe://pay?" },
-  gpay: { title: "Scan or Open Google Pay", btn: "🚀 Open Google Pay App", color: "#1a73e8", scheme: "tez://upi/pay?" },
-  paytm: { title: "Scan or Open Paytm", btn: "🚀 Open Paytm App", color: "#00baf2", scheme: "paytmmp://pay?" },
-  qr: { title: "Scan with Any UPI App", btn: "🚀 Open Any UPI App", color: "#16a34a", scheme: "upi://pay?" }
-};
 
 function updateSwiggyUpiAppCard() {
   const meta = UPI_APP_META[selectedSandboxUpiApp] || UPI_APP_META.phonepe;
   const titleEl = document.getElementById("sbx-upi-app-title");
   const launchBtn = document.getElementById("sbx-launch-upi-btn");
   const qrImg = document.getElementById("sbx-upi-qr-img");
+  const amt = pendingSandboxCheckout ? pendingSandboxCheckout.amount_rupees : 0;
 
-  if (titleEl) titleEl.textContent = meta.title;
+  if (titleEl) titleEl.textContent = meta.title.replace("{amt}", amt);
   if (launchBtn) {
     launchBtn.textContent = meta.btn;
     launchBtn.style.background = meta.color;
@@ -2379,11 +2427,11 @@ function updateSwiggyUpiAppCard() {
     const tokenNote = pendingSandboxCheckout.token ? ` Order ${pendingSandboxCheckout.token}` : "";
     const params = `pa=9353249954@ptaxis&pn=${encodeURIComponent("Parinitha S")}&am=${Number(pendingSandboxCheckout.amount_rupees || 0).toFixed(2)}&cu=INR&tn=${encodeURIComponent("Savitha Canteen" + tokenNote)}`;
     const upiUri = `upi://pay?${params}`;
-    qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upiUri)}`;
+    qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUri)}`;
   }
 }
 
-function launchSelectedUpiApp() {
+function launchSelectedUpiApp(silentDesktop = false) {
   if (!pendingSandboxCheckout) return;
   const meta = UPI_APP_META[selectedSandboxUpiApp] || UPI_APP_META.phonepe;
   const rupees = Number(pendingSandboxCheckout.amount_rupees || 0);
@@ -2394,7 +2442,7 @@ function launchSelectedUpiApp() {
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
   if (isMobile) {
     window.location.href = deepUrl;
-    showToast(`📱 Opening app for ₹${rupees}... Come back & tap Pay/Confirm after paying!`, "info");
+    showToast(`📱 Opening ${meta.shortName} for ₹${rupees}... Complete payment & confirm here!`, "info");
   } else {
     const a = document.createElement("a");
     a.href = deepUrl;
@@ -2402,8 +2450,40 @@ function launchSelectedUpiApp() {
     document.body.appendChild(a);
     try { a.click(); } catch (e) {}
     document.body.removeChild(a);
-    showToast(`📲 Launched UPI intent (₹${rupees}). On laptop, scan the QR code with your phone app, then tap Pay Now!`, "info");
+    if (!silentDesktop) {
+      showToast(`📷 Scan the ₹${rupees} QR with ${meta.shortName} on your phone, then click Confirm!`, "info");
+    }
   }
+}
+
+function handleSwiggyPrimaryPayClick() {
+  if (!pendingSandboxCheckout) return;
+  if (activeSwiggyPayTab !== "upi") {
+    completeSwiggySandboxPayment();
+    return;
+  }
+  const step1 = document.getElementById("sbx-step-select");
+  const step2 = document.getElementById("sbx-step-upi-pay");
+  if (step1) step1.style.display = "none";
+  if (step2) step2.style.display = "block";
+
+  updateSwiggyUpiAppCard();
+  startSwiggyUpiCountdown(300);
+  launchSelectedUpiApp(true);
+
+  const meta = UPI_APP_META[selectedSandboxUpiApp] || UPI_APP_META.phonepe;
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+  if (!isMobile) {
+    showToast(`🟣 Scan the ₹${pendingSandboxCheckout.amount_rupees} QR with ${meta.shortName} on your phone, then click Payment Done!`, "info");
+  }
+}
+
+function backToSwiggyMethodSelect() {
+  stopSwiggyUpiCountdown();
+  const step1 = document.getElementById("sbx-step-select");
+  const step2 = document.getElementById("sbx-step-upi-pay");
+  if (step2) step2.style.display = "none";
+  if (step1) step1.style.display = "block";
 }
 
 function selectSwiggyPayOption(methodName, btnEl, appKey = "phonepe") {
@@ -2416,6 +2496,7 @@ function selectSwiggyPayOption(methodName, btnEl, appKey = "phonepe") {
   if (btnEl) {
     btnEl.classList.add("active");
   }
+  updateSwiggyPrimaryPayButtonLabel();
   updateSwiggyUpiAppCard();
 }
 
@@ -2426,6 +2507,7 @@ function selectSwiggyBankOption(bankName, btnEl) {
     panel.querySelectorAll("[data-sbx-bank]").forEach(btn => btn.classList.remove("active"));
   }
   if (btnEl) btnEl.classList.add("active");
+  updateSwiggyPrimaryPayButtonLabel();
 }
 
 function openSwiggySandboxCheckoutModal(createData, meta = {}) {
@@ -2438,6 +2520,7 @@ function openSwiggySandboxCheckoutModal(createData, meta = {}) {
     usedCoupon: meta.usedCoupon || ""
   };
   selectedSandboxMethod = "PhonePe UPI";
+  selectedSandboxUpiApp = "phonepe";
 
   const modal = document.getElementById("swiggy-checkout-modal");
   if (!modal) {
@@ -2447,8 +2530,8 @@ function openSwiggySandboxCheckoutModal(createData, meta = {}) {
     return;
   }
 
-  // Slide away cart cleanly so payment sheet sits front-and-center like Swiggy/Zomato
   closeCartModal();
+  backToSwiggyMethodSelect();
 
   const amtEl = document.getElementById("sbx-pay-amount");
   const tokenEl = document.getElementById("sbx-order-token-tag");
@@ -2457,10 +2540,12 @@ function openSwiggySandboxCheckoutModal(createData, meta = {}) {
   const failBtn = document.getElementById("sbx-fail-pay-btn");
   const cancelBtn = document.getElementById("sbx-cancel-pay-btn");
   const upiInput = document.getElementById("sbx-upi-id-input");
+  const utrInput = document.getElementById("sbx-upi-utr-input");
 
   if (amtEl) amtEl.textContent = `₹${rupees}`;
   if (tokenEl) tokenEl.textContent = createData.token ? `Token ${createData.token}` : "Pending";
   if (upiInput) upiInput.value = "";
+  if (utrInput) utrInput.value = "";
   if (summaryEl) {
     const loc = [meta.blockName, meta.counterNo].filter(Boolean).join(" • ") || "Main Canteen";
     const itemsLabel = Array.isArray(createData.items) && createData.items.length
@@ -2470,7 +2555,7 @@ function openSwiggySandboxCheckoutModal(createData, meta = {}) {
   }
   if (confirmBtn) {
     confirmBtn.disabled = false;
-    confirmBtn.textContent = `✅ Pay ₹${rupees} Now`;
+    confirmBtn.textContent = `✅ Payment Done — Confirm Order`;
   }
   if (failBtn) failBtn.disabled = false;
   if (cancelBtn) cancelBtn.disabled = false;
@@ -2484,6 +2569,7 @@ function openSwiggySandboxCheckoutModal(createData, meta = {}) {
 }
 
 function closeSwiggyCheckoutModal() {
+  stopSwiggyUpiCountdown();
   const modal = document.getElementById("swiggy-checkout-modal");
   if (modal) modal.classList.remove("show");
 }
@@ -2494,30 +2580,32 @@ async function completeSwiggySandboxPayment() {
   const confirmBtn = document.getElementById("sbx-confirm-pay-btn");
   const failBtn = document.getElementById("sbx-fail-pay-btn");
   const cancelBtn = document.getElementById("sbx-cancel-pay-btn");
+  const backMethodBtn = document.getElementById("sbx-back-method-btn");
 
   let finalLabel = selectedSandboxMethod || "PhonePe UPI";
   let upiRefVal = "";
   if (activeSwiggyPayTab === "upi") {
-    const rawVal = ((document.getElementById("sbx-upi-id-input") || {}).value || "").trim();
-    if (rawVal.includes("@")) {
-      finalLabel = `UPI (${rawVal})`;
-    } else if (rawVal) {
-      upiRefVal = rawVal;
+    const upiIdVal = ((document.getElementById("sbx-upi-id-input") || {}).value || "").trim();
+    const utrVal = ((document.getElementById("sbx-upi-utr-input") || {}).value || "").trim();
+    if (upiIdVal.includes("@")) {
+      finalLabel = `${(UPI_APP_META[selectedSandboxUpiApp] || {}).shortName || "UPI"} (${upiIdVal})`;
+    }
+    if (utrVal) {
+      upiRefVal = utrVal;
+    } else if (upiIdVal && !upiIdVal.includes("@")) {
+      upiRefVal = upiIdVal;
     }
   }
 
   if (confirmBtn) {
     confirmBtn.disabled = true;
-    confirmBtn.textContent = `⏳ Authorizing ₹${currentPending.amount_rupees} via ${finalLabel}...`;
+    confirmBtn.textContent = `🔐 Verifying payment on server...`;
   }
   if (failBtn) failBtn.disabled = true;
   if (cancelBtn) cancelBtn.disabled = true;
+  if (backMethodBtn) backMethodBtn.disabled = true;
 
   try {
-    await new Promise(resolve => setTimeout(resolve, 450));
-    if (confirmBtn) {
-      confirmBtn.textContent = "🔐 Verifying payment signature on server...";
-    }
     const res = await fetch(`${API_BASE}/api/razorpay/sandbox-complete`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -2538,10 +2626,11 @@ async function completeSwiggySandboxPayment() {
       showToast(`❌ ${errMsg}. Order was NOT confirmed.`, "error");
       if (confirmBtn) {
         confirmBtn.disabled = false;
-        confirmBtn.textContent = `✅ Pay ₹${currentPending.amount_rupees} Now`;
+        confirmBtn.textContent = `✅ Payment Done — Confirm Order`;
       }
       if (failBtn) failBtn.disabled = false;
       if (cancelBtn) cancelBtn.disabled = false;
+      if (backMethodBtn) backMethodBtn.disabled = false;
       return;
     }
 
@@ -2554,10 +2643,11 @@ async function completeSwiggySandboxPayment() {
     showToast("❌ Server verification request failed. Order was NOT confirmed.", "error");
     if (confirmBtn) {
       confirmBtn.disabled = false;
-      confirmBtn.textContent = `✅ Pay ₹${currentPending.amount_rupees} Securely`;
+      confirmBtn.textContent = `✅ Payment Done — Confirm Order`;
     }
     if (failBtn) failBtn.disabled = false;
     if (cancelBtn) cancelBtn.disabled = false;
+    if (backMethodBtn) backMethodBtn.disabled = false;
   }
 }
 
@@ -7499,6 +7589,8 @@ if (typeof window !== "undefined") {
   window.deleteCustomDish = deleteCustomDish;
   window.selectSwiggyPayOption = selectSwiggyPayOption;
   window.launchSelectedUpiApp = launchSelectedUpiApp;
+  window.handleSwiggyPrimaryPayClick = handleSwiggyPrimaryPayClick;
+  window.backToSwiggyMethodSelect = backToSwiggyMethodSelect;
   window.switchSwiggyPayTab = switchSwiggyPayTab;
   window.selectSwiggyBankOption = selectSwiggyBankOption;
   window.completeSwiggySandboxPayment = completeSwiggySandboxPayment;
