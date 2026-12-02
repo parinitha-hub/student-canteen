@@ -2337,10 +2337,10 @@ let selectedSandboxUpiApp = "phonepe";
 let swiggyUpiTimerId = null;
 
 const UPI_APP_META = {
-  phonepe: { shortName: "PhonePe", title: "Pay ₹{amt} via PhonePe", btn: "📲 Open PhonePe Again", color: "#5f259f", scheme: "phonepe://pay?" },
-  gpay: { shortName: "Google Pay", title: "Pay ₹{amt} via Google Pay", btn: "📲 Open Google Pay Again", color: "#1a73e8", scheme: "tez://upi/pay?" },
-  paytm: { shortName: "Paytm", title: "Pay ₹{amt} via Paytm", btn: "📲 Open Paytm Again", color: "#00baf2", scheme: "paytmmp://pay?" },
-  qr: { shortName: "UPI QR", title: "Scan QR to Pay ₹{amt}", btn: "📲 Open Any UPI App", color: "#16a34a", scheme: "upi://pay?" }
+  phonepe: { shortName: "PhonePe", title: "Scan with PhonePe", btn: "Open PhonePe App", color: "#5f259f", scheme: "phonepe://pay?" },
+  gpay: { shortName: "Google Pay", title: "Scan with Google Pay", btn: "Open Google Pay App", color: "#1a73e8", scheme: "tez://upi/pay?" },
+  paytm: { shortName: "Paytm", title: "Scan with Paytm", btn: "Open Paytm App", color: "#00baf2", scheme: "paytmmp://pay?" },
+  qr: { shortName: "UPI QR", title: "Scan with any UPI App", btn: "Open UPI App", color: "#16a34a", scheme: "upi://pay?" }
 };
 
 function stopSwiggyUpiCountdown() {
@@ -2418,7 +2418,8 @@ function updateSwiggyUpiAppCard() {
   if (titleEl) titleEl.textContent = meta.title.replace("{amt}", amt);
   if (launchBtn) {
     launchBtn.textContent = meta.btn;
-    launchBtn.style.background = meta.color;
+    launchBtn.style.color = meta.color;
+    launchBtn.style.background = "transparent";
   }
   if (qrImg && pendingSandboxCheckout) {
     const tokenNote = pendingSandboxCheckout.token ? ` Order ${pendingSandboxCheckout.token}` : "";
@@ -2541,21 +2542,28 @@ function openSwiggySandboxCheckoutModal(createData, meta = {}) {
   const utrInput = document.getElementById("sbx-upi-utr-input");
   const backMethodBtn = document.getElementById("sbx-back-method-btn");
 
+  const utrHint = document.getElementById("sbx-utr-hint");
   if (amtEl) amtEl.textContent = `₹${rupees}`;
   if (tokenEl) tokenEl.textContent = "Unpaid";
   if (upiInput) upiInput.value = "";
-  if (utrInput) utrInput.value = "";
+  if (utrInput) {
+    utrInput.value = "";
+    utrInput.style.borderColor = "#cbd5e1";
+  }
+  if (utrHint) {
+    utrHint.style.color = "var(--text-muted)";
+    utrHint.textContent = "Enter the Transaction ID shown in your UPI app to get your Order & OTP.";
+  }
   if (backMethodBtn) backMethodBtn.disabled = false;
   if (summaryEl) {
-    const loc = [meta.blockName, meta.counterNo].filter(Boolean).join(" • ") || "Main Canteen";
     const itemsLabel = Array.isArray(createData.items) && createData.items.length
-      ? createData.items.map(it => `${it.qty || 1}x ${it.name}`).join(", ")
-      : "Selected Canteen Items";
-    summaryEl.innerHTML = `<strong>${escapeHtml(meta.customerName || "Student")}</strong>${meta.customerPhone ? ` (${escapeHtml(meta.customerPhone)})` : ""} • 📍 ${escapeHtml(loc)}<br><span style="color:var(--text-muted);">${escapeHtml(itemsLabel)}</span>`;
+      ? createData.items.map(it => `${it.qty || 1}× ${it.name}`).join(", ")
+      : "Canteen Order";
+    summaryEl.textContent = `${itemsLabel} • ${meta.counterNo || "Counter 1"}`;
   }
   if (confirmBtn) {
     confirmBtn.disabled = false;
-    confirmBtn.textContent = `✅ Verify Payment & Get Order`;
+    confirmBtn.textContent = `✅ Confirm Payment`;
   }
   if (failBtn) failBtn.disabled = false;
   if (cancelBtn) cancelBtn.disabled = false;
@@ -2599,18 +2607,22 @@ async function completeSwiggySandboxPayment() {
   }
 
   if (upiRefVal.length < 8) {
-    showToast("❌ Pay in PhonePe / GPay / Paytm first and enter your 8–12 digit UPI UTR / Transaction ID!", "error");
     const utrInputEl = document.getElementById("sbx-upi-utr-input");
+    const utrHint = document.getElementById("sbx-utr-hint");
     if (utrInputEl) {
       utrInputEl.style.borderColor = "#ef4444";
       utrInputEl.focus();
+    }
+    if (utrHint) {
+      utrHint.style.color = "#dc2626";
+      utrHint.textContent = "Please pay via UPI first and enter your 8–12 digit UTR number.";
     }
     return;
   }
 
   if (confirmBtn) {
     confirmBtn.disabled = true;
-    confirmBtn.textContent = `🔐 Verifying payment on server...`;
+    confirmBtn.textContent = `⏳ Verifying payment...`;
   }
   if (failBtn) failBtn.disabled = true;
   if (cancelBtn) cancelBtn.disabled = true;
@@ -2634,10 +2646,15 @@ async function completeSwiggySandboxPayment() {
     if (!res.ok || !data || data.verified !== true ||
         data.payment_status !== "PAID" || data.order_status !== "CONFIRMED" || !data.order) {
       const errMsg = (data && data.error) || "Payment verification failed";
-      showToast(`❌ ${errMsg}. Order was NOT created.`, "error");
+      const utrHint = document.getElementById("sbx-utr-hint");
+      if (utrHint) {
+        utrHint.style.color = "#dc2626";
+        utrHint.textContent = errMsg;
+      }
+      showToast(`❌ ${errMsg}`, "error");
       if (confirmBtn) {
         confirmBtn.disabled = false;
-        confirmBtn.textContent = `✅ Verify Payment & Get Order`;
+        confirmBtn.textContent = `✅ Confirm Payment`;
       }
       if (failBtn) failBtn.disabled = false;
       if (cancelBtn) cancelBtn.disabled = false;
@@ -2654,7 +2671,7 @@ async function completeSwiggySandboxPayment() {
     showToast("❌ Server verification request failed. Order was NOT confirmed.", "error");
     if (confirmBtn) {
       confirmBtn.disabled = false;
-      confirmBtn.textContent = `✅ Verify Payment & Get Order`;
+      confirmBtn.textContent = `✅ Confirm Payment`;
     }
     if (failBtn) failBtn.disabled = false;
     if (cancelBtn) cancelBtn.disabled = false;
