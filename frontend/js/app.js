@@ -1553,14 +1553,14 @@ function updateCheckoutSubmitBtnLabel() {
   if (!btn) return;
   if (isPaymentInFlight) {
     btn.disabled = true;
-    btn.innerHTML = "<span>⏳</span> Processing Payment...";
+    btn.innerHTML = "<span>⏳</span> Opening Payment...";
     return;
   }
   btn.disabled = false;
   if (selectedPaymentChannel === "upi" && currentCartPayable > 0) {
-    btn.innerHTML = `<span>💳</span> Pay ₹${currentCartPayable} via Razorpay`;
+    btn.innerHTML = `<span>⚡</span> Proceed to Pay ₹${currentCartPayable} →`;
   } else {
-    btn.innerHTML = "<span>⚡</span> Order Now &amp; Get Token";
+    btn.innerHTML = `<span>⚡</span> Place Order • ₹${currentCartPayable}`;
   }
 }
 
@@ -1572,23 +1572,22 @@ async function refreshRazorpayConfigBadge() {
     const raw = await res.text();
     const data = raw ? JSON.parse(raw) : null;
     if (res.ok && data && data.configured) {
-      badge.style.color = "#15803d";
-      badge.style.background = "#dcfce7";
-      badge.style.borderColor = "#86efac";
+      badge.style.color = "var(--text-muted)";
+      badge.style.background = "transparent";
+      badge.style.borderColor = "transparent";
       badge.textContent = data.mode === "live"
-        ? "✅ Razorpay Gateway Active • Server signature verification enabled"
-        : "✅ Instant UPI, Cards & NetBanking • Order confirms automatically after verified payment";
+        ? "Razorpay: UPI, Cards & NetBanking"
+        : "UPI (PhonePe, GPay, Paytm), Cards & QR";
     } else {
-      badge.style.color = "#15803d";
-      badge.style.background = "#dcfce7";
-      badge.style.borderColor = "#86efac";
-      badge.textContent = "✅ Instant UPI, Cards & NetBanking • Pay securely to confirm order";
+      badge.style.color = "var(--text-muted)";
+      badge.style.background = "transparent";
+      badge.style.borderColor = "transparent";
+      badge.textContent = "UPI (PhonePe, GPay, Paytm), Cards & QR";
     }
   } catch (e) {
     badge.style.color = "#b91c1c";
-    badge.style.background = "#fee2e2";
-    badge.style.borderColor = "#fca5a5";
-    badge.textContent = "⚠️ Start server (`python run.py`) for online payment verification";
+    badge.style.background = "transparent";
+    badge.textContent = "⚠️ Start server (python run.py) to place orders";
   }
 }
 
@@ -2429,7 +2428,7 @@ function openSwiggySandboxCheckoutModal(createData, meta = {}) {
   }
   if (confirmBtn) {
     confirmBtn.disabled = false;
-    confirmBtn.textContent = `✅ Pay ₹${rupees} Securely`;
+    confirmBtn.textContent = `✅ Pay ₹${rupees} Now`;
   }
   if (failBtn) failBtn.disabled = false;
   if (cancelBtn) cancelBtn.disabled = false;
@@ -2493,7 +2492,7 @@ async function completeSwiggySandboxPayment() {
       showToast(`❌ ${errMsg}. Order was NOT confirmed.`, "error");
       if (confirmBtn) {
         confirmBtn.disabled = false;
-        confirmBtn.textContent = `✅ Pay ₹${currentPending.amount_rupees} Securely`;
+        confirmBtn.textContent = `✅ Pay ₹${currentPending.amount_rupees} Now`;
       }
       if (failBtn) failBtn.disabled = false;
       if (cancelBtn) cancelBtn.disabled = false;
