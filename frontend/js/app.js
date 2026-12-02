@@ -2355,8 +2355,60 @@ function switchSwiggyPayTab(tabName) {
   }
 }
 
-function selectSwiggyPayOption(methodName, btnEl, showQr = false) {
+let selectedSandboxUpiApp = "phonepe";
+
+const UPI_APP_META = {
+  phonepe: { title: "Scan or Open PhonePe", btn: "🚀 Open PhonePe App", color: "#5f259f", scheme: "phonepe://pay?" },
+  gpay: { title: "Scan or Open Google Pay", btn: "🚀 Open Google Pay App", color: "#1a73e8", scheme: "tez://upi/pay?" },
+  paytm: { title: "Scan or Open Paytm", btn: "🚀 Open Paytm App", color: "#00baf2", scheme: "paytmmp://pay?" },
+  qr: { title: "Scan with Any UPI App", btn: "🚀 Open Any UPI App", color: "#16a34a", scheme: "upi://pay?" }
+};
+
+function updateSwiggyUpiAppCard() {
+  const meta = UPI_APP_META[selectedSandboxUpiApp] || UPI_APP_META.phonepe;
+  const titleEl = document.getElementById("sbx-upi-app-title");
+  const launchBtn = document.getElementById("sbx-launch-upi-btn");
+  const qrImg = document.getElementById("sbx-upi-qr-img");
+
+  if (titleEl) titleEl.textContent = meta.title;
+  if (launchBtn) {
+    launchBtn.textContent = meta.btn;
+    launchBtn.style.background = meta.color;
+  }
+  if (qrImg && pendingSandboxCheckout) {
+    const tokenNote = pendingSandboxCheckout.token ? ` Order ${pendingSandboxCheckout.token}` : "";
+    const params = `pa=9353249954@ptaxis&pn=${encodeURIComponent("Parinitha S")}&am=${Number(pendingSandboxCheckout.amount_rupees || 0).toFixed(2)}&cu=INR&tn=${encodeURIComponent("Savitha Canteen" + tokenNote)}`;
+    const upiUri = `upi://pay?${params}`;
+    qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upiUri)}`;
+  }
+}
+
+function launchSelectedUpiApp() {
+  if (!pendingSandboxCheckout) return;
+  const meta = UPI_APP_META[selectedSandboxUpiApp] || UPI_APP_META.phonepe;
+  const rupees = Number(pendingSandboxCheckout.amount_rupees || 0);
+  const tokenNote = pendingSandboxCheckout.token ? ` Order ${pendingSandboxCheckout.token}` : "";
+  const params = `pa=9353249954@ptaxis&pn=${encodeURIComponent("Parinitha S")}&am=${rupees.toFixed(2)}&cu=INR&tn=${encodeURIComponent("Savitha Canteen" + tokenNote)}`;
+  const deepUrl = `${meta.scheme}${params}`;
+
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+  if (isMobile) {
+    window.location.href = deepUrl;
+    showToast(`📱 Opening app for ₹${rupees}... Come back & tap Pay/Confirm after paying!`, "info");
+  } else {
+    const a = document.createElement("a");
+    a.href = deepUrl;
+    a.style.display = "none";
+    document.body.appendChild(a);
+    try { a.click(); } catch (e) {}
+    document.body.removeChild(a);
+    showToast(`📲 Launched UPI intent (₹${rupees}). On laptop, scan the QR code with your phone app, then tap Pay Now!`, "info");
+  }
+}
+
+function selectSwiggyPayOption(methodName, btnEl, appKey = "phonepe") {
   selectedSandboxMethod = methodName || "PhonePe UPI";
+  selectedSandboxUpiApp = typeof appKey === "string" ? appKey : (appKey ? "qr" : "phonepe");
   const grid = document.getElementById("sbx-method-grid");
   if (grid) {
     grid.querySelectorAll("[data-sbx-method]").forEach(btn => btn.classList.remove("active"));
@@ -2364,17 +2416,7 @@ function selectSwiggyPayOption(methodName, btnEl, showQr = false) {
   if (btnEl) {
     btnEl.classList.add("active");
   }
-  const qrWrap = document.getElementById("sbx-upi-qr-wrap");
-  if (qrWrap) {
-    qrWrap.style.display = showQr ? "block" : "none";
-    if (showQr && pendingSandboxCheckout) {
-      const qrImg = document.getElementById("sbx-upi-qr-img");
-      if (qrImg) {
-        const upiUri = `upi://pay?${buildUpiPayParams(pendingSandboxCheckout.amount_rupees)}`;
-        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upiUri)}`;
-      }
-    }
-  }
+  updateSwiggyUpiAppCard();
 }
 
 function selectSwiggyBankOption(bankName, btnEl) {
@@ -2435,7 +2477,7 @@ function openSwiggySandboxCheckoutModal(createData, meta = {}) {
 
   switchSwiggyPayTab("upi");
   const firstMethodBtn = modal.querySelector('[data-sbx-method="PhonePe UPI"]');
-  selectSwiggyPayOption("PhonePe UPI", firstMethodBtn, false);
+  selectSwiggyPayOption("PhonePe UPI", firstMethodBtn, "phonepe");
   modal.classList.add("show");
   const box = modal.querySelector(".modal-box");
   if (box) box.scrollTop = 0;
@@ -2454,10 +2496,13 @@ async function completeSwiggySandboxPayment() {
   const cancelBtn = document.getElementById("sbx-cancel-pay-btn");
 
   let finalLabel = selectedSandboxMethod || "PhonePe UPI";
+  let upiRefVal = "";
   if (activeSwiggyPayTab === "upi") {
-    const upiVal = (document.getElementById("sbx-upi-id-input") || {}).value || "";
-    if (upiVal.trim()) {
-      finalLabel = `UPI (${upiVal.trim()})`;
+    const rawVal = ((document.getElementById("sbx-upi-id-input") || {}).value || "").trim();
+    if (rawVal.includes("@")) {
+      finalLabel = `UPI (${rawVal})`;
+    } else if (rawVal) {
+      upiRefVal = rawVal;
     }
   }
 
@@ -2479,7 +2524,8 @@ async function completeSwiggySandboxPayment() {
       body: JSON.stringify({
         order_id: currentPending.order_id,
         razorpay_order_id: currentPending.razorpay_order_id,
-        payment_label: finalLabel
+        payment_label: finalLabel,
+        upi_ref: upiRefVal
       })
     });
     const raw = await res.text();
@@ -2710,22 +2756,22 @@ function openTokenModal() {
     const isPaid = String(target.paymentStatus || "").toUpperCase() === "PAID";
     if (confirmedBadge) {
       confirmedBadge.textContent = isPaid
-        ? "✓ PAYMENT PAID • ORDER CONFIRMED"
-        : "✓ ORDER PLACED • PAY AT COUNTER";
+        ? "PAYMENT PAID • ORDER CONFIRMED"
+        : "ORDER PLACED • PAY AT COUNTER";
     }
     if (confirmedTitle) {
-      confirmedTitle.textContent = isPaid ? "Order Confirmed!" : "You Got the Order!";
+      confirmedTitle.textContent = isPaid ? "Order Confirmed!" : "Order Placed!";
     }
     if (payChip) {
       if (target.razorpayPaymentId || target.upiRef) {
         payChip.style.display = "block";
-        payChip.textContent = `💳 Payment: ${target.paymentStatus || "PAID"} (${target.razorpayPaymentId || target.upiRef})`;
+        payChip.textContent = `✓ ${target.paymentMethod || "Online"} • Ref: ${target.razorpayPaymentId || target.upiRef}`;
       } else {
         payChip.style.display = "none";
       }
     }
     if (orderMsg) {
-      orderMsg.textContent = `Order confirmed for ${target.customer || target.customerName || "Student"} (${target.paymentMethod || "Razorpay Online"}). Food preparation has started!`;
+      orderMsg.textContent = `${target.customer || target.customerName || "Student"} • ${target.paymentMethod || "Pay Online"} • Preparing fresh now`;
     }
 
     const counterBadge = document.getElementById("token-counter-badge");
@@ -2740,7 +2786,7 @@ function openTokenModal() {
     const arrivalTimeEl = document.getElementById("token-arrival-time");
     const arrivalCountdownEl = document.getElementById("token-arrival-countdown");
     if (arrivalTimeEl) {
-      arrivalTimeEl.textContent = target.arrivalTime || target.arrival_time || "Ready in ~10 mins";
+      arrivalTimeEl.textContent = target.arrivalMinutes ? `~${target.arrivalMinutes} mins` : "~10 mins";
     }
     if (arrivalCountdownEl) {
       arrivalCountdownEl.textContent = target.arrivalMinutes ? `~${target.arrivalMinutes} mins` : "~10 mins";
@@ -7452,6 +7498,7 @@ if (typeof window !== "undefined") {
   window.saveDishEdit = saveDishEdit;
   window.deleteCustomDish = deleteCustomDish;
   window.selectSwiggyPayOption = selectSwiggyPayOption;
+  window.launchSelectedUpiApp = launchSelectedUpiApp;
   window.switchSwiggyPayTab = switchSwiggyPayTab;
   window.selectSwiggyBankOption = selectSwiggyBankOption;
   window.completeSwiggySandboxPayment = completeSwiggySandboxPayment;

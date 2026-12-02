@@ -2281,32 +2281,43 @@
           </button>
         </div>
 
-        <!-- Panel 1: 1-Tap UPI Apps + Optional QR -->
-        <div id="sbx-panel-upi" style="text-align:left; margin-bottom:12px;">
-          <div id="sbx-method-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:8px;">
-            <button type="button" class="payment-channel-btn active" data-sbx-method="PhonePe UPI" onclick="selectSwiggyPayOption('PhonePe UPI', this)" style="justify-content:flex-start; padding:9px 10px; font-size:0.83rem;">
+        <!-- Panel 1: Real PhonePe / GPay / Paytm Deep-Link + Live UPI QR -->
+        <div id="sbx-panel-upi" style="text-align:left; margin-bottom:11px;">
+          <div id="sbx-method-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+            <button type="button" class="payment-channel-btn active" data-sbx-method="PhonePe UPI" onclick="selectSwiggyPayOption('PhonePe UPI', this, 'phonepe')" style="justify-content:flex-start; padding:8px 10px; font-size:0.82rem;">
               <span>🟣</span> PhonePe
             </button>
-            <button type="button" class="payment-channel-btn" data-sbx-method="Google Pay" onclick="selectSwiggyPayOption('Google Pay', this)" style="justify-content:flex-start; padding:9px 10px; font-size:0.83rem;">
+            <button type="button" class="payment-channel-btn" data-sbx-method="Google Pay" onclick="selectSwiggyPayOption('Google Pay', this, 'gpay')" style="justify-content:flex-start; padding:8px 10px; font-size:0.82rem;">
               <span>🔵</span> Google Pay
             </button>
-            <button type="button" class="payment-channel-btn" data-sbx-method="Paytm UPI" onclick="selectSwiggyPayOption('Paytm UPI', this)" style="justify-content:flex-start; padding:9px 10px; font-size:0.83rem;">
+            <button type="button" class="payment-channel-btn" data-sbx-method="Paytm UPI" onclick="selectSwiggyPayOption('Paytm UPI', this, 'paytm')" style="justify-content:flex-start; padding:8px 10px; font-size:0.82rem;">
               <span>💠</span> Paytm
             </button>
-            <button type="button" class="payment-channel-btn" data-sbx-method="UPI QR Scan" onclick="selectSwiggyPayOption('UPI QR Scan', this, true)" style="justify-content:flex-start; padding:9px 10px; font-size:0.83rem;">
-              <span>📷</span> Scan QR
+            <button type="button" class="payment-channel-btn" data-sbx-method="UPI QR Scan" onclick="selectSwiggyPayOption('UPI QR Scan', this, 'qr')" style="justify-content:flex-start; padding:8px 10px; font-size:0.82rem;">
+              <span>📷</span> Any UPI QR
             </button>
           </div>
 
-          <div id="sbx-upi-qr-wrap" style="display:none; background:#f8fafc; border:1px dashed #94a3b8; border-radius:10px; padding:9px; text-align:center; margin-bottom:6px;">
-            <img id="sbx-upi-qr-img" src="" alt="UPI Payment QR" style="width:130px; height:130px; border-radius:8px; border:1px solid #e2e8f0; background:#fff; padding:4px;" />
-            <div style="font-size:0.72rem; color:var(--text-muted); margin-top:4px; font-weight:700;">
-              Scan with any UPI App • <code>9353249954@ptaxis</code>
+          <div id="sbx-upi-qr-wrap" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px; text-align:center; margin-bottom:8px;">
+            <div style="display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap;">
+              <img id="sbx-upi-qr-img" src="" alt="UPI Payment QR" style="width:108px; height:108px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; padding:4px;" />
+              <div style="text-align:left; flex:1; min-width:145px;">
+                <div id="sbx-upi-app-title" style="font-size:0.82rem; font-weight:900; color:#1e1b4b; margin-bottom:3px;">
+                  Scan or Open PhonePe
+                </div>
+                <div style="font-size:0.72rem; color:var(--text-muted); line-height:1.35; margin-bottom:7px;">
+                  UPI ID: <code>9353249954@ptaxis</code><br>Scan with phone camera / app or launch directly on mobile.
+                </div>
+                <button type="button" id="sbx-launch-upi-btn" onclick="launchSelectedUpiApp()"
+                  style="width:100%; border:none; border-radius:8px; padding:7px 10px; font-size:0.76rem; font-weight:800; color:#fff; background:#5f259f; cursor:pointer;">
+                  🚀 Open PhonePe App
+                </button>
+              </div>
             </div>
           </div>
 
-          <input type="text" id="sbx-upi-id-input" placeholder="Or enter UPI ID (e.g. name@okaxis)"
-            style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #cbd5e1; border-radius:9px; font-size:0.8rem; outline:none;" />
+          <input type="text" id="sbx-upi-id-input" placeholder="Optional: Enter UPI Ref / UTR after paying (e.g. 4123...)"
+            style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #cbd5e1; border-radius:9px; font-size:0.79rem; outline:none;" />
         </div>
 
         <!-- Panel 2: Debit / Credit Card -->
@@ -2352,127 +2363,65 @@
 
 
 
-  <!-- Order Token Success Modal -->
-
+  <!-- Order Token Success Modal (Clean & Simple) -->
   <div id="token-modal" class="modal-overlay">
-
-    <div class="modal-box" style="text-align:center; max-width:420px;">
-
-      <div style="font-size:2.8rem; margin-bottom:6px;">🎉</div>
+    <div class="modal-box" style="text-align:center; max-width:380px; padding:20px 18px; border-radius:20px;">
+      <div style="width:48px; height:48px; border-radius:50%; background:#dcfce7; color:#16a34a; font-size:1.5rem; font-weight:900; display:inline-flex; align-items:center; justify-content:center; margin-bottom:8px;">✓</div>
 
       <div id="token-confirmed-badge"
-        style="display:inline-block; background:#dcfce7; color:#15803d; font-size:0.8rem; font-weight:800; padding:4px 12px; border-radius:999px; margin-bottom:10px;">
-        ✓ PAYMENT PAID • ORDER CONFIRMED
+        style="display:block; font-size:0.74rem; font-weight:800; color:#15803d; letter-spacing:0.03em; margin-bottom:2px;">
+        PAYMENT PAID • ORDER CONFIRMED
       </div>
 
-      <h2 id="token-confirmed-title" style="font-size:1.45rem; font-weight:900; color:var(--text-main); margin-bottom:4px;">Order Confirmed!</h2>
+      <h2 id="token-confirmed-title" style="font-size:1.38rem; font-weight:900; color:var(--text-main); margin:0 0 4px;">Order Confirmed!</h2>
 
-      <p id="token-order-message" style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">
-        The kitchen is preparing your meal hot and fresh.
+      <p id="token-order-message" style="font-size:0.84rem; color:var(--text-muted); margin:0 0 10px; line-height:1.35;">
+        Your order is confirmed and being prepared.
       </p>
 
-      <div id="token-payment-id-chip" style="display:none; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; border-radius:8px; padding:5px 10px; font-size:0.75rem; font-weight:700; margin-bottom:12px; word-break:break-all;"></div>
-
-
-
-      <!-- Token Box -->
-      <div style="background:#f5f3ff; border:2px dashed #c4b5fd; border-radius:14px; padding:16px; margin-bottom:12px;">
-        <div style="font-size:0.75rem; font-weight:800; color:#4f46e5; text-transform:uppercase;">Pickup Token Number
+      <!-- Compact Token + Pickup + ETA Card -->
+      <div style="background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:14px; padding:12px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px;">
+          <div style="text-align:left;">
+            <div style="font-size:0.7rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Pickup Token</div>
+            <div id="token-number" style="font-size:2.1rem; font-weight:900; color:#4f46e5; line-height:1.05;">#A-42</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.7rem; font-weight:800; color:#065f46; text-transform:uppercase;">Ready In</div>
+            <div id="token-arrival-time" style="font-size:1.15rem; font-weight:900; color:#16a34a;">~10 mins</div>
+          </div>
         </div>
-        <div id="token-number" style="font-size:2.8rem; font-weight:900; color:#4f46e5; line-height:1.1; margin:4px 0;">
-          #A-42</div>
-        <div id="token-counter-badge" style="display:inline-block; background:#e0e7ff; color:#3730a3; font-size:0.78rem; font-weight:800; padding:3px 10px; border-radius:999px; margin-bottom:6px;">
+        <div id="token-counter-badge" style="font-size:0.78rem; font-weight:700; color:#3730a3; background:#eef2ff; padding:4px 10px; border-radius:8px; text-align:left;">
           📍 Main Dining Complex • Counter 1
         </div>
-        <div style="font-size:0.82rem; color:#4f46e5; font-weight:700;">Show this token at the counter for pickup</div>
+        <div id="token-payment-id-chip" style="display:none; margin-top:6px; font-size:0.73rem; font-weight:700; color:#15803d; background:#dcfce7; padding:3px 8px; border-radius:6px; word-break:break-all; text-align:left;"></div>
       </div>
 
-      <!-- 3-Step Live Order Status Timeline -->
-      <div id="token-timeline-box" class="order-timeline-wrap" style="margin-bottom:12px;">
-        <!-- Populated dynamically by app.js -->
-      </div>
-
-      <!-- Prominent Food Arrival Card -->
-      <div class="token-arrival-banner"
-        style="background:linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border:2px solid #6ee7b7; border-radius:14px; padding:12px 14px; margin-bottom:14px; text-align:center;">
-        <div
-          style="font-size:0.75rem; font-weight:800; color:#065f46; text-transform:uppercase; letter-spacing:0.5px; display:flex; align-items:center; justify-content:center; gap:6px;">
-          <span>🚀</span> ESTIMATED FOOD ARRIVAL AT COUNTER
-        </div>
-        <div id="token-arrival-time" style="font-size:1.75rem; font-weight:900; color:#047857; margin:3px 0;">
-          --:-- PM
-        </div>
-        <div id="token-arrival-countdown" style="font-size:0.82rem; color:#065f46; font-weight:700;">
-          ⏱️ Food arrives hot &amp; fresh in ~10 mins
-        </div>
-      </div>
-
-
-
-      <!-- Items Ordered Summary -->
-
-      <div id="token-items-box"
-        style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:10px 14px; text-align:left; margin-bottom:14px;">
-
-        <div
-          style="font-size:0.75rem; font-weight:700; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">
-          Order Summary</div>
-
-        <div id="token-items-list" style="font-size:0.85rem; color:var(--text-main); font-weight:600;">
-
-          <!-- Dynamically populated -->
-
-        </div>
-
-        <div
-          style="border-top:1px dashed var(--border); margin-top:6px; padding-top:4px; display:flex; justify-content:space-between; font-weight:800;">
-
+      <!-- Compact Order Summary -->
+      <div id="token-items-box" style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:9px 12px; text-align:left; margin-bottom:14px;">
+        <div id="token-items-list" style="font-size:0.84rem; color:var(--text-main); font-weight:600;"></div>
+        <div style="border-top:1px dashed var(--border); margin-top:6px; padding-top:6px; display:flex; justify-content:space-between; font-weight:900; font-size:0.95rem;">
           <span>Total Paid</span>
-
-          <span id="token-total-paid" style="color:var(--primary); font-size:1rem;">₹0</span>
-
+          <span id="token-total-paid" style="color:#16a34a;">₹0</span>
         </div>
-
       </div>
 
-
-
-      <div style="display:flex; gap:8px; margin-bottom:8px;">
-
-        <button type="button" class="btn-calc" onclick="closeTokenModal(); openMyOrdersModal();"
-          style="flex:1; padding:10px; background:#4f46e5;">
-
-          <span>📦</span> View in My Orders
-
+      <!-- 2 Simple Primary Buttons -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+        <button type="button" class="btn-calc" onclick="closeTokenModal(); openMyOrdersModal();" style="padding:11px; background:#4f46e5; color:#fff; font-size:0.88rem;">
+          📦 Track Order
         </button>
-
-        <button type="button" class="btn-calc" onclick="printOrderKOT()" style="flex:1; padding:10px; background:#0f172a;">
-
-          <span>🖨️</span> Receipt / KOT
-
+        <button type="button" class="btn-calc" onclick="closeTokenModal()" style="padding:11px; background:#16a34a; color:#fff; font-size:0.88rem;">
+          ✓ Done
         </button>
-
-        <button type="button" class="btn-calc" onclick="closeTokenModal()" style="flex:1; padding:10px;">
-
-          <span>🍽️</span> Menu
-
-        </button>
-
       </div>
 
-      <div>
-
-        <button type="button" class="btn-cancel-modal" id="btn-cancel-token-order" onclick="cancelCurrentTokenOrder()"
-          style="width:100%; padding:8px; font-size:0.85rem;">
-
-          <span>❌</span> Cancel This Order
-
-        </button>
-
+      <!-- Quiet secondary links -->
+      <div style="display:flex; justify-content:center; gap:16px; font-size:0.76rem; font-weight:700;">
+        <button type="button" onclick="printOrderKOT()" style="background:transparent; border:none; color:var(--text-muted); cursor:pointer;">🖨️ Receipt</button>
+        <button type="button" id="btn-cancel-token-order" onclick="cancelCurrentTokenOrder()" style="background:transparent; border:none; color:#ef4444; cursor:pointer;">Cancel Order</button>
       </div>
-
     </div>
-
   </div>
 
 

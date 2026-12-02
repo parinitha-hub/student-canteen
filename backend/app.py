@@ -2171,10 +2171,11 @@ def complete_razorpay_sandbox_payment():
         order_id = str(data.get("order_id") or "").strip()
         rzp_order_id = str(data.get("razorpay_order_id") or "").strip()
         pay_method_label = str(data.get("payment_label") or "UPI (Razorpay Checkout)").strip()
+        raw_upi_ref = "".join(ch for ch in str(data.get("upi_ref") or "").strip() if ch.isalnum() or ch in "-_")
         if not order_id or not rzp_order_id:
             return jsonify({"status": "error", "verified": False, "error": "Missing pending order reference"}), 400
 
-        rzp_payment_id = f"pay_sbx_{secrets.token_hex(7)}"
+        rzp_payment_id = raw_upi_ref if len(raw_upi_ref) >= 6 else f"pay_sbx_{secrets.token_hex(7)}"
         sig = hmac.new(
             _SANDBOX_HMAC_SECRET.encode("utf-8"),
             f"{rzp_order_id}|{rzp_payment_id}".encode("utf-8"),
