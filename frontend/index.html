@@ -2170,41 +2170,30 @@
         </div>
       </div>
 
-      <!-- Simple 2-Tab Payment: PhonePe/UPI vs Manual Pay -->
+      <!-- Simple 2-Tab Payment: Razorpay Online vs Pay at Counter -->
       <div class="cart-payment-box" style="margin-bottom:10px;">
         <div class="payment-channel-split">
           <button type="button" class="payment-channel-btn active" id="pay-channel-upi" onclick="selectPaymentChannel('upi')">
-            <span>📱</span> PhonePe / UPI
+            <span>💳</span> Razorpay Online
           </button>
           <button type="button" class="payment-channel-btn" id="pay-channel-manual" onclick="selectPaymentChannel('manual')">
             <span>💵</span> Pay at Counter
           </button>
         </div>
 
-        <!-- Clean PhonePe / Exact-Amount QR Panel -->
-        <div id="cart-upi-qr-panel" style="margin-top:8px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:10px;">
-          <div style="display:flex; align-items:center; gap:12px;">
-            <img id="cart-upi-qr-img" src="assets/paytm_qr.png" alt="UPI QR"
-              onerror="this.onerror=null; this.src='assets/paytm_qr.png';"
-              style="width:96px; height:96px; border-radius:10px; border:1px solid #cbd5e1; background:#fff; padding:3px; object-fit:contain; flex-shrink:0;">
-            <div style="flex:1; min-width:0; text-align:left;">
-              <div id="cart-upi-amount-label" style="font-size:0.82rem; font-weight:900; color:#0f172a; margin-bottom:2px;">
-                Scan &amp; Pay ₹0
-              </div>
-              <div style="font-size:0.74rem; color:var(--text-muted); margin-bottom:6px; display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-                <span>Parinitha S • <code>9353249954@ptaxis</code></span>
-                <button type="button" onclick="copyUpiId()" style="font-size:0.68rem; padding:2px 6px; border-radius:5px; border:none; background:#e2e8f0; color:#0f172a; font-weight:800; cursor:pointer;">Copy</button>
-              </div>
-              <button type="button" id="btn-connect-phonepe" onclick="connectPhonePePay()"
-                style="width:100%; font-size:0.8rem; font-weight:800; color:#ffffff; background:#5f259f; border:none; padding:8px 10px; border-radius:8px; cursor:pointer; margin-bottom:4px;">
-                💜 Pay with PhonePe
-              </button>
-              <div style="text-align:center; font-size:0.72rem;">
-                <a href="#" onclick="connectPaytmPay(); return false;" style="color:#0284c7; font-weight:700; text-decoration:none;">Paytm</a>
-                <span style="color:#94a3b8; margin:0 4px;">•</span>
-                <a id="cart-upi-deeplink" href="upi://pay?pa=9353249954@ptaxis&amp;pn=Parinitha%20S&amp;cu=INR" style="color:#0284c7; font-weight:700; text-decoration:none;">Other UPI App</a>
-              </div>
-            </div>
+        <!-- Clean Razorpay Checkout Info Panel -->
+        <div id="cart-upi-qr-panel" style="margin-top:8px; background:#f8fafc; border:1.5px solid #c7d2fe; border-radius:12px; padding:11px 12px; text-align:left;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:5px; flex-wrap:wrap;">
+            <span style="font-size:0.84rem; font-weight:900; color:#1e1b4b;">🔒 Razorpay Secure Checkout</span>
+            <span id="cart-upi-amount-label" style="font-size:0.8rem; font-weight:900; color:#4f46e5; background:#eef2ff; padding:2px 8px; border-radius:999px;">
+              Pay ₹0
+            </span>
+          </div>
+          <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:6px; line-height:1.4;">
+            Pay via <strong>UPI (PhonePe, GPay, Paytm)</strong>, Cards, or NetBanking inside Razorpay Checkout.
+          </div>
+          <div id="razorpay-config-badge" style="font-size:0.73rem; font-weight:700; color:#0369a1; background:#e0f2fe; border:1px solid #bae6fd; border-radius:8px; padding:5px 8px;">
+            ⏳ Checking server Razorpay verification...
           </div>
         </div>
 
@@ -2242,9 +2231,9 @@
         </div>
       </div>
 
-      <button type="button" class="btn-calc" onclick="placeOrderAndGenerateToken()"
+      <button type="button" id="cart-place-order-btn" class="btn-calc" onclick="placeOrderAndGenerateToken()"
         style="width:100%; padding:11px; font-size:0.96rem;">
-        <span>⚡</span> Order Now &amp; Get Token
+        <span>💳</span> Pay &amp; Place Order (Razorpay)
       </button>
 
     </div>
@@ -2261,20 +2250,18 @@
 
       <div style="font-size:2.8rem; margin-bottom:6px;">🎉</div>
 
-      <div
+      <div id="token-confirmed-badge"
         style="display:inline-block; background:#dcfce7; color:#15803d; font-size:0.8rem; font-weight:800; padding:4px 12px; border-radius:999px; margin-bottom:10px;">
-
-        ✓ ORDER RECEIVED BY KITCHEN
-
+        ✓ PAYMENT PAID • ORDER CONFIRMED
       </div>
 
-      <h2 style="font-size:1.45rem; font-weight:900; color:var(--text-main); margin-bottom:4px;">You Got the Order!</h2>
+      <h2 id="token-confirmed-title" style="font-size:1.45rem; font-weight:900; color:var(--text-main); margin-bottom:4px;">Order Confirmed!</h2>
 
-      <p id="token-order-message" style="font-size:0.9rem; color:var(--text-muted); margin-bottom:14px;">
-
+      <p id="token-order-message" style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">
         The kitchen is preparing your meal hot and fresh.
-
       </p>
+
+      <div id="token-payment-id-chip" style="display:none; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; border-radius:8px; padding:5px 10px; font-size:0.75rem; font-weight:700; margin-bottom:12px; word-break:break-all;"></div>
 
 
 
@@ -2565,6 +2552,8 @@
 
 
   <!-- Scripts -->
+
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
   <script src="js/model_engine.js"></script>
 

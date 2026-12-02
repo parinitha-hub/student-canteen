@@ -1533,13 +1533,62 @@ function selectPaymentChannel(channel) {
   if (manPanel) manPanel.style.display = selectedPaymentChannel === "manual" ? "block" : "none";
 
   if (selectedPaymentChannel === "upi") {
-    selectedPaymentMethod = "PhonePe / Paytm UPI";
+    selectedPaymentMethod = "Razorpay Online";
   } else {
     selectedPaymentMethod = selectedManualSubMethod || "Pay at Counter";
   }
+  updateCheckoutSubmitBtnLabel();
 }
 
 let currentCartPayable = 0;
+let isPaymentInFlight = false;
+let activeCheckoutIdempotencyKey = "";
+
+function generateCheckoutIdempotencyKey() {
+  return `idem_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function updateCheckoutSubmitBtnLabel() {
+  const btn = document.getElementById("cart-place-order-btn");
+  if (!btn) return;
+  if (isPaymentInFlight) {
+    btn.disabled = true;
+    btn.innerHTML = "<span>⏳</span> Processing Payment...";
+    return;
+  }
+  btn.disabled = false;
+  if (selectedPaymentChannel === "upi" && currentCartPayable > 0) {
+    btn.innerHTML = `<span>💳</span> Pay ₹${currentCartPayable} via Razorpay`;
+  } else {
+    btn.innerHTML = "<span>⚡</span> Order Now &amp; Get Token";
+  }
+}
+
+async function refreshRazorpayConfigBadge() {
+  const badge = document.getElementById("razorpay-config-badge");
+  if (!badge) return;
+  try {
+    const res = await fetch(`${API_BASE}/api/razorpay/config`);
+    const raw = await res.text();
+    const data = raw ? JSON.parse(raw) : null;
+    if (res.ok && data && data.configured) {
+      badge.style.color = "#15803d";
+      badge.style.background = "#dcfce7";
+      badge.style.borderColor = "#86efac";
+      badge.textContent = "✅ Razorpay Gateway Active • Server signature verification enabled";
+    } else {
+      badge.style.color = "#b45309";
+      badge.style.background = "#fef3c7";
+      badge.style.borderColor = "#fde68a";
+      badge.textContent = "⚠️ Add RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET in .env to enable Razorpay payments";
+    }
+  } catch (e) {
+    badge.style.color = "#b91c1c";
+    badge.style.background = "#fee2e2";
+    badge.style.borderColor = "#fca5a5";
+    badge.textContent = "⚠️ Start server (`python run.py`) for Razorpay verification";
+  }
+}
 
 function selectManualSubMethod(method) {
   selectedManualSubMethod = method || "Pay at Counter";
@@ -1602,22 +1651,30 @@ function copyUpiId() {
 
 function recordPaymentHistoryEntry(order) {
   if (!order) return;
-  const isUpi = order.paymentChannel === "UPI" || /upi|phonepe|paytm/i.test(String(order.paymentMethod || ""));
+  const st = String(order.status || "").toUpperCase();
+  const pst = String(order.paymentStatus || "").toUpperCase();
+  if (["PAYMENT_PENDING", "PAYMENT_FAILED", "PAYMENT_CANCELLED"].includes(st) ||
+      ["PAYMENT_PENDING", "PAYMENT_FAILED", "PAYMENT_CANCELLED"].includes(pst)) {
+    return;
+  }
+  const ch = String(order.paymentChannel || "").toLowerCase();
+  const pm = String(order.paymentMethod || "").toLowerCase();
+  const isOnline = ch === "upi" || ch === "razorpay" || /upi|phonepe|paytm|razorpay/i.test(pm);
   const entry = {
     id: order.id,
     token: order.token,
     userId: order.userId || "usr_guest",
     customerName: order.customerName || order.customer || "Student",
     amount: Number(order.total || 0),
-    paymentMethod: order.paymentMethod || (isUpi ? "PhonePe / Paytm UPI" : "Pay at Counter"),
-    paymentStatus: order.paymentStatus || "Paid",
-    upiRef: order.upiRef || "",
-    upiId: isUpi ? "9353249954@ptaxis" : "",
+    paymentMethod: order.paymentMethod || (isOnline ? "Razorpay Online" : "Pay at Counter"),
+    paymentStatus: order.paymentStatus || "PAID",
+    upiRef: order.razorpayPaymentId || order.upiRef || "",
+    upiId: order.razorpayPaymentId ? `Razorpay (${order.razorpayPaymentId})` : (isOnline ? "Online Payment" : ""),
     time: order.time || new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     timestamp: order.timestamp || Date.now()
   };
 
-  const storageKey = isUpi ? "savitha_upi_history" : "savitha_manual_history";
+  const storageKey = isOnline ? "savitha_upi_history" : "savitha_manual_history";
   try {
     const existing = JSON.parse(localStorage.getItem(storageKey) || "[]");
     if (!existing.some(e => e.id === entry.id)) {
@@ -2009,34 +2066,21 @@ function openCartModal() {
   if (list) list.innerHTML = html;
   if (total) total.textContent = `₹${finalPayable}`;
   currentCartPayable = finalPayable;
+  activeCheckoutIdempotencyKey = generateCheckoutIdempotencyKey();
 
   updateWalletHeaderPill();
   selectPaymentChannel(selectedPaymentChannel || "upi");
-
-  const upiParams = buildUpiPayParams(finalPayable);
-  const upiUri = `upi://pay?${upiParams}`;
+  refreshRazorpayConfigBadge();
 
   const amtBadge = document.getElementById("cart-upi-amount-label");
   if (amtBadge) {
-    amtBadge.textContent = `Scan & Pay ₹${finalPayable}`;
-  }
-  const phonePeBtn = document.getElementById("btn-connect-phonepe");
-  if (phonePeBtn) {
-    phonePeBtn.textContent = `💜 Pay ₹${finalPayable} with PhonePe`;
+    amtBadge.textContent = `Pay ₹${finalPayable}`;
   }
   const pickupSummary = document.getElementById("cart-pickup-summary-text");
   if (pickupSummary) {
     const pName = (nameInput && nameInput.value.trim()) || (currentUser && currentUser.name) || "Student";
     const pPhone = (phoneInput && phoneInput.value.trim()) || (currentUser && currentUser.phone) || "";
     pickupSummary.textContent = pPhone ? `👤 Pickup: ${pName} (${pPhone})` : `👤 Pickup: ${pName}`;
-  }
-  const upiImg = document.getElementById("cart-upi-qr-img");
-  if (upiImg) {
-    upiImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upiUri)}`;
-  }
-  const upiLink = document.getElementById("cart-upi-deeplink");
-  if (upiLink) {
-    upiLink.href = upiUri;
   }
 
   modal.classList.add("show");
@@ -2049,14 +2093,237 @@ function closeCartModal() {
   if (modal) modal.classList.remove("show");
 }
 
-function placeOrderAndGenerateToken() {
+function finalizeOrderAfterVerification(confirmedOrder, usedCoupon) {
+  if (!confirmedOrder) return;
+  const { streakKey, rewardKey } = getLoyaltyKeys();
+  const currentStreak = parseInt(localStorage.getItem(streakKey) || "0", 10) + 1;
+  localStorage.setItem(streakKey, String(currentStreak));
+
+  const hitTenthMilestone = currentStreak > 0 && currentStreak % 10 === 0;
+  if (usedCoupon === "FREE10") {
+    localStorage.removeItem(rewardKey);
+  }
+  if (hitTenthMilestone) {
+    localStorage.setItem(rewardKey, "true");
+  }
+
+  recordPaymentHistoryEntry(confirmedOrder);
+  if (!liveOrders.some(o => o.id === confirmedOrder.id)) {
+    liveOrders.unshift(confirmedOrder);
+  }
+  if (!myOrders.some(o => o.id === confirmedOrder.id)) {
+    myOrders.unshift(confirmedOrder);
+  }
+  lastPlacedOrder = confirmedOrder;
+
+  try {
+    localStorage.setItem("savitha_live_orders", JSON.stringify(liveOrders));
+    if (currentUser && currentUser.id) {
+      localStorage.setItem(`savitha_my_orders_${currentUser.id}`, JSON.stringify(myOrders));
+    }
+    localStorage.setItem("savitha_student_active_order", JSON.stringify(confirmedOrder));
+  } catch (e) {}
+
+  saveUserData();
+  decrementOrderInventory(confirmedOrder.items || []);
+
+  if (usedCoupon) {
+    try {
+      const used = JSON.parse(localStorage.getItem("savitha_used_coupons") || "{}");
+      used[usedCoupon] = new Date().toDateString();
+      localStorage.setItem("savitha_used_coupons", JSON.stringify(used));
+    } catch (e) {}
+  }
+
+  if (Math.random() < 0.25 && usedCoupon !== "SAVITHA30") {
+    try {
+      localStorage.setItem("savitha_pending_lucky_coupon", "SAVITHA30");
+      showToast("🍀 Lucky Order Bonus! You won a ₹30 campus coupon (SAVITHA30) for a future meal!", "success");
+    } catch (e) {}
+  }
+
+  cart = {};
+  activeCoupon = null;
+  activeCheckoutIdempotencyKey = "";
+  renderDishes();
+  updateCartBar();
+  updateMyOrdersCount();
+  updateLiveOrderBadge();
+  renderLiveOrders();
+  renderLoyaltyStampCard();
+
+  closeCartModal();
+  openTokenModal();
+  if (isBackendConnected && typeof fetchLiveOrdersFromBackend === "function") {
+    fetchLiveOrdersFromBackend();
+  }
+  if (hitTenthMilestone) {
+    openTenthRewardModal(currentStreak, confirmedOrder.token);
+  }
+  if (usedCoupon === "FREE10") {
+    showToast(`🎉 10th ORDER FREE ITEM CLAIMED! Token: ${confirmedOrder.token}`, "success");
+  } else {
+    showToast(`✅ Payment PAID & Order CONFIRMED! Token: ${confirmedOrder.token}`, "success");
+  }
+}
+
+async function markPendingRazorpayOrderFailed(orderId, razorpayOrderId, statusName) {
+  try {
+    await fetch(`${API_BASE}/api/razorpay/mark-failed`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        order_id: orderId || "",
+        razorpay_order_id: razorpayOrderId || "",
+        status: statusName || "PAYMENT_FAILED"
+      })
+    });
+  } catch (e) {}
+}
+
+async function startRazorpayOnlineOrderCheckout({
+  items, totalAmount, discountAmount, usedCoupon,
+  customerName, customerYear, customerPhone, counterNo, blockName
+}) {
+  if (isPaymentInFlight) return;
+  isPaymentInFlight = true;
+  updateCheckoutSubmitBtnLabel();
+
+  if (!activeCheckoutIdempotencyKey) {
+    activeCheckoutIdempotencyKey = generateCheckoutIdempotencyKey();
+  }
+
+  let createData = null;
+  try {
+    const res = await fetch(`${API_BASE}/api/razorpay/create-order`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        idempotencyKey: activeCheckoutIdempotencyKey,
+        userId: currentUser ? currentUser.id : "usr_guest",
+        username: currentUser ? (currentUser.username || currentUser.id) : "guest",
+        customerName,
+        customerYear,
+        customerPhone,
+        items,
+        total: totalAmount,
+        coupon: usedCoupon || "",
+        discount: discountAmount,
+        counterNo,
+        blockName
+      })
+    });
+    const raw = await res.text();
+    try { createData = raw ? JSON.parse(raw) : null; } catch (e) { createData = null; }
+    if (!res.ok || !createData || createData.status !== "success") {
+      const msg = (createData && (createData.error || createData.message)) || "Could not initialize Razorpay checkout on server.";
+      showToast(`❌ ${msg} Order was NOT placed.`, "error");
+      isPaymentInFlight = false;
+      updateCheckoutSubmitBtnLabel();
+      return;
+    }
+  } catch (err) {
+    showToast("❌ Server unavailable for Razorpay checkout. Order was NOT confirmed.", "error");
+    isPaymentInFlight = false;
+    updateCheckoutSubmitBtnLabel();
+    return;
+  }
+
+  if (typeof Razorpay !== "function") {
+    await markPendingRazorpayOrderFailed(createData.order_id, createData.razorpay_order_id, "PAYMENT_FAILED");
+    showToast("⚠️ Razorpay Checkout SDK failed to load. Order was NOT confirmed.", "error");
+    isPaymentInFlight = false;
+    updateCheckoutSubmitBtnLabel();
+    return;
+  }
+
+  const options = {
+    key: createData.key_id,
+    amount: createData.amount_paise,
+    currency: createData.currency || "INR",
+    name: "Savitha Canteen",
+    description: `Campus Food Order ${createData.token || ""}`,
+    order_id: createData.razorpay_order_id,
+    prefill: {
+      name: customerName,
+      contact: customerPhone || ""
+    },
+    notes: {
+      order_id: createData.order_id,
+      token: createData.token,
+      delivery_location: `${blockName} • ${counterNo}`
+    },
+    theme: { color: "#4f46e5" },
+    modal: {
+      ondismiss: async function () {
+        await markPendingRazorpayOrderFailed(createData.order_id, createData.razorpay_order_id, "PAYMENT_CANCELLED");
+        isPaymentInFlight = false;
+        activeCheckoutIdempotencyKey = generateCheckoutIdempotencyKey();
+        updateCheckoutSubmitBtnLabel();
+        showToast("⚠️ Payment cancelled. Your order was NOT confirmed.", "warning");
+      }
+    },
+    handler: async function (rzpResponse) {
+      // NEVER confirm on frontend success alone — verify cryptographic signature on backend first!
+      try {
+        const verifyRes = await fetch(`${API_BASE}/api/razorpay/verify`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            order_id: createData.order_id,
+            razorpay_order_id: rzpResponse.razorpay_order_id,
+            razorpay_payment_id: rzpResponse.razorpay_payment_id,
+            razorpay_signature: rzpResponse.razorpay_signature
+          })
+        });
+        const verifyRaw = await verifyRes.text();
+        let verifyData = null;
+        try { verifyData = verifyRaw ? JSON.parse(verifyRaw) : null; } catch (e) { verifyData = null; }
+
+        if (!verifyRes.ok || !verifyData || verifyData.verified !== true ||
+            verifyData.payment_status !== "PAID" || verifyData.order_status !== "CONFIRMED" || !verifyData.order) {
+          const errMsg = (verifyData && verifyData.error) || "Signature verification failed";
+          showToast(`❌ ${errMsg}. Order was NOT confirmed.`, "error");
+          isPaymentInFlight = false;
+          updateCheckoutSubmitBtnLabel();
+          return;
+        }
+
+        isPaymentInFlight = false;
+        updateCheckoutSubmitBtnLabel();
+        finalizeOrderAfterVerification(verifyData.order, usedCoupon);
+      } catch (err) {
+        isPaymentInFlight = false;
+        updateCheckoutSubmitBtnLabel();
+        showToast("❌ Payment verification request failed. Order was NOT confirmed.", "error");
+      }
+    }
+  };
+
+  try {
+    const rzp = new Razorpay(options);
+    rzp.on("payment.failed", async function () {
+      await markPendingRazorpayOrderFailed(createData.order_id, createData.razorpay_order_id, "PAYMENT_FAILED");
+      isPaymentInFlight = false;
+      activeCheckoutIdempotencyKey = generateCheckoutIdempotencyKey();
+      updateCheckoutSubmitBtnLabel();
+      showToast("❌ Razorpay payment failed. Order was NOT confirmed.", "error");
+    });
+    rzp.open();
+  } catch (err) {
+    await markPendingRazorpayOrderFailed(createData.order_id, createData.razorpay_order_id, "PAYMENT_FAILED");
+    isPaymentInFlight = false;
+    updateCheckoutSubmitBtnLabel();
+    showToast("❌ Could not open Razorpay Checkout.", "error");
+  }
+}
+
+async function placeOrderAndGenerateToken() {
   const entries = Object.entries(cart);
   if (entries.length === 0) {
     showToast("Your cart is empty! Please add dishes first.", "warning");
     return;
   }
-
-  closeCartModal();
 
   const nameInput = document.getElementById("order-customer-name");
   const yearInput = document.getElementById("order-customer-year");
@@ -2101,38 +2368,39 @@ function placeOrderAndGenerateToken() {
     totalAmount = Math.max(0, totalAmount - discountAmount);
   }
 
-  const chosenPayment = selectedPaymentChannel === "upi"
-    ? "PhonePe / Paytm UPI"
-    : (selectedManualSubMethod || "Pay at Counter");
-  const paymentChannel = selectedPaymentChannel === "upi" ? "UPI" : "Manual Pay";
-  const upiRefInput = document.getElementById("cart-upi-ref-input");
-  const upiRef = (paymentChannel === "UPI")
-    ? ((upiRefInput && upiRefInput.value.trim()) || ("UPI" + String(Date.now()).slice(-8)))
-    : "";
+  const counterNo = assignCounterForItems(items);
+  const blockName = selectedCampusBlock || "Main Dining Complex";
+  const usedCoupon = activeCoupon ? activeCoupon.code : null;
+
+  // Online orders MUST go through Razorpay server-side creation & HMAC verification!
+  if (selectedPaymentChannel === "upi" && totalAmount > 0) {
+    await startRazorpayOnlineOrderCheckout({
+      items,
+      totalAmount,
+      discountAmount,
+      usedCoupon,
+      customerName,
+      customerYear,
+      customerPhone,
+      counterNo,
+      blockName
+    });
+    return;
+  }
+
+  // Manual counter payment (Pay at Counter) or 100%-discounted ₹0 order
+  closeCartModal();
+
+  const chosenPayment = selectedManualSubMethod || "Pay at Counter";
+  const paymentChannel = "Manual Pay";
 
   if (chosenPayment === "Meal Credit" && totalAmount > 0) {
     const wallet = getUserWallet();
     if (wallet.balance < totalAmount) {
-      showToast(`💳 Insufficient Meal Credit (₹${wallet.balance}). Switch to UPI or Cash at Counter!`, "warning");
+      showToast(`💳 Insufficient Meal Credit (₹${wallet.balance}). Switch to Razorpay Online or Pay at Counter!`, "warning");
       openCartModal();
       return;
     }
-  }
-
-  // Increment loyalty streak (1 -> 10 triggers reward popup, then next order starts from 1st)
-  const { streakKey, rewardKey } = getLoyaltyKeys();
-  const currentStreak = parseInt(localStorage.getItem(streakKey) || "0", 10) + 1;
-  localStorage.setItem(streakKey, String(currentStreak));
-
-  const usedCoupon = activeCoupon ? activeCoupon.code : null;
-  activeCoupon = null; // reset for next cart
-
-  const hitTenthMilestone = currentStreak > 0 && currentStreak % 10 === 0;
-  if (usedCoupon === "FREE10") {
-    localStorage.removeItem(rewardKey);
-  }
-  if (hitTenthMilestone) {
-    localStorage.setItem(rewardKey, "true");
   }
 
   const letters = ["A", "B", "C", "D"];
@@ -2146,10 +2414,7 @@ function placeOrderAndGenerateToken() {
     deductUserWallet(totalAmount, token, `${items.map(i => i.name).slice(0, 2).join(", ")} (${token})`);
   }
 
-  const counterNo = assignCounterForItems(items);
-  const blockName = selectedCampusBlock || "Main Dining Complex";
-  const paymentStatus = (chosenPayment === "Meal Credit" || paymentChannel === "UPI") ? "Paid" : "Pay at Counter";
-
+  const paymentStatus = chosenPayment === "Meal Credit" ? "PAID" : "Pay at Counter";
   const totalQty = items.reduce((sum, it) => sum + (it.qty || 1), 0);
   const prepMinutes = Math.min(25, Math.max(8, 8 + Math.floor(totalQty * 2)));
   const arrivalDate = new Date(now.getTime() + prepMinutes * 60000);
@@ -2175,14 +2440,14 @@ function placeOrderAndGenerateToken() {
     paymentMethod: chosenPayment,
     paymentStatus: paymentStatus,
     paymentChannel: paymentChannel,
-    upiRef: upiRef,
+    upiRef: "",
     counterNo: counterNo,
     blockName: blockName,
     orderSource: "Online",
     dishRatings: {},
     time: timeStr,
     timestamp: Date.now(),
-    status: "Cooking",
+    status: totalAmount === 0 ? "CONFIRMED" : "Cooking",
     prepTime: `${prepMinutes - 2}-${prepMinutes + 2} mins`,
     arrivalTime: arrivalTimeStr,
     arrival_time: arrivalTimeStr,
@@ -2190,24 +2455,6 @@ function placeOrderAndGenerateToken() {
     arrival_minutes: prepMinutes
   };
 
-  if (upiRefInput) upiRefInput.value = "";
-  recordPaymentHistoryEntry(newOrder);
-
-  liveOrders.unshift(newOrder);
-  myOrders.unshift(newOrder);
-  lastPlacedOrder = newOrder;
-
-  try {
-    localStorage.setItem("savitha_live_orders", JSON.stringify(liveOrders));
-    if (currentUser && currentUser.id) {
-      localStorage.setItem(`savitha_my_orders_${currentUser.id}`, JSON.stringify(myOrders));
-    }
-    localStorage.setItem("savitha_student_active_order", JSON.stringify(newOrder));
-  } catch (e) {}
-
-  saveUserData();
-
-  // Sync to backend API if available
   try {
     fetch(`${API_BASE}/api/orders`, {
       method: "POST",
@@ -2216,43 +2463,7 @@ function placeOrderAndGenerateToken() {
     }).catch(() => {});
   } catch (e) {}
 
-  // Decrement inventory portions in kitchen stock
-  decrementOrderInventory(items);
-
-  // Record used coupon in daily cooldown
-  if (usedCoupon) {
-    try {
-      const used = JSON.parse(localStorage.getItem("savitha_used_coupons") || "{}");
-      used[usedCoupon] = new Date().toDateString();
-      localStorage.setItem("savitha_used_coupons", JSON.stringify(used));
-    } catch (e) {}
-  }
-
-  // Random lucky coupon roll: Only 25% chance (don't give coupons everytime!)
-  if (Math.random() < 0.25 && usedCoupon !== "SAVITHA30") {
-    try {
-      localStorage.setItem("savitha_pending_lucky_coupon", "SAVITHA30");
-      showToast("🍀 Lucky Order Bonus! You won a ₹30 campus coupon (SAVITHA30) for a future meal!", "success");
-    } catch (e) {}
-  }
-
-  cart = {};
-  renderDishes();
-  updateCartBar();
-  updateMyOrdersCount();
-  updateLiveOrderBadge();
-  renderLoyaltyStampCard();
-
-  // If we order anything, it is visible ONLY in My Orders, not anywhere else!
-  openMyOrdersModal();
-  if (hitTenthMilestone) {
-    openTenthRewardModal(currentStreak, token);
-  }
-  if (usedCoupon === "FREE10") {
-    showToast(`🎉 10th ORDER FREE ITEM (Drink/Snack) CLAIMED! Token: ${token}`, "success");
-  } else {
-    showToast(`🎉 Order placed successfully! Token: ${token} (View in My Orders)`, "success");
-  }
+  finalizeOrderAfterVerification(newOrder, usedCoupon);
 }
 
 function openTokenModal() {
@@ -2268,8 +2479,28 @@ function openTokenModal() {
 
     if (tokenDisplay) tokenDisplay.textContent = target.token;
     if (totalDisplay) totalDisplay.textContent = `₹${target.total}`;
+    const confirmedBadge = document.getElementById("token-confirmed-badge");
+    const confirmedTitle = document.getElementById("token-confirmed-title");
+    const payChip = document.getElementById("token-payment-id-chip");
+    const isPaid = String(target.paymentStatus || "").toUpperCase() === "PAID";
+    if (confirmedBadge) {
+      confirmedBadge.textContent = isPaid
+        ? "✓ PAYMENT PAID • ORDER CONFIRMED"
+        : "✓ ORDER PLACED • PAY AT COUNTER";
+    }
+    if (confirmedTitle) {
+      confirmedTitle.textContent = isPaid ? "Order Confirmed!" : "You Got the Order!";
+    }
+    if (payChip) {
+      if (target.razorpayPaymentId || target.upiRef) {
+        payChip.style.display = "block";
+        payChip.textContent = `💳 Payment: ${target.paymentStatus || "PAID"} (${target.razorpayPaymentId || target.upiRef})`;
+      } else {
+        payChip.style.display = "none";
+      }
+    }
     if (orderMsg) {
-      orderMsg.textContent = `The kitchen is preparing order for ${target.customer || "Student"} (${target.paymentMethod || "Cashless"}).`;
+      orderMsg.textContent = `Order confirmed for ${target.customer || target.customerName || "Student"} (${target.paymentMethod || "Razorpay Online"}). Food preparation has started!`;
     }
 
     const counterBadge = document.getElementById("token-counter-badge");
@@ -2331,6 +2562,13 @@ function updateActiveOrderBanner() {
 function isOrderDeliveredOrClosed(ord) {
   if (!ord) return true;
   const s = String(ord.status || "").toLowerCase();
+  const ps = String(ord.paymentStatus || "").toLowerCase();
+  if (
+    s.includes("payment_pending") || s.includes("payment_failed") || s.includes("payment_cancelled") ||
+    ps.includes("payment_pending") || ps.includes("payment_failed") || ps.includes("payment_cancelled")
+  ) {
+    return true;
+  }
   return (
     s.includes("picked") ||
     s.includes("handed") ||
@@ -4273,10 +4511,13 @@ function renderLiveOrders() {
   const container = document.getElementById("live-orders-container");
   if (!container) return;
 
-  // Hide delivered / handed-over / cancelled tickets from the active Live Orders queue
+  // Hide delivered / handed-over / cancelled / unpaid tickets from the active Live Orders queue
   let orders = liveOrders.filter(o => !isOrderDeliveredOrClosed(o));
   if (currentLiveOrderFilter === "prep" || currentLiveOrderFilter === "cooking") {
-    orders = orders.filter(o => o.status === "Cooking");
+    orders = orders.filter(o => {
+      const st = String(o.status || "").toLowerCase();
+      return st === "cooking" || st === "confirmed" || st.includes("prepar");
+    });
   } else if (currentLiveOrderFilter === "ready") {
     orders = orders.filter(o => String(o.status || "").toLowerCase().includes("ready"));
   }
@@ -4294,8 +4535,8 @@ function renderLiveOrders() {
     const sLower = String(ord.status || "").toLowerCase();
     const isPickedUp = sLower.includes("picked");
     const isReady = isPickedUp || sLower.includes("ready");
-    const statusBg = isReady ? "#dcfce7" : "#fef3c7";
-    const statusColor = isReady ? "#16a34a" : "#d97706";
+    const statusBg = isReady ? "#dcfce7" : (sLower === "confirmed" ? "#dbeafe" : "#fef3c7");
+    const statusColor = isReady ? "#16a34a" : (sLower === "confirmed" ? "#1d4ed8" : "#d97706");
     const actionBtn = isPickedUp
       ? `<span style="font-size:0.8rem; color:#059669; font-weight:800;">🎉 Collected</span>`
       : (isReady
@@ -4304,7 +4545,12 @@ function renderLiveOrders() {
              <span>🔔</span> Call Token (Ready)
            </button>`);
 
-    const itemsStr = (ord.items || []).map(i => `${i.qty}x ${i.name}`).join(", ");
+    const itemsRows = (ord.items || []).map(i => `
+      <div style="display:flex; justify-content:space-between; font-size:0.84rem; padding:2px 0;">
+        <span>${i.qty}x ${escapeHtml(i.name)}</span>
+        <strong>₹${Number(i.price || 0) * Number(i.qty || 1)}</strong>
+      </div>
+    `).join("");
 
     let studentName = ord.customer || ord.customerName || ord.customer_name;
     if (!studentName || studentName.toLowerCase() === "student") {
@@ -4325,6 +4571,11 @@ function renderLiveOrders() {
       ? `<span style="font-size:0.7rem; background:#ede9fe; color:#6d28d9; padding:2px 7px; border-radius:6px; font-weight:800;">🧾 POS</span>`
       : "";
 
+    const payStatusUpper = String(ord.paymentStatus || "").toUpperCase();
+    const payBadgeColor = payStatusUpper === "PAID" ? "#15803d" : "#b45309";
+    const payBadgeBg = payStatusUpper === "PAID" ? "#dcfce7" : "#fef3c7";
+    const payRef = ord.razorpayPaymentId || ord.upiRef || "";
+
     return `
       <div class="live-order-card" style="background:#ffffff; border:1.5px solid var(--border); border-radius:12px; padding:14px; margin-bottom:12px; box-shadow:var(--shadow-sm);">
         <div class="live-order-top" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
@@ -4338,14 +4589,20 @@ function renderLiveOrders() {
             </div>
           </div>
           <span style="font-size:0.75rem; font-weight:800; padding:3px 9px; border-radius:999px; background:${statusBg}; color:${statusColor}; white-space:nowrap; flex-shrink:0;">
-            ${ord.status}
+            ${escapeHtml(ord.status)}
           </span>
         </div>
-        <div style="font-size:0.76rem; color:#4f46e5; font-weight:700; margin-bottom:6px; line-height:1.35;">
-          📍 ${escapeHtml(ord.blockName || "Main Dining Complex")} • ${escapeHtml(ord.counterNo || "Counter 1")} • 💳 ${escapeHtml(ord.paymentMethod || "Cashless")}
+        <div style="font-size:0.76rem; color:#4f46e5; font-weight:700; margin-bottom:6px; line-height:1.4;">
+          📍 ${escapeHtml(ord.deliveryLocation || `${ord.blockName || "Main Dining Complex"} • ${ord.counterNo || "Counter 1"}`)}
         </div>
-        <div style="font-size:0.86rem; color:var(--text-main); margin-bottom:10px; line-height:1.4;">
-          <strong>Items:</strong> ${itemsStr || "Dishes"}
+        <div style="font-size:0.75rem; margin-bottom:8px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span style="background:${payBadgeBg}; color:${payBadgeColor}; font-weight:800; padding:2px 8px; border-radius:999px;">
+            💳 ${escapeHtml(ord.paymentStatus || "Pending")} • ${escapeHtml(ord.paymentMethod || "Razorpay")}
+          </span>
+          ${payRef ? `<span style="color:#475569; font-weight:700; font-family:monospace;">Ref: ${escapeHtml(payRef)}</span>` : ""}
+        </div>
+        <div style="background:#f8fafc; border:1px solid #f1f5f9; border-radius:8px; padding:6px 10px; margin-bottom:10px;">
+          ${itemsRows || '<div style="font-size:0.84rem;">Dishes</div>'}
         </div>
         <div class="live-order-footer" style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #f1f5f9; padding-top:8px; gap:8px; flex-wrap:wrap;">
           <span style="font-weight:800; font-size:0.92rem; color:var(--primary);">₹${ord.total} <span style="font-size:0.75rem; color:var(--text-muted); font-weight:normal;">(${ord.time || "Just now"})</span></span>

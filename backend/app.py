@@ -5,7 +5,13 @@ Provides endpoints for demand prediction, analytics, prediction history, and hea
 import os
 import sys
 import json
+import hmac
+import hashlib
+import base64
+import secrets
 import sqlite3
+import urllib.request
+import urllib.error
 import joblib
 import pandas as pd
 from datetime import datetime
@@ -15,6 +21,27 @@ from flask_cors import CORS
 # Add root directory to sys.path
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.append(BASE_DIR)
+
+def _load_local_env():
+    """Load optional .env key=value pairs into os.environ without overriding existing env vars."""
+    env_path = os.path.join(BASE_DIR, ".env")
+    if not os.path.exists(env_path):
+        return
+    try:
+        with open(env_path, "r", encoding="utf-8") as fh:
+            for raw_line in fh:
+                line = raw_line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, v = line.split("=", 1)
+                k = k.strip()
+                v = v.strip().strip('"').strip("'")
+                if k and k not in os.environ:
+                    os.environ[k] = v
+    except Exception:
+        pass
+
+_load_local_env()
 
 app = Flask(__name__, static_folder=os.path.join(BASE_DIR, "frontend"))
 CORS(app)  # Enable CORS for all routes
@@ -148,7 +175,12 @@ def init_db():
         "order_source TEXT",
         "dish_ratings TEXT",
         "payment_channel TEXT",
-        "upi_ref TEXT"
+        "upi_ref TEXT",
+        "razorpay_order_id TEXT",
+        "razorpay_payment_id TEXT",
+        "razorpay_signature TEXT",
+        "verified_at TEXT",
+        "idempotency_key TEXT"
     ]:
         try:
             cursor.execute(f"ALTER TABLE live_orders ADD COLUMN {col_def}")
@@ -282,6 +314,23 @@ def init_db():
         CREATE TABLE IF NOT EXISTS site_settings (
             key TEXT PRIMARY KEY,
             value TEXT
+        )
+    ''')
+
+    # Verified Razorpay payment ledger (prevents duplicate payment processing & replay)
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS verified_payments (
+            razorpay_payment_id TEXT PRIMARY KEY,
+            razorpay_order_id TEXT UNIQUE NOT NULL,
+            order_id TEXT NOT NULL,
+            amount_paise INTEGER NOT NULL,
+            currency TEXT DEFAULT 'INR',
+            payment_status TEXT NOT NULL,
+            verified_via TEXT NOT NULL,
+            signature TEXT DEFAULT '',
+            payload_json TEXT DEFAULT '{}',
+            created_at TEXT NOT NULL,
+            timestamp INTEGER NOT NULL
         )
     ''')
 
@@ -764,74 +813,84 @@ def get_all_users():
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
 
+UNPAID_STATUSES = {"PAYMENT_PENDING", "PAYMENT_FAILED", "PAYMENT_CANCELLED"}
+
+def _format_order_row(d):
+    """Normalize a live_orders DB row into the full JSON contract for student and admin views."""
+    try:
+        items_list = json.loads(d.get("items") or "[]")
+    except Exception:
+        items_list = []
+    try:
+        dish_ratings = json.loads(d.get("dish_ratings") or "{}")
+    except Exception:
+        dish_ratings = {}
+    pm = str(d.get("payment_method") or "Pay at Counter")
+    default_ch = "UPI" if any(k in pm.lower() for k in ("upi", "phonepe", "paytm", "razorpay")) else "Manual Pay"
+    return {
+        "id": d["id"],
+        "token": d["token"],
+        "userId": d.get("user_id", ""),
+        "username": d.get("username", ""),
+        "customer": d["customer_name"],
+        "customerName": d["customer_name"],
+        "customer_name": d["customer_name"],
+        "customerYear": d["customer_year"],
+        "customer_year": d["customer_year"],
+        "customerPhone": d["customer_phone"],
+        "customer_phone": d["customer_phone"],
+        "items": items_list,
+        "total": d["total"],
+        "time": d["time"],
+        "arrivalTime": d.get("arrival_time") or "",
+        "arrival_time": d.get("arrival_time") or "",
+        "arrivalMinutes": d.get("arrival_minutes") or 10,
+        "arrival_minutes": d.get("arrival_minutes") or 10,
+        "paymentMethod": pm,
+        "paymentStatus": d.get("payment_status") or "Pending",
+        "paymentChannel": d.get("payment_channel") or default_ch,
+        "upiRef": d.get("upi_ref") or "",
+        "razorpayOrderId": d.get("razorpay_order_id") or "",
+        "razorpayPaymentId": d.get("razorpay_payment_id") or "",
+        "verifiedAt": d.get("verified_at") or "",
+        "counterNo": d.get("counter_no") or "Counter 1",
+        "blockName": d.get("block_name") or "Main Dining Complex",
+        "deliveryLocation": f"{d.get('block_name') or 'Main Dining Complex'} • {d.get('counter_no') or 'Counter 1'}",
+        "orderSource": d.get("order_source") or "Online",
+        "dishRatings": dish_ratings,
+        "status": d["status"],
+        "timestamp": d["timestamp"]
+    }
+
 @app.route("/api/orders", methods=["GET"])
 def get_live_orders():
-    """Retrieve orders, strictly filtering by user_id/customer_phone if specified for student data isolation."""
+    """Retrieve verified/confirmed orders (unpaid PAYMENT_PENDING/FAILED/CANCELLED orders are hidden from Admin)."""
     try:
         user_id = request.args.get("user_id") or request.args.get("userId")
         phone = request.args.get("phone") or request.args.get("customer_phone") or request.args.get("customerPhone")
         clean_phone = ''.join(c for c in phone if c.isdigit()) if phone else ""
+        exclude_clause = (
+            "UPPER(COALESCE(status, '')) NOT IN ('PAYMENT_PENDING', 'PAYMENT_FAILED', 'PAYMENT_CANCELLED') "
+            "AND UPPER(COALESCE(payment_status, '')) NOT IN ('PAYMENT_PENDING', 'PAYMENT_FAILED', 'PAYMENT_CANCELLED')"
+        )
 
         conn = sqlite3.connect(DB_PATH)
         conn.row_factory = sqlite3.Row
         cursor = conn.cursor()
 
-        # Strict isolation: if student phone or user_id provided, only return their matching orders
         if clean_phone or (user_id and user_id not in ["", "usr_guest", "guest"]):
-            cursor.execute('''
+            cursor.execute(f'''
                 SELECT * FROM live_orders 
-                WHERE (user_id IS NOT NULL AND user_id != '' AND user_id = ?) 
-                   OR (customer_phone IS NOT NULL AND customer_phone != '' AND customer_phone LIKE ?)
+                WHERE ((user_id IS NOT NULL AND user_id != '' AND user_id = ?) 
+                   OR (customer_phone IS NOT NULL AND customer_phone != '' AND customer_phone LIKE ?))
+                  AND {exclude_clause}
                 ORDER BY timestamp DESC
             ''', (user_id or "", f"%{clean_phone}%" if clean_phone else "__none__"))
         else:
-            cursor.execute("SELECT * FROM live_orders ORDER BY timestamp DESC")
-            
-        rows = cursor.fetchall()
-        orders = []
-        for row in rows:
-            d = dict(row)
-            # Parse JSON items
-            try:
-                items_list = json.loads(d.get("items") or "[]")
-            except Exception:
-                items_list = []
-            
-            try:
-                dish_ratings = json.loads(d.get("dish_ratings") or "{}")
-            except Exception:
-                dish_ratings = {}
+            cursor.execute(f"SELECT * FROM live_orders WHERE {exclude_clause} ORDER BY timestamp DESC")
 
-            orders.append({
-                "id": d["id"],
-                "token": d["token"],
-                "userId": d.get("user_id", ""),
-                "username": d.get("username", ""),
-                "customer": d["customer_name"],
-                "customerName": d["customer_name"],
-                "customer_name": d["customer_name"],
-                "customerYear": d["customer_year"],
-                "customer_year": d["customer_year"],
-                "customerPhone": d["customer_phone"],
-                "customer_phone": d["customer_phone"],
-                "items": items_list,
-                "total": d["total"],
-                "time": d["time"],
-                "arrivalTime": d.get("arrival_time") or "",
-                "arrival_time": d.get("arrival_time") or "",
-                "arrivalMinutes": d.get("arrival_minutes") or 10,
-                "arrival_minutes": d.get("arrival_minutes") or 10,
-                "paymentMethod": d.get("payment_method") or "Pay at Counter",
-                "paymentStatus": d.get("payment_status") or "Pending",
-                "paymentChannel": d.get("payment_channel") or ("UPI" if "upi" in str(d.get("payment_method") or "").lower() or "phonepe" in str(d.get("payment_method") or "").lower() or "paytm" in str(d.get("payment_method") or "").lower() else "Manual Pay"),
-                "upiRef": d.get("upi_ref") or "",
-                "counterNo": d.get("counter_no") or "Counter 1",
-                "blockName": d.get("block_name") or "Main Dining Complex",
-                "orderSource": d.get("order_source") or "Online",
-                "dishRatings": dish_ratings,
-                "status": d["status"],
-                "timestamp": d["timestamp"]
-            })
+        rows = cursor.fetchall()
+        orders = [_format_order_row(dict(row)) for row in rows]
         conn.close()
         return jsonify({"status": "success", "count": len(orders), "orders": orders})
     except Exception as e:
@@ -839,7 +898,7 @@ def get_live_orders():
 
 @app.route("/api/orders", methods=["POST"])
 def create_live_order():
-    """Save a new student order and broadcast to Kitchen Staff."""
+    """Save a manual/counter/POS student order. Online Razorpay orders MUST go through /api/razorpay/create-order & /verify."""
     try:
         data = request.get_json(force=True)
         if not data:
@@ -864,13 +923,27 @@ def create_live_order():
         status = data.get("status") or "Preparing in Kitchen ⏳"
         timestamp = int(data.get("timestamp") or (datetime.now().timestamp() * 1000))
         payment_method = data.get("paymentMethod") or data.get("payment_method") or "Pay at Counter"
-        payment_status = data.get("paymentStatus") or data.get("payment_status") or ("Paid" if ("upi" in payment_method.lower() or "phonepe" in payment_method.lower() or "paytm" in payment_method.lower() or "meal credit" in payment_method.lower()) else "Pending")
         payment_channel = data.get("paymentChannel") or data.get("payment_channel") or ("UPI" if ("upi" in payment_method.lower() or "phonepe" in payment_method.lower() or "paytm" in payment_method.lower()) else "Manual Pay")
+        payment_status = data.get("paymentStatus") or data.get("payment_status") or ("Paid" if "meal credit" in payment_method.lower() else "Pending")
         upi_ref = str(data.get("upiRef") or data.get("upi_ref") or "").strip()
         counter_no = data.get("counterNo") or data.get("counter_no") or "Counter 1"
         block_name = data.get("blockName") or data.get("block_name") or "Main Dining Complex"
         order_source = data.get("orderSource") or data.get("order_source") or "Online"
         dish_ratings_json = json.dumps(data.get("dishRatings") or {})
+
+        # Prevent frontend-only spoofing of paid online / Razorpay orders
+        is_online_gateway = ("razorpay" in payment_method.lower() or "razorpay" in payment_channel.lower())
+        if is_online_gateway:
+            conn_chk = sqlite3.connect(DB_PATH)
+            cur_chk = conn_chk.cursor()
+            cur_chk.execute("SELECT order_id FROM verified_payments WHERE order_id = ?", (order_id,))
+            has_verified = cur_chk.fetchone() is not None
+            conn_chk.close()
+            if not has_verified:
+                return jsonify({
+                    "status": "error",
+                    "error": "Online Razorpay payments must be verified via /api/razorpay/verify before confirmation."
+                }), 403
 
         conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()
@@ -1533,7 +1606,13 @@ def get_payments_history():
         conn = sqlite3.connect(DB_PATH)
         conn.row_factory = sqlite3.Row
         cursor = conn.cursor()
-        cursor.execute("SELECT id, token, customer_name, total, payment_method, payment_status, payment_channel, upi_ref, time, timestamp FROM live_orders ORDER BY timestamp DESC LIMIT 100")
+        cursor.execute("""
+            SELECT id, token, customer_name, total, payment_method, payment_status, payment_channel, upi_ref, razorpay_payment_id, time, timestamp
+            FROM live_orders
+            WHERE UPPER(COALESCE(payment_status, '')) NOT IN ('PAYMENT_PENDING', 'PAYMENT_FAILED', 'PAYMENT_CANCELLED')
+              AND UPPER(COALESCE(status, '')) NOT IN ('PAYMENT_PENDING', 'PAYMENT_FAILED', 'PAYMENT_CANCELLED')
+            ORDER BY timestamp DESC LIMIT 100
+        """)
         rows = cursor.fetchall()
         conn.close()
 
@@ -1550,11 +1629,11 @@ def get_payments_history():
                 "amount": d["total"],
                 "paymentMethod": d["payment_method"] or "Manual Pay",
                 "paymentStatus": d["payment_status"] or "Paid",
-                "upiRef": d.get("upi_ref") or "",
+                "upiRef": d.get("razorpay_payment_id") or d.get("upi_ref") or "",
                 "time": d["time"],
                 "timestamp": d["timestamp"]
             }
-            if ch == "upi" or any(k in pm for k in ["upi", "phonepe", "paytm"]):
+            if ch in ("upi", "razorpay") or any(k in pm for k in ["upi", "phonepe", "paytm", "razorpay"]):
                 upi_history.append(entry)
             else:
                 manual_history.append(entry)
@@ -1719,6 +1798,489 @@ def save_todays_special():
         return jsonify({"status": "success", "todays_special": data})
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
+
+# =========================================================================
+# RAZORPAY SERVER-SIDE CHECKOUT, SIGNATURE VERIFICATION & WEBHOOK ENGINE
+# =========================================================================
+_BASE_MENU_PRICES = {
+    "todays_special_combo": 99, "veg_biryani": 110, "chicken_biryani": 150,
+    "masala_dosa": 80, "idli_vada": 65, "puri_bhaji": 75, "paneer_thali": 130,
+    "paneer_roti": 125, "chole_bhature": 95, "curd_rice": 70, "fried_rice": 90,
+    "egg_fried_rice": 110, "hakka_noodles": 95, "chicken_roll": 110, "paneer_roll": 100,
+    "pav_bhaji": 90, "samosa_chai": 40, "onion_pakoda": 50, "masala_maggi": 55,
+    "sandwich": 65, "cold_coffee": 50, "mango_lassi": 60, "lime_soda": 40,
+    "gulab_jamun": 45, "brownie_icecream": 95, "chicken_noodles": 125,
+    "peri_peri_fries": 60, "campus_burger": 75, "chicken_burger": 95,
+    "medu_vada_plate": 50, "ghee_podi_idli": 70, "rava_masala_dosa": 85,
+    "special_chicken_fried_rice": 130, "south_executive_meal": 120,
+    "fresh_watermelon_juice": 40, "aloo_paratha_curd": 70, "ghee_masala_uttapam": 75,
+    "veg_pulao_raita": 95, "chicken_65_biryani": 165, "dal_makhani_naan": 120,
+    "gobi_manchurian": 85, "egg_bhurji_pav": 75, "filter_coffee": 30,
+    "oreo_chocolate_shake": 70, "paneer_cheese_sandwich": 80
+}
+
+def _get_razorpay_credentials():
+    return (
+        os.environ.get("RAZORPAY_KEY_ID", "").strip(),
+        os.environ.get("RAZORPAY_KEY_SECRET", "").strip(),
+        os.environ.get("RAZORPAY_WEBHOOK_SECRET", "").strip()
+    )
+
+def _compute_server_order_total(items_data, coupon_code, cursor):
+    """Compute authoritative server-side order items & payable total in INR."""
+    price_map = dict(_BASE_MENU_PRICES)
+    name_map = {}
+    try:
+        cursor.execute("SELECT id, data, deleted FROM custom_dishes")
+        for r_id, r_data, r_del in cursor.fetchall():
+            if r_del:
+                price_map.pop(r_id, None)
+            elif r_data:
+                obj = json.loads(r_data)
+                if obj.get("price"):
+                    price_map[r_id] = max(1, int(obj["price"]))
+                if obj.get("name"):
+                    name_map[r_id] = str(obj["name"])
+    except Exception:
+        pass
+    try:
+        cursor.execute("SELECT value FROM site_settings WHERE key = 'todays_special'")
+        sp_row = cursor.fetchone()
+        if sp_row and sp_row[0]:
+            sp = json.loads(sp_row[0])
+            if sp.get("price"):
+                price_map["todays_special_combo"] = max(1, int(sp["price"]))
+            if sp.get("title"):
+                name_map["todays_special_combo"] = f"Today's Special: {sp['title']}"
+    except Exception:
+        pass
+
+    normalized_items = []
+    subtotal = 0
+    for it in (items_data or []):
+        dish_id = str(it.get("dishId") or it.get("id") or "").strip()
+        qty = max(1, int(it.get("qty") or 1))
+        if dish_id in price_map:
+            unit_price = int(price_map[dish_id])
+        else:
+            unit_price = max(1, int(it.get("price") or 50))
+        dish_name = name_map.get(dish_id) or str(it.get("name") or dish_id or "Item")
+        subtotal += unit_price * qty
+        normalized_items.append({
+            "dishId": dish_id,
+            "name": dish_name,
+            "qty": qty,
+            "price": unit_price
+        })
+
+    code = str(coupon_code or "").strip().upper()
+    discount = 0
+    if code == "FREE10":
+        discount = min(subtotal, 35)
+    elif code in ("SPECIAL99", "SPECIAL50"):
+        discount = min(subtotal, 99)
+    elif code == "SAVITHA30" and subtotal >= 99:
+        discount = 30
+    elif code == "FREEDRINK" and subtotal >= 70:
+        discount = 25
+
+    final_total = max(1, subtotal - discount)
+    return normalized_items, subtotal, discount, final_total
+
+def _verify_razorpay_signature_hmac(razorpay_order_id, razorpay_payment_id, signature, key_secret):
+    """Constant-time HMAC-SHA256 verification of Razorpay checkout payment signature."""
+    if not razorpay_order_id or not razorpay_payment_id or not signature or not key_secret:
+        return False
+    msg = f"{razorpay_order_id}|{razorpay_payment_id}".encode("utf-8")
+    expected = hmac.new(key_secret.encode("utf-8"), msg, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, str(signature).strip())
+
+def _razorpay_api_request(method, path, payload, key_id, key_secret):
+    """Call Razorpay REST API v1 using HTTP Basic Auth."""
+    url = f"https://api.razorpay.com/v1{path}"
+    body = json.dumps(payload).encode("utf-8") if payload is not None else None
+    token_b64 = base64.b64encode(f"{key_id}:{key_secret}".encode("utf-8")).decode("ascii")
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers={
+            "Authorization": f"Basic {token_b64}",
+            "Content-Type": "application/json",
+            "User-Agent": "SavithaCanteen/1.0"
+        },
+        method=method
+    )
+    with urllib.request.urlopen(req, timeout=12) as resp:
+        raw = resp.read().decode("utf-8", errors="ignore")
+        return json.loads(raw or "{}")
+
+def _finalize_razorpay_order_paid(conn, order_id, rzp_order_id, rzp_payment_id, signature, verified_via, amount_paise=None, payload_obj=None):
+    """Idempotently mark payment PAID and order CONFIRMED inside an atomic SQLite transaction."""
+    cursor = conn.cursor()
+    cursor.execute("BEGIN IMMEDIATE")
+
+    # 1. Prevent duplicate payment processing
+    cursor.execute(
+        "SELECT order_id, razorpay_order_id FROM verified_payments WHERE razorpay_payment_id = ?",
+        (rzp_payment_id,)
+    )
+    dup_pay = cursor.fetchone()
+    if dup_pay:
+        existing_oid = dup_pay["order_id"] if isinstance(dup_pay, sqlite3.Row) else dup_pay[0]
+        if order_id and existing_oid != order_id:
+            conn.rollback()
+            return None, "Duplicate razorpay_payment_id belongs to a different order", 409
+        cursor.execute("SELECT * FROM live_orders WHERE id = ?", (existing_oid,))
+        row = cursor.fetchone()
+        conn.commit()
+        return (_format_order_row(dict(row)) if row else None), None, 200
+
+    # 2. Locate target order by order_id or razorpay_order_id
+    if order_id:
+        cursor.execute("SELECT * FROM live_orders WHERE id = ? AND razorpay_order_id = ?", (order_id, rzp_order_id))
+    else:
+        cursor.execute("SELECT * FROM live_orders WHERE razorpay_order_id = ?", (rzp_order_id,))
+    row = cursor.fetchone()
+    if not row:
+        conn.rollback()
+        return None, "Matching Razorpay order not found on server", 404
+
+    row_dict = dict(row)
+    target_order_id = row_dict["id"]
+    expected_paise = int(row_dict.get("total") or 0) * 100
+    if amount_paise is not None and int(amount_paise) > 0 and int(amount_paise) != expected_paise:
+        conn.rollback()
+        return None, "Payment amount mismatch", 400
+
+    # If same razorpay_order_id already paid via another path, return existing order idempotently
+    if str(row_dict.get("payment_status") or "").upper() == "PAID" and str(row_dict.get("status") or "").upper() == "CONFIRMED":
+        conn.commit()
+        return _format_order_row(row_dict), None, 200
+
+    verified_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    now_ms = int(datetime.now().timestamp() * 1000)
+
+    cursor.execute('''
+        INSERT INTO verified_payments (
+            razorpay_payment_id, razorpay_order_id, order_id, amount_paise, currency,
+            payment_status, verified_via, signature, payload_json, created_at, timestamp
+        ) VALUES (?, ?, ?, ?, 'INR', 'PAID', ?, ?, ?, ?, ?)
+    ''', (
+        rzp_payment_id, rzp_order_id, target_order_id, expected_paise,
+        verified_via, signature or "", json.dumps(payload_obj or {}), verified_at, now_ms
+    ))
+
+    cursor.execute('''
+        UPDATE live_orders
+        SET payment_status = 'PAID',
+            status = 'CONFIRMED',
+            razorpay_payment_id = ?,
+            razorpay_signature = ?,
+            upi_ref = ?,
+            payment_method = 'Razorpay Online',
+            payment_channel = 'Razorpay',
+            verified_at = ?
+        WHERE id = ?
+    ''', (rzp_payment_id, signature or "", rzp_payment_id, verified_at, target_order_id))
+
+    cursor.execute("SELECT * FROM live_orders WHERE id = ?", (target_order_id,))
+    updated_row = cursor.fetchone()
+    conn.commit()
+    return (_format_order_row(dict(updated_row)) if updated_row else None), None, 200
+
+@app.route("/api/razorpay/config", methods=["GET"])
+def get_razorpay_config():
+    """Return public Razorpay key_id & configuration status (never returns secret)."""
+    key_id, key_secret, webhook_secret = _get_razorpay_credentials()
+    return jsonify({
+        "status": "success",
+        "configured": bool(key_id and key_secret),
+        "webhook_configured": bool(webhook_secret),
+        "key_id": key_id if (key_id and key_secret) else ""
+    }), 200
+
+@app.route("/api/razorpay/create-order", methods=["POST"])
+def create_razorpay_order():
+    """Step 1 & 2: Save order initially as PAYMENT_PENDING and create a Razorpay order."""
+    key_id, key_secret, _ = _get_razorpay_credentials()
+    if not key_id or not key_secret:
+        return jsonify({
+            "status": "error",
+            "code": "RAZORPAY_NOT_CONFIGURED",
+            "error": "Razorpay keys (RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET) are not configured on the server."
+        }), 503
+
+    try:
+        data = request.get_json(force=True) or {}
+        items_data = data.get("items") or []
+        if not isinstance(items_data, list) or len(items_data) == 0:
+            return jsonify({"status": "error", "error": "Cart is empty"}), 400
+
+        idempotency_key = str(data.get("idempotencyKey") or data.get("idempotency_key") or "").strip()
+        user_id = str(data.get("userId") or data.get("user_id") or "usr_guest").strip()
+        username = str(data.get("username") or user_id).strip()
+        cust_name = str(data.get("customerName") or data.get("customer") or "Student").strip() or "Student"
+        cust_year = str(data.get("customerYear") or "1st Year").strip()
+        cust_phone = str(data.get("customerPhone") or "").strip()
+        block_name = str(data.get("blockName") or "Main Dining Complex").strip()
+        counter_no = str(data.get("counterNo") or "Counter 1").strip()
+        coupon_code = str(data.get("coupon") or "").strip().upper()
+
+        conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
+
+        # Idempotency guard: avoid duplicate PAYMENT_PENDING orders on double click
+        if idempotency_key:
+            cursor.execute('''
+                SELECT * FROM live_orders
+                WHERE idempotency_key = ? AND payment_status = 'PAYMENT_PENDING' AND razorpay_order_id IS NOT NULL AND razorpay_order_id != ''
+                LIMIT 1
+            ''', (idempotency_key,))
+            existing_pending = cursor.fetchone()
+            if existing_pending:
+                ex = dict(existing_pending)
+                conn.close()
+                return jsonify({
+                    "status": "success",
+                    "key_id": key_id,
+                    "order_id": ex["id"],
+                    "token": ex["token"],
+                    "razorpay_order_id": ex["razorpay_order_id"],
+                    "amount_paise": int(ex["total"]) * 100,
+                    "currency": "INR",
+                    "total": int(ex["total"]),
+                    "payment_status": "PAYMENT_PENDING",
+                    "order_status": "PAYMENT_PENDING",
+                    "reused": True
+                }), 200
+
+        norm_items, subtotal, discount, final_total = _compute_server_order_total(items_data, coupon_code, cursor)
+        amount_paise = int(final_total) * 100
+
+        now_dt = datetime.now()
+        order_id = f"ord_{int(now_dt.timestamp() * 1000)}_{secrets.token_hex(2)}"
+        letters = ["A", "B", "C", "D"]
+        token = f"#{letters[secrets.randbelow(4)]}-{10 + secrets.randbelow(89)}"
+        time_str = now_dt.strftime("%I:%M %p")
+        total_qty = sum(int(it.get("qty") or 1) for it in norm_items)
+        prep_mins = min(25, max(8, 8 + total_qty * 2))
+        arrival_time = data.get("arrivalTime") or ""
+        ts_ms = int(now_dt.timestamp() * 1000)
+
+        # Insert order initially as PAYMENT_PENDING before opening Razorpay Checkout
+        cursor.execute('''
+            INSERT INTO live_orders (
+                id, token, user_id, username, customer_name, customer_year, customer_phone,
+                items, total, time, arrival_time, arrival_minutes, payment_method, payment_status,
+                payment_channel, upi_ref, counter_no, block_name, order_source, dish_ratings,
+                status, timestamp, idempotency_key
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Razorpay Online', 'PAYMENT_PENDING', 'Razorpay', '', ?, ?, 'Online', '{}', 'PAYMENT_PENDING', ?, ?)
+        ''', (
+            order_id, token, user_id, username, cust_name, cust_year, cust_phone,
+            json.dumps(norm_items), final_total, time_str, arrival_time, prep_mins,
+            counter_no, block_name, ts_ms, idempotency_key
+        ))
+        conn.commit()
+
+        # Create Razorpay Order on Razorpay API
+        try:
+            rzp_order = _razorpay_api_request("POST", "/orders", {
+                "amount": amount_paise,
+                "currency": "INR",
+                "receipt": order_id,
+                "notes": {
+                    "order_id": order_id,
+                    "token": token,
+                    "customer_name": cust_name,
+                    "customer_phone": cust_phone,
+                    "delivery_location": f"{block_name} - {counter_no}"
+                }
+            }, key_id, key_secret)
+            rzp_order_id = str(rzp_order.get("id") or "")
+            if not rzp_order_id:
+                raise RuntimeError("Razorpay did not return order id")
+        except Exception as rzp_err:
+            cursor.execute(
+                "UPDATE live_orders SET status = 'PAYMENT_FAILED', payment_status = 'PAYMENT_FAILED' WHERE id = ?",
+                (order_id,)
+            )
+            conn.commit()
+            conn.close()
+            return jsonify({
+                "status": "error",
+                "code": "RAZORPAY_ORDER_FAILED",
+                "error": f"Failed to create Razorpay order: {rzp_err}"
+            }), 502
+
+        cursor.execute(
+            "UPDATE live_orders SET razorpay_order_id = ? WHERE id = ?",
+            (rzp_order_id, order_id)
+        )
+        conn.commit()
+        conn.close()
+
+        return jsonify({
+            "status": "success",
+            "key_id": key_id,
+            "order_id": order_id,
+            "token": token,
+            "razorpay_order_id": rzp_order_id,
+            "amount_paise": amount_paise,
+            "currency": "INR",
+            "total": final_total,
+            "discount": discount,
+            "items": norm_items,
+            "blockName": block_name,
+            "counterNo": counter_no,
+            "payment_status": "PAYMENT_PENDING",
+            "order_status": "PAYMENT_PENDING"
+        }), 201
+    except Exception as e:
+        return jsonify({"status": "error", "error": str(e)}), 500
+
+@app.route("/api/razorpay/verify", methods=["POST"])
+def verify_razorpay_payment():
+    """Step 3, 4 & 5: Verify Razorpay HMAC signature on server; only then mark PAID & CONFIRMED."""
+    _, key_secret, _ = _get_razorpay_credentials()
+    if not key_secret:
+        return jsonify({"status": "error", "verified": False, "error": "Razorpay secret not configured"}), 503
+
+    try:
+        data = request.get_json(force=True) or {}
+        order_id = str(data.get("order_id") or "").strip()
+        rzp_order_id = str(data.get("razorpay_order_id") or "").strip()
+        rzp_payment_id = str(data.get("razorpay_payment_id") or "").strip()
+        rzp_signature = str(data.get("razorpay_signature") or "").strip()
+
+        if not rzp_order_id or not rzp_payment_id or not rzp_signature:
+            return jsonify({"status": "error", "verified": False, "error": "Missing Razorpay payment fields"}), 400
+
+        conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
+
+        # Verify cryptographic HMAC-SHA256 signature before confirming anything
+        if not _verify_razorpay_signature_hmac(rzp_order_id, rzp_payment_id, rzp_signature, key_secret):
+            cursor = conn.cursor()
+            cursor.execute(
+                "UPDATE live_orders SET payment_status = 'PAYMENT_FAILED', status = 'PAYMENT_FAILED' WHERE (id = ? OR razorpay_order_id = ?) AND payment_status = 'PAYMENT_PENDING'",
+                (order_id, rzp_order_id)
+            )
+            conn.commit()
+            conn.close()
+            return jsonify({"status": "error", "verified": False, "error": "Invalid Razorpay payment signature"}), 400
+
+        order_obj, err_msg, code = _finalize_razorpay_order_paid(
+            conn,
+            order_id=order_id,
+            rzp_order_id=rzp_order_id,
+            rzp_payment_id=rzp_payment_id,
+            signature=rzp_signature,
+            verified_via="checkout_signature",
+            payload_obj=data
+        )
+        conn.close()
+        if err_msg:
+            return jsonify({"status": "error", "verified": False, "error": err_msg}), code
+
+        return jsonify({
+            "status": "success",
+            "verified": True,
+            "payment_status": "PAID",
+            "order_status": "CONFIRMED",
+            "order": order_obj
+        }), 200
+    except Exception as e:
+        return jsonify({"status": "error", "verified": False, "error": str(e)}), 500
+
+@app.route("/api/razorpay/mark-failed", methods=["POST"])
+def mark_razorpay_payment_failed():
+    """Mark an unconfirmed PAYMENT_PENDING order as PAYMENT_FAILED or PAYMENT_CANCELLED."""
+    try:
+        data = request.get_json(force=True) or {}
+        order_id = str(data.get("order_id") or "").strip()
+        rzp_order_id = str(data.get("razorpay_order_id") or "").strip()
+        reason_status = str(data.get("status") or "PAYMENT_FAILED").strip().upper()
+        if reason_status not in ("PAYMENT_FAILED", "PAYMENT_CANCELLED"):
+            reason_status = "PAYMENT_FAILED"
+
+        conn = sqlite3.connect(DB_PATH)
+        cursor = conn.cursor()
+        cursor.execute('''
+            UPDATE live_orders
+            SET payment_status = ?, status = ?
+            WHERE (id = ? OR (razorpay_order_id != '' AND razorpay_order_id = ?))
+              AND payment_status = 'PAYMENT_PENDING'
+        ''', (reason_status, reason_status, order_id, rzp_order_id))
+        affected = cursor.rowcount
+        conn.commit()
+        conn.close()
+        return jsonify({"status": "success", "updated": affected, "order_status": reason_status}), 200
+    except Exception as e:
+        return jsonify({"status": "error", "error": str(e)}), 500
+
+@app.route("/api/razorpay/webhook", methods=["POST"])
+def razorpay_webhook():
+    """Verify Razorpay webhook signature (X-Razorpay-Signature) and update order/payment status idempotently."""
+    _, key_secret, webhook_secret = _get_razorpay_credentials()
+    secret_to_use = webhook_secret or key_secret
+    if not secret_to_use:
+        return jsonify({"status": "error", "error": "Webhook secret not configured"}), 503
+
+    raw_body = request.get_data(cache=False, as_text=False) or b""
+    sig_header = str(request.headers.get("X-Razorpay-Signature") or "").strip()
+    if not sig_header:
+        return jsonify({"status": "error", "error": "Missing X-Razorpay-Signature header"}), 400
+
+    expected_sig = hmac.new(secret_to_use.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(expected_sig, sig_header):
+        return jsonify({"status": "error", "error": "Invalid webhook signature"}), 401
+
+    try:
+        event_payload = json.loads(raw_body.decode("utf-8") or "{}")
+    except Exception:
+        return jsonify({"status": "error", "error": "Invalid JSON webhook payload"}), 400
+
+    event_name = str(event_payload.get("event") or "").strip()
+    payment_entity = ((event_payload.get("payload") or {}).get("payment") or {}).get("entity") or {}
+    order_entity = ((event_payload.get("payload") or {}).get("order") or {}).get("entity") or {}
+
+    rzp_payment_id = str(payment_entity.get("id") or "").strip()
+    rzp_order_id = str(payment_entity.get("order_id") or order_entity.get("id") or "").strip()
+    amount_paise = payment_entity.get("amount") or order_entity.get("amount_paid")
+
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+
+    if event_name in ("payment.captured", "order.paid") and rzp_order_id and rzp_payment_id:
+        order_obj, err_msg, code = _finalize_razorpay_order_paid(
+            conn,
+            order_id=None,
+            rzp_order_id=rzp_order_id,
+            rzp_payment_id=rzp_payment_id,
+            signature=sig_header,
+            verified_via=f"webhook:{event_name}",
+            amount_paise=amount_paise,
+            payload_obj=event_payload
+        )
+        conn.close()
+        if err_msg:
+            return jsonify({"status": "error", "error": err_msg}), code
+        return jsonify({"status": "success", "event": event_name, "order": order_obj}), 200
+
+    if event_name == "payment.failed" and rzp_order_id:
+        cursor = conn.cursor()
+        cursor.execute('''
+            UPDATE live_orders
+            SET payment_status = 'PAYMENT_FAILED', status = 'PAYMENT_FAILED'
+            WHERE razorpay_order_id = ? AND payment_status = 'PAYMENT_PENDING'
+        ''', (rzp_order_id,))
+        conn.commit()
+        conn.close()
+        return jsonify({"status": "success", "event": event_name, "handled": True}), 200
+
+    conn.close()
+    return jsonify({"status": "success", "event": event_name, "ignored": True}), 200
 
 @app.route("/api/network-info", methods=["GET"])
 def get_network_info():
