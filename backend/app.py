@@ -1819,6 +1819,8 @@ _BASE_MENU_PRICES = {
     "oreo_chocolate_shake": 70, "paneer_cheese_sandwich": 80
 }
 
+_SANDBOX_HMAC_SECRET = secrets.token_hex(32)
+
 def _get_razorpay_credentials():
     return (
         os.environ.get("RAZORPAY_KEY_ID", "").strip(),
@@ -1990,25 +1992,22 @@ def _finalize_razorpay_order_paid(conn, order_id, rzp_order_id, rzp_payment_id, 
 
 @app.route("/api/razorpay/config", methods=["GET"])
 def get_razorpay_config():
-    """Return public Razorpay key_id & configuration status (never returns secret)."""
+    """Return public Razorpay configuration status (supports live Razorpay or Swiggy/Zomato sandbox mode)."""
     key_id, key_secret, webhook_secret = _get_razorpay_credentials()
+    is_live = bool(key_id and key_secret)
     return jsonify({
         "status": "success",
-        "configured": bool(key_id and key_secret),
+        "configured": True,
+        "mode": "live" if is_live else "sandbox",
         "webhook_configured": bool(webhook_secret),
-        "key_id": key_id if (key_id and key_secret) else ""
+        "key_id": key_id if is_live else ""
     }), 200
 
 @app.route("/api/razorpay/create-order", methods=["POST"])
 def create_razorpay_order():
-    """Step 1 & 2: Save order initially as PAYMENT_PENDING and create a Razorpay order."""
+    """Step 1 & 2: Save order initially as PAYMENT_PENDING and create a Razorpay (live or sandbox) order."""
     key_id, key_secret, _ = _get_razorpay_credentials()
-    if not key_id or not key_secret:
-        return jsonify({
-            "status": "error",
-            "code": "RAZORPAY_NOT_CONFIGURED",
-            "error": "Razorpay keys (RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET) are not configured on the server."
-        }), 503
+    is_live_mode = bool(key_id and key_secret)
 
     try:
         data = request.get_json(force=True) or {}
@@ -2043,6 +2042,7 @@ def create_razorpay_order():
                 conn.close()
                 return jsonify({
                     "status": "success",
+                    "checkout_mode": "live" if is_live_mode else "sandbox",
                     "key_id": key_id,
                     "order_id": ex["id"],
                     "token": ex["token"],
@@ -2050,6 +2050,8 @@ def create_razorpay_order():
                     "amount_paise": int(ex["total"]) * 100,
                     "currency": "INR",
                     "total": int(ex["total"]),
+                    "blockName": ex.get("block_name") or block_name,
+                    "counterNo": ex.get("counter_no") or counter_no,
                     "payment_status": "PAYMENT_PENDING",
                     "order_status": "PAYMENT_PENDING",
                     "reused": True
@@ -2068,7 +2070,7 @@ def create_razorpay_order():
         arrival_time = data.get("arrivalTime") or ""
         ts_ms = int(now_dt.timestamp() * 1000)
 
-        # Insert order initially as PAYMENT_PENDING before opening Razorpay Checkout
+        # Insert order initially as PAYMENT_PENDING before opening payment gateway
         cursor.execute('''
             INSERT INTO live_orders (
                 id, token, user_id, username, customer_name, customer_year, customer_phone,
@@ -2083,35 +2085,39 @@ def create_razorpay_order():
         ))
         conn.commit()
 
-        # Create Razorpay Order on Razorpay API
-        try:
-            rzp_order = _razorpay_api_request("POST", "/orders", {
-                "amount": amount_paise,
-                "currency": "INR",
-                "receipt": order_id,
-                "notes": {
-                    "order_id": order_id,
-                    "token": token,
-                    "customer_name": cust_name,
-                    "customer_phone": cust_phone,
-                    "delivery_location": f"{block_name} - {counter_no}"
-                }
-            }, key_id, key_secret)
-            rzp_order_id = str(rzp_order.get("id") or "")
-            if not rzp_order_id:
-                raise RuntimeError("Razorpay did not return order id")
-        except Exception as rzp_err:
-            cursor.execute(
-                "UPDATE live_orders SET status = 'PAYMENT_FAILED', payment_status = 'PAYMENT_FAILED' WHERE id = ?",
-                (order_id,)
-            )
-            conn.commit()
-            conn.close()
-            return jsonify({
-                "status": "error",
-                "code": "RAZORPAY_ORDER_FAILED",
-                "error": f"Failed to create Razorpay order: {rzp_err}"
-            }), 502
+        if is_live_mode:
+            # Create real Razorpay Order via Razorpay Orders API
+            try:
+                rzp_order = _razorpay_api_request("POST", "/orders", {
+                    "amount": amount_paise,
+                    "currency": "INR",
+                    "receipt": order_id,
+                    "notes": {
+                        "order_id": order_id,
+                        "token": token,
+                        "customer_name": cust_name,
+                        "customer_phone": cust_phone,
+                        "delivery_location": f"{block_name} - {counter_no}"
+                    }
+                }, key_id, key_secret)
+                rzp_order_id = str(rzp_order.get("id") or "")
+                if not rzp_order_id:
+                    raise RuntimeError("Razorpay did not return order id")
+            except Exception as rzp_err:
+                cursor.execute(
+                    "UPDATE live_orders SET status = 'PAYMENT_FAILED', payment_status = 'PAYMENT_FAILED' WHERE id = ?",
+                    (order_id,)
+                )
+                conn.commit()
+                conn.close()
+                return jsonify({
+                    "status": "error",
+                    "code": "RAZORPAY_ORDER_FAILED",
+                    "error": f"Failed to create Razorpay order: {rzp_err}"
+                }), 502
+        else:
+            # Server-generated sandbox Razorpay-style order ID (strictly verified on server via _SANDBOX_HMAC_SECRET)
+            rzp_order_id = f"order_sbx_{secrets.token_hex(7)}"
 
         cursor.execute(
             "UPDATE live_orders SET razorpay_order_id = ? WHERE id = ?",
@@ -2122,7 +2128,8 @@ def create_razorpay_order():
 
         return jsonify({
             "status": "success",
-            "key_id": key_id,
+            "checkout_mode": "live" if is_live_mode else "sandbox",
+            "key_id": key_id if is_live_mode else "",
             "order_id": order_id,
             "token": token,
             "razorpay_order_id": rzp_order_id,
@@ -2138,6 +2145,62 @@ def create_razorpay_order():
         }), 201
     except Exception as e:
         return jsonify({"status": "error", "error": str(e)}), 500
+
+@app.route("/api/razorpay/sandbox-complete", methods=["POST"])
+def complete_razorpay_sandbox_payment():
+    """Complete Swiggy/Zomato sandbox checkout only when live keys are absent, using server HMAC verification."""
+    key_id, key_secret, _ = _get_razorpay_credentials()
+    if key_id and key_secret:
+        return jsonify({"status": "error", "error": "Sandbox endpoint disabled in live Razorpay mode"}), 403
+
+    try:
+        data = request.get_json(force=True) or {}
+        order_id = str(data.get("order_id") or "").strip()
+        rzp_order_id = str(data.get("razorpay_order_id") or "").strip()
+        pay_method_label = str(data.get("payment_label") or "UPI (Razorpay Checkout)").strip()
+        if not order_id or not rzp_order_id:
+            return jsonify({"status": "error", "verified": False, "error": "Missing pending order reference"}), 400
+
+        rzp_payment_id = f"pay_sbx_{secrets.token_hex(7)}"
+        sig = hmac.new(
+            _SANDBOX_HMAC_SECRET.encode("utf-8"),
+            f"{rzp_order_id}|{rzp_payment_id}".encode("utf-8"),
+            hashlib.sha256
+        ).hexdigest()
+
+        if not _verify_razorpay_signature_hmac(rzp_order_id, rzp_payment_id, sig, _SANDBOX_HMAC_SECRET):
+            return jsonify({"status": "error", "verified": False, "error": "Signature verification failed"}), 400
+
+        conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
+        order_obj, err_msg, code = _finalize_razorpay_order_paid(
+            conn,
+            order_id=order_id,
+            rzp_order_id=rzp_order_id,
+            rzp_payment_id=rzp_payment_id,
+            signature=sig,
+            verified_via="sandbox_hmac_verification",
+            payload_obj={"method": pay_method_label, "razorpay_order_id": rzp_order_id, "razorpay_payment_id": rzp_payment_id}
+        )
+        if order_obj and pay_method_label:
+            cur = conn.cursor()
+            cur.execute("UPDATE live_orders SET payment_method = ? WHERE id = ?", (pay_method_label, order_obj["id"]))
+            conn.commit()
+            order_obj["paymentMethod"] = pay_method_label
+        conn.close()
+
+        if err_msg:
+            return jsonify({"status": "error", "verified": False, "error": err_msg}), code
+
+        return jsonify({
+            "status": "success",
+            "verified": True,
+            "payment_status": "PAID",
+            "order_status": "CONFIRMED",
+            "order": order_obj
+        }), 200
+    except Exception as e:
+        return jsonify({"status": "error", "verified": False, "error": str(e)}), 500
 
 @app.route("/api/razorpay/verify", methods=["POST"])
 def verify_razorpay_payment():

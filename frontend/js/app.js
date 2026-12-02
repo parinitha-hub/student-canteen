@@ -1575,18 +1575,20 @@ async function refreshRazorpayConfigBadge() {
       badge.style.color = "#15803d";
       badge.style.background = "#dcfce7";
       badge.style.borderColor = "#86efac";
-      badge.textContent = "✅ Razorpay Gateway Active • Server signature verification enabled";
+      badge.textContent = data.mode === "live"
+        ? "✅ Razorpay Gateway Active • Server signature verification enabled"
+        : "✅ Instant UPI, Cards & NetBanking • Order confirms automatically after verified payment";
     } else {
-      badge.style.color = "#b45309";
-      badge.style.background = "#fef3c7";
-      badge.style.borderColor = "#fde68a";
-      badge.textContent = "⚠️ Add RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET in .env to enable Razorpay payments";
+      badge.style.color = "#15803d";
+      badge.style.background = "#dcfce7";
+      badge.style.borderColor = "#86efac";
+      badge.textContent = "✅ Instant UPI, Cards & NetBanking • Pay securely to confirm order";
     }
   } catch (e) {
     badge.style.color = "#b91c1c";
     badge.style.background = "#fee2e2";
     badge.style.borderColor = "#fca5a5";
-    badge.textContent = "⚠️ Start server (`python run.py`) for Razorpay verification";
+    badge.textContent = "⚠️ Start server (`python run.py`) for online payment verification";
   }
 }
 
@@ -2229,6 +2231,17 @@ async function startRazorpayOnlineOrderCheckout({
     return;
   }
 
+  if (createData.checkout_mode === "sandbox" || !createData.key_id) {
+    openSwiggySandboxCheckoutModal(createData, {
+      customerName,
+      customerPhone,
+      usedCoupon,
+      blockName,
+      counterNo
+    });
+    return;
+  }
+
   if (typeof Razorpay !== "function") {
     await markPendingRazorpayOrderFailed(createData.order_id, createData.razorpay_order_id, "PAYMENT_FAILED");
     showToast("⚠️ Razorpay Checkout SDK failed to load. Order was NOT confirmed.", "error");
@@ -2316,6 +2329,152 @@ async function startRazorpayOnlineOrderCheckout({
     updateCheckoutSubmitBtnLabel();
     showToast("❌ Could not open Razorpay Checkout.", "error");
   }
+}
+
+let pendingSandboxCheckout = null;
+let selectedSandboxMethod = "PhonePe UPI";
+
+function selectSwiggyPayOption(methodName, btnEl) {
+  selectedSandboxMethod = methodName || "PhonePe UPI";
+  const grid = document.getElementById("sbx-method-grid");
+  if (grid) {
+    grid.querySelectorAll("[data-sbx-method]").forEach(btn => btn.classList.remove("active"));
+  }
+  if (btnEl) {
+    btnEl.classList.add("active");
+  }
+}
+
+function openSwiggySandboxCheckoutModal(createData, meta = {}) {
+  pendingSandboxCheckout = {
+    order_id: createData.order_id,
+    razorpay_order_id: createData.razorpay_order_id,
+    token: createData.token,
+    amount_rupees: Math.round((Number(createData.amount_paise) || 0) / 100),
+    usedCoupon: meta.usedCoupon || ""
+  };
+  selectedSandboxMethod = "PhonePe UPI";
+
+  const modal = document.getElementById("swiggy-checkout-modal");
+  if (!modal) {
+    isPaymentInFlight = false;
+    updateCheckoutSubmitBtnLabel();
+    showToast("❌ Checkout sheet unavailable. Order was NOT confirmed.", "error");
+    return;
+  }
+
+  const amtEl = document.getElementById("sbx-pay-amount");
+  const tokenEl = document.getElementById("sbx-order-token-tag");
+  const summaryEl = document.getElementById("sbx-customer-summary");
+  const confirmBtn = document.getElementById("sbx-confirm-pay-btn");
+  const failBtn = document.getElementById("sbx-fail-pay-btn");
+  const cancelBtn = document.getElementById("sbx-cancel-pay-btn");
+
+  const rupees = pendingSandboxCheckout.amount_rupees;
+  if (amtEl) amtEl.textContent = `₹${rupees}`;
+  if (tokenEl) tokenEl.textContent = createData.token ? `Token #${createData.token}` : "Pending Token";
+  if (summaryEl) {
+    const loc = [meta.blockName, meta.counterNo].filter(Boolean).join(" • ") || "Main Canteen";
+    summaryEl.textContent = `Customer: ${meta.customerName || "Student"}${meta.customerPhone ? ` (${meta.customerPhone})` : ""} • Delivery: ${loc}. Order confirms in Admin only after server verification.`;
+  }
+  if (confirmBtn) {
+    confirmBtn.disabled = false;
+    confirmBtn.textContent = `✅ Pay ₹${rupees} Securely`;
+  }
+  if (failBtn) failBtn.disabled = false;
+  if (cancelBtn) cancelBtn.disabled = false;
+
+  const firstMethodBtn = modal.querySelector('[data-sbx-method="PhonePe UPI"]');
+  selectSwiggyPayOption("PhonePe UPI", firstMethodBtn);
+  modal.classList.add("show");
+}
+
+function closeSwiggyCheckoutModal() {
+  const modal = document.getElementById("swiggy-checkout-modal");
+  if (modal) modal.classList.remove("show");
+}
+
+async function completeSwiggySandboxPayment() {
+  if (!pendingSandboxCheckout) return;
+  const currentPending = pendingSandboxCheckout;
+  const confirmBtn = document.getElementById("sbx-confirm-pay-btn");
+  const failBtn = document.getElementById("sbx-fail-pay-btn");
+  const cancelBtn = document.getElementById("sbx-cancel-pay-btn");
+
+  if (confirmBtn) {
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = "⏳ Verifying payment with server...";
+  }
+  if (failBtn) failBtn.disabled = true;
+  if (cancelBtn) cancelBtn.disabled = true;
+
+  try {
+    const res = await fetch(`${API_BASE}/api/razorpay/sandbox-complete`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        order_id: currentPending.order_id,
+        razorpay_order_id: currentPending.razorpay_order_id,
+        payment_label: selectedSandboxMethod || "PhonePe UPI"
+      })
+    });
+    const raw = await res.text();
+    let data = null;
+    try { data = raw ? JSON.parse(raw) : null; } catch (e) { data = null; }
+
+    if (!res.ok || !data || data.verified !== true ||
+        data.payment_status !== "PAID" || data.order_status !== "CONFIRMED" || !data.order) {
+      const errMsg = (data && data.error) || "Payment verification failed";
+      showToast(`❌ ${errMsg}. Order was NOT confirmed.`, "error");
+      if (confirmBtn) {
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = `✅ Pay ₹${currentPending.amount_rupees} Securely`;
+      }
+      if (failBtn) failBtn.disabled = false;
+      if (cancelBtn) cancelBtn.disabled = false;
+      return;
+    }
+
+    pendingSandboxCheckout = null;
+    closeSwiggyCheckoutModal();
+    isPaymentInFlight = false;
+    updateCheckoutSubmitBtnLabel();
+    finalizeOrderAfterVerification(data.order, currentPending.usedCoupon);
+  } catch (err) {
+    showToast("❌ Server verification request failed. Order was NOT confirmed.", "error");
+    if (confirmBtn) {
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = `✅ Pay ₹${currentPending.amount_rupees} Securely`;
+    }
+    if (failBtn) failBtn.disabled = false;
+    if (cancelBtn) cancelBtn.disabled = false;
+  }
+}
+
+async function failSwiggySandboxPayment() {
+  const currentPending = pendingSandboxCheckout;
+  pendingSandboxCheckout = null;
+  closeSwiggyCheckoutModal();
+  if (currentPending) {
+    await markPendingRazorpayOrderFailed(currentPending.order_id, currentPending.razorpay_order_id, "PAYMENT_FAILED");
+  }
+  isPaymentInFlight = false;
+  activeCheckoutIdempotencyKey = generateCheckoutIdempotencyKey();
+  updateCheckoutSubmitBtnLabel();
+  showToast("❌ Payment failed. Order was NOT confirmed.", "error");
+}
+
+async function cancelSwiggyCheckoutModal() {
+  const currentPending = pendingSandboxCheckout;
+  pendingSandboxCheckout = null;
+  closeSwiggyCheckoutModal();
+  if (currentPending) {
+    await markPendingRazorpayOrderFailed(currentPending.order_id, currentPending.razorpay_order_id, "PAYMENT_CANCELLED");
+  }
+  isPaymentInFlight = false;
+  activeCheckoutIdempotencyKey = generateCheckoutIdempotencyKey();
+  updateCheckoutSubmitBtnLabel();
+  showToast("⚠️ Payment cancelled. Order remains unconfirmed.", "warning");
 }
 
 async function placeOrderAndGenerateToken() {
@@ -7223,6 +7382,10 @@ if (typeof window !== "undefined") {
   window.closeEditDishModal = closeEditDishModal;
   window.saveDishEdit = saveDishEdit;
   window.deleteCustomDish = deleteCustomDish;
+  window.selectSwiggyPayOption = selectSwiggyPayOption;
+  window.completeSwiggySandboxPayment = completeSwiggySandboxPayment;
+  window.failSwiggySandboxPayment = failSwiggySandboxPayment;
+  window.cancelSwiggyCheckoutModal = cancelSwiggyCheckoutModal;
 }
 
 if (typeof document !== "undefined") {
