@@ -1,0 +1,11 @@
+{
+  "liveServer.settings.ignoreFiles": [
+    "**/*.db",
+    "**/*.db-*",
+    "**/*.sqlite*",
+    "backend/**",
+    "ml/**",
+    ".git/**",
+    "scratch/**"
+  ]
+}

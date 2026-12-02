@@ -9,6 +9,7 @@ import hmac
 import hashlib
 import base64
 import secrets
+import shutil
 import sqlite3
 import urllib.request
 import urllib.error
@@ -46,10 +47,22 @@ _load_local_env()
 app = Flask(__name__, static_folder=os.path.join(BASE_DIR, "frontend"))
 CORS(app)  # Enable CORS for all routes
 
+SEED_DB_PATH = os.path.join(BASE_DIR, "backend", "history.db")
 if os.environ.get("VERCEL"):
     DB_PATH = os.path.join("/tmp", "history.db")
+elif os.environ.get("SAVITHA_DB_PATH"):
+    DB_PATH = os.environ["SAVITHA_DB_PATH"]
 else:
-    DB_PATH = os.path.join(BASE_DIR, "backend", "history.db")
+    _local_data_root = os.environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"), ".savitha_canteen")
+    _runtime_dir = os.path.join(_local_data_root, "SavithaCanteen")
+    os.makedirs(_runtime_dir, exist_ok=True)
+    DB_PATH = os.path.join(_runtime_dir, "history.db")
+    # Preserve any existing orders/users/feedback from the repo DB without triggering Live Server reloads
+    if not os.path.exists(DB_PATH) and os.path.exists(SEED_DB_PATH):
+        try:
+            shutil.copy2(SEED_DB_PATH, DB_PATH)
+        except Exception:
+            pass
 MODEL_DIR = os.path.join(BASE_DIR, "ml", "models", "saved")
 METRICS_PATH = os.path.join(MODEL_DIR, "model_metrics.json")
 DATASET_PATH = os.path.join(BASE_DIR, "ml", "data", "canteen_demand_dataset.csv")

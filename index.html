@@ -2243,67 +2243,124 @@
 
 
   <!-- Swiggy / Zomato Style Instant Payment Sheet (Sandbox / Local Mode) -->
-  <div id="swiggy-checkout-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="sbx-checkout-title">
-    <div class="modal-box" style="max-width:410px; padding:18px 18px 16px; border-radius:20px;">
-      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:12px;">
-        <div style="text-align:left;">
-          <div style="font-size:0.72rem; font-weight:800; letter-spacing:0.04em; color:#4f46e5; text-transform:uppercase;">
-            Savitha Canteen • Secure Payment
+  <div id="swiggy-checkout-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="sbx-checkout-title" style="z-index:1200;">
+    <div class="modal-box" style="max-width:430px; padding:0; border-radius:20px; overflow:hidden;">
+      <!-- Swiggy/Razorpay style top header bar -->
+      <div style="background:linear-gradient(135deg,#1e1b4b 0%,#312e81 60%,#4338ca 100%); color:#fff; padding:16px 18px 14px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+          <div style="text-align:left;">
+            <div style="font-size:0.7rem; font-weight:800; letter-spacing:0.06em; color:#c7d2fe; text-transform:uppercase;">
+              🔒 Savitha Canteen • Razorpay Checkout
+            </div>
+            <h3 id="sbx-checkout-title" style="margin:3px 0 0; font-size:1.12rem; font-weight:900; color:#fff;">
+              Choose Payment Method
+            </h3>
           </div>
-          <h3 id="sbx-checkout-title" style="margin:2px 0 0; font-size:1.15rem; font-weight:900; color:var(--text-main);">
-            Complete Your Payment
-          </h3>
+          <div style="text-align:right;">
+            <div id="sbx-pay-amount" style="display:inline-block; font-size:1.1rem; font-weight:900; color:#15803d; background:#dcfce7; padding:4px 11px; border-radius:10px;">
+              ₹0
+            </div>
+          </div>
         </div>
-        <div style="text-align:right;">
-          <span id="sbx-pay-amount" style="display:inline-block; font-size:1.05rem; font-weight:900; color:#15803d; background:#dcfce7; border:1px solid #86efac; padding:4px 10px; border-radius:10px;">
-            ₹0
-          </span>
-        </div>
-      </div>
-
-      <div id="sbx-order-ref" style="font-size:0.75rem; font-weight:700; color:#475569; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:7px 10px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <span>Order Status: <strong style="color:#b45309;">PAYMENT_PENDING</strong></span>
-        <span id="sbx-order-token-tag" style="font-weight:800; color:#1e1b4b;">Token #—</span>
-      </div>
-
-      <div style="text-align:left; margin-bottom:12px;">
-        <div style="font-size:0.78rem; font-weight:800; color:var(--text-muted); margin-bottom:7px;">
-          Choose Payment Method (Swiggy / Zomato Instant Checkout)
-        </div>
-        <div id="sbx-method-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <button type="button" class="payment-channel-btn active" data-sbx-method="PhonePe UPI" onclick="selectSwiggyPayOption('PhonePe UPI', this)" style="justify-content:flex-start; padding:9px 10px; font-size:0.82rem;">
-            <span>🟣</span> PhonePe UPI
-          </button>
-          <button type="button" class="payment-channel-btn" data-sbx-method="Google Pay" onclick="selectSwiggyPayOption('Google Pay', this)" style="justify-content:flex-start; padding:9px 10px; font-size:0.82rem;">
-            <span>🔵</span> Google Pay
-          </button>
-          <button type="button" class="payment-channel-btn" data-sbx-method="Paytm UPI" onclick="selectSwiggyPayOption('Paytm UPI', this)" style="justify-content:flex-start; padding:9px 10px; font-size:0.82rem;">
-            <span>💠</span> Paytm UPI
-          </button>
-          <button type="button" class="payment-channel-btn" data-sbx-method="Card / NetBanking" onclick="selectSwiggyPayOption('Card / NetBanking', this)" style="justify-content:flex-start; padding:9px 10px; font-size:0.82rem;">
-            <span>💳</span> Card / Bank
-          </button>
+        <div id="sbx-order-ref" style="margin-top:10px; font-size:0.73rem; font-weight:700; color:#e0e7ff; background:rgba(255,255,255,0.12); border-radius:8px; padding:6px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span>Status: <strong style="color:#fde68a;">PAYMENT_PENDING</strong></span>
+          <span id="sbx-order-token-tag" style="font-weight:800; color:#fff;">Token #—</span>
         </div>
       </div>
 
-      <div id="sbx-customer-summary" style="font-size:0.76rem; color:var(--text-muted); background:#f1f5f9; border-radius:10px; padding:8px 10px; margin-bottom:13px; text-align:left; line-height:1.45;">
-        Paying for Savitha Canteen order. Kitchen receives order only after server verification.
-      </div>
+      <div style="padding:14px 18px 16px;">
+        <!-- Delivery & items summary -->
+        <div id="sbx-customer-summary" style="font-size:0.76rem; color:var(--text-main); background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 10px; margin-bottom:12px; text-align:left; line-height:1.45;">
+          Customer &amp; Delivery summary
+        </div>
 
-      <button type="button" id="sbx-confirm-pay-btn" onclick="completeSwiggySandboxPayment()"
-        style="width:100%; border:none; border-radius:12px; padding:12px 14px; font-size:0.95rem; font-weight:900; color:#fff; background:linear-gradient(135deg,#16a34a,#15803d); cursor:pointer; box-shadow:0 6px 16px rgba(22,163,74,0.28); margin-bottom:8px;">
-        ✅ Pay ₹0 Securely
-      </button>
+        <!-- Category Tabs: UPI | Card | NetBanking -->
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:11px;">
+          <button type="button" class="payment-channel-btn active" id="sbx-tab-upi" onclick="switchSwiggyPayTab('upi')" style="padding:8px 6px; font-size:0.78rem; justify-content:center;">
+            <span>📱</span> UPI / QR
+          </button>
+          <button type="button" class="payment-channel-btn" id="sbx-tab-card" onclick="switchSwiggyPayTab('card')" style="padding:8px 6px; font-size:0.78rem; justify-content:center;">
+            <span>💳</span> Card
+          </button>
+          <button type="button" class="payment-channel-btn" id="sbx-tab-netbanking" onclick="switchSwiggyPayTab('netbanking')" style="padding:8px 6px; font-size:0.78rem; justify-content:center;">
+            <span>🏦</span> NetBank
+          </button>
+        </div>
 
-      <div style="display:flex; gap:8px;">
-        <button type="button" id="sbx-fail-pay-btn" onclick="failSwiggySandboxPayment()"
-          style="flex:1; border:1px solid #fecaca; border-radius:10px; padding:8px 10px; font-size:0.78rem; font-weight:700; color:#b91c1c; background:#fef2f2; cursor:pointer;">
-          ❌ Simulate Fail
+        <!-- Panel 1: UPI Apps + Live QR + UPI ID -->
+        <div id="sbx-panel-upi" style="text-align:left; margin-bottom:12px;">
+          <div style="font-size:0.74rem; font-weight:800; color:var(--text-muted); margin-bottom:6px;">
+            Recommended UPI Apps
+          </div>
+          <div id="sbx-method-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:9px;">
+            <button type="button" class="payment-channel-btn active" data-sbx-method="PhonePe UPI" onclick="selectSwiggyPayOption('PhonePe UPI', this)" style="justify-content:flex-start; padding:8px 10px; font-size:0.81rem;">
+              <span>🟣</span> PhonePe
+            </button>
+            <button type="button" class="payment-channel-btn" data-sbx-method="Google Pay" onclick="selectSwiggyPayOption('Google Pay', this)" style="justify-content:flex-start; padding:8px 10px; font-size:0.81rem;">
+              <span>🔵</span> Google Pay
+            </button>
+            <button type="button" class="payment-channel-btn" data-sbx-method="Paytm UPI" onclick="selectSwiggyPayOption('Paytm UPI', this)" style="justify-content:flex-start; padding:8px 10px; font-size:0.81rem;">
+              <span>💠</span> Paytm
+            </button>
+            <button type="button" class="payment-channel-btn" data-sbx-method="UPI QR Scan" onclick="selectSwiggyPayOption('UPI QR Scan', this, true)" style="justify-content:flex-start; padding:8px 10px; font-size:0.81rem;">
+              <span>📷</span> Scan QR
+            </button>
+          </div>
+
+          <div id="sbx-upi-qr-wrap" style="display:none; background:#f8fafc; border:1px dashed #94a3b8; border-radius:10px; padding:10px; text-align:center; margin-bottom:8px;">
+            <img id="sbx-upi-qr-img" src="" alt="UPI Payment QR" style="width:136px; height:136px; border-radius:8px; border:1px solid #e2e8f0; background:#fff; padding:4px;" />
+            <div style="font-size:0.72rem; color:var(--text-muted); margin-top:4px; font-weight:700;">
+              Scan with PhonePe / GPay / Paytm • UPI ID: <code>9353249954@ptaxis</code>
+            </div>
+          </div>
+
+          <input type="text" id="sbx-upi-id-input" placeholder="Optional: Enter UPI ID (e.g. student@okaxis)"
+            style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #cbd5e1; border-radius:9px; font-size:0.8rem; outline:none;" />
+        </div>
+
+        <!-- Panel 2: Debit / Credit Card -->
+        <div id="sbx-panel-card" style="display:none; text-align:left; margin-bottom:12px;">
+          <div style="font-size:0.74rem; font-weight:800; color:var(--text-muted); margin-bottom:6px;">
+            Debit / Credit Card (Visa, Mastercard, RuPay)
+          </div>
+          <input type="text" id="sbx-card-number" value="4111 •••• •••• 1111" placeholder="Card Number"
+            style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #cbd5e1; border-radius:9px; font-size:0.82rem; margin-bottom:7px;" />
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
+            <input type="text" id="sbx-card-exp" value="12/28" placeholder="MM/YY"
+              style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #cbd5e1; border-radius:9px; font-size:0.82rem;" />
+            <input type="password" id="sbx-card-cvv" value="123" placeholder="CVV" maxlength="4"
+              style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #cbd5e1; border-radius:9px; font-size:0.82rem;" />
+          </div>
+        </div>
+
+        <!-- Panel 3: NetBanking -->
+        <div id="sbx-panel-netbanking" style="display:none; text-align:left; margin-bottom:12px;">
+          <div style="font-size:0.74rem; font-weight:800; color:var(--text-muted); margin-bottom:6px;">
+            Select Bank
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
+            <button type="button" class="payment-channel-btn active" data-sbx-bank="NetBanking (SBI)" onclick="selectSwiggyBankOption('NetBanking (SBI)', this)" style="justify-content:flex-start; padding:8px 10px; font-size:0.8rem;">🏦 SBI</button>
+            <button type="button" class="payment-channel-btn" data-sbx-bank="NetBanking (HDFC)" onclick="selectSwiggyBankOption('NetBanking (HDFC)', this)" style="justify-content:flex-start; padding:8px 10px; font-size:0.8rem;">🏦 HDFC Bank</button>
+            <button type="button" class="payment-channel-btn" data-sbx-bank="NetBanking (ICICI)" onclick="selectSwiggyBankOption('NetBanking (ICICI)', this)" style="justify-content:flex-start; padding:8px 10px; font-size:0.8rem;">🏦 ICICI Bank</button>
+            <button type="button" class="payment-channel-btn" data-sbx-bank="NetBanking (Axis)" onclick="selectSwiggyBankOption('NetBanking (Axis)', this)" style="justify-content:flex-start; padding:8px 10px; font-size:0.8rem;">🏦 Axis Bank</button>
+          </div>
+        </div>
+
+        <button type="button" id="sbx-confirm-pay-btn" onclick="completeSwiggySandboxPayment()"
+          style="width:100%; border:none; border-radius:12px; padding:12px 14px; font-size:0.96rem; font-weight:900; color:#fff; background:linear-gradient(135deg,#16a34a,#15803d); cursor:pointer; box-shadow:0 6px 16px rgba(22,163,74,0.28); margin-bottom:9px;">
+          ✅ Pay ₹0 Securely
         </button>
-        <button type="button" id="sbx-cancel-pay-btn" onclick="cancelSwiggyCheckoutModal()"
-          style="flex:1; border:1px solid #cbd5e1; border-radius:10px; padding:8px 10px; font-size:0.78rem; font-weight:700; color:#475569; background:#fff; cursor:pointer;">
-          Cancel Payment
-        </button>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <button type="button" id="sbx-cancel-pay-btn" onclick="cancelSwiggyCheckoutModal()"
+            style="flex:1; border:1px solid #cbd5e1; border-radius:9px; padding:7px 10px; font-size:0.78rem; font-weight:700; color:#475569; background:#fff; cursor:pointer;">
+            ← Back to Cart
+          </button>
+          <button type="button" id="sbx-fail-pay-btn" onclick="failSwiggySandboxPayment()"
+            style="border:1px solid #fecaca; border-radius:9px; padding:7px 10px; font-size:0.74rem; font-weight:700; color:#b91c1c; background:#fef2f2; cursor:pointer;">
+            Simulate Fail
+          </button>
+        </div>
       </div>
     </div>
   </div>

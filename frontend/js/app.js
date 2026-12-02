@@ -2333,8 +2333,30 @@ async function startRazorpayOnlineOrderCheckout({
 
 let pendingSandboxCheckout = null;
 let selectedSandboxMethod = "PhonePe UPI";
+let activeSwiggyPayTab = "upi";
 
-function selectSwiggyPayOption(methodName, btnEl) {
+function switchSwiggyPayTab(tabName) {
+  activeSwiggyPayTab = tabName || "upi";
+  const tabs = ["upi", "card", "netbanking"];
+  tabs.forEach(t => {
+    const tabBtn = document.getElementById(`sbx-tab-${t}`);
+    const panel = document.getElementById(`sbx-panel-${t}`);
+    if (tabBtn) tabBtn.classList.toggle("active", t === activeSwiggyPayTab);
+    if (panel) panel.style.display = t === activeSwiggyPayTab ? "block" : "none";
+  });
+
+  if (activeSwiggyPayTab === "card") {
+    selectedSandboxMethod = "Card (Visa/Mastercard)";
+  } else if (activeSwiggyPayTab === "netbanking") {
+    const activeBank = document.querySelector("#sbx-panel-netbanking [data-sbx-bank].active");
+    selectedSandboxMethod = (activeBank && activeBank.getAttribute("data-sbx-bank")) || "NetBanking (SBI)";
+  } else {
+    const activeUpi = document.querySelector("#sbx-method-grid [data-sbx-method].active");
+    selectedSandboxMethod = (activeUpi && activeUpi.getAttribute("data-sbx-method")) || "PhonePe UPI";
+  }
+}
+
+function selectSwiggyPayOption(methodName, btnEl, showQr = false) {
   selectedSandboxMethod = methodName || "PhonePe UPI";
   const grid = document.getElementById("sbx-method-grid");
   if (grid) {
@@ -2343,14 +2365,35 @@ function selectSwiggyPayOption(methodName, btnEl) {
   if (btnEl) {
     btnEl.classList.add("active");
   }
+  const qrWrap = document.getElementById("sbx-upi-qr-wrap");
+  if (qrWrap) {
+    qrWrap.style.display = showQr ? "block" : "none";
+    if (showQr && pendingSandboxCheckout) {
+      const qrImg = document.getElementById("sbx-upi-qr-img");
+      if (qrImg) {
+        const upiUri = `upi://pay?${buildUpiPayParams(pendingSandboxCheckout.amount_rupees)}`;
+        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upiUri)}`;
+      }
+    }
+  }
+}
+
+function selectSwiggyBankOption(bankName, btnEl) {
+  selectedSandboxMethod = bankName || "NetBanking (SBI)";
+  const panel = document.getElementById("sbx-panel-netbanking");
+  if (panel) {
+    panel.querySelectorAll("[data-sbx-bank]").forEach(btn => btn.classList.remove("active"));
+  }
+  if (btnEl) btnEl.classList.add("active");
 }
 
 function openSwiggySandboxCheckoutModal(createData, meta = {}) {
+  const rupees = Math.round((Number(createData.amount_paise) || 0) / 100);
   pendingSandboxCheckout = {
     order_id: createData.order_id,
     razorpay_order_id: createData.razorpay_order_id,
     token: createData.token,
-    amount_rupees: Math.round((Number(createData.amount_paise) || 0) / 100),
+    amount_rupees: rupees,
     usedCoupon: meta.usedCoupon || ""
   };
   selectedSandboxMethod = "PhonePe UPI";
@@ -2363,19 +2406,26 @@ function openSwiggySandboxCheckoutModal(createData, meta = {}) {
     return;
   }
 
+  // Slide away cart cleanly so payment sheet sits front-and-center like Swiggy/Zomato
+  closeCartModal();
+
   const amtEl = document.getElementById("sbx-pay-amount");
   const tokenEl = document.getElementById("sbx-order-token-tag");
   const summaryEl = document.getElementById("sbx-customer-summary");
   const confirmBtn = document.getElementById("sbx-confirm-pay-btn");
   const failBtn = document.getElementById("sbx-fail-pay-btn");
   const cancelBtn = document.getElementById("sbx-cancel-pay-btn");
+  const upiInput = document.getElementById("sbx-upi-id-input");
 
-  const rupees = pendingSandboxCheckout.amount_rupees;
   if (amtEl) amtEl.textContent = `₹${rupees}`;
-  if (tokenEl) tokenEl.textContent = createData.token ? `Token #${createData.token}` : "Pending Token";
+  if (tokenEl) tokenEl.textContent = createData.token ? `Token ${createData.token}` : "Pending";
+  if (upiInput) upiInput.value = "";
   if (summaryEl) {
     const loc = [meta.blockName, meta.counterNo].filter(Boolean).join(" • ") || "Main Canteen";
-    summaryEl.textContent = `Customer: ${meta.customerName || "Student"}${meta.customerPhone ? ` (${meta.customerPhone})` : ""} • Delivery: ${loc}. Order confirms in Admin only after server verification.`;
+    const itemsLabel = Array.isArray(createData.items) && createData.items.length
+      ? createData.items.map(it => `${it.qty || 1}x ${it.name}`).join(", ")
+      : "Selected Canteen Items";
+    summaryEl.innerHTML = `<strong>${escapeHtml(meta.customerName || "Student")}</strong>${meta.customerPhone ? ` (${escapeHtml(meta.customerPhone)})` : ""} • 📍 ${escapeHtml(loc)}<br><span style="color:var(--text-muted);">${escapeHtml(itemsLabel)}</span>`;
   }
   if (confirmBtn) {
     confirmBtn.disabled = false;
@@ -2384,9 +2434,12 @@ function openSwiggySandboxCheckoutModal(createData, meta = {}) {
   if (failBtn) failBtn.disabled = false;
   if (cancelBtn) cancelBtn.disabled = false;
 
+  switchSwiggyPayTab("upi");
   const firstMethodBtn = modal.querySelector('[data-sbx-method="PhonePe UPI"]');
-  selectSwiggyPayOption("PhonePe UPI", firstMethodBtn);
+  selectSwiggyPayOption("PhonePe UPI", firstMethodBtn, false);
   modal.classList.add("show");
+  const box = modal.querySelector(".modal-box");
+  if (box) box.scrollTop = 0;
 }
 
 function closeSwiggyCheckoutModal() {
@@ -2401,21 +2454,33 @@ async function completeSwiggySandboxPayment() {
   const failBtn = document.getElementById("sbx-fail-pay-btn");
   const cancelBtn = document.getElementById("sbx-cancel-pay-btn");
 
+  let finalLabel = selectedSandboxMethod || "PhonePe UPI";
+  if (activeSwiggyPayTab === "upi") {
+    const upiVal = (document.getElementById("sbx-upi-id-input") || {}).value || "";
+    if (upiVal.trim()) {
+      finalLabel = `UPI (${upiVal.trim()})`;
+    }
+  }
+
   if (confirmBtn) {
     confirmBtn.disabled = true;
-    confirmBtn.textContent = "⏳ Verifying payment with server...";
+    confirmBtn.textContent = `⏳ Authorizing ₹${currentPending.amount_rupees} via ${finalLabel}...`;
   }
   if (failBtn) failBtn.disabled = true;
   if (cancelBtn) cancelBtn.disabled = true;
 
   try {
+    await new Promise(resolve => setTimeout(resolve, 450));
+    if (confirmBtn) {
+      confirmBtn.textContent = "🔐 Verifying payment signature on server...";
+    }
     const res = await fetch(`${API_BASE}/api/razorpay/sandbox-complete`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         order_id: currentPending.order_id,
         razorpay_order_id: currentPending.razorpay_order_id,
-        payment_label: selectedSandboxMethod || "PhonePe UPI"
+        payment_label: finalLabel
       })
     });
     const raw = await res.text();
@@ -2462,6 +2527,7 @@ async function failSwiggySandboxPayment() {
   activeCheckoutIdempotencyKey = generateCheckoutIdempotencyKey();
   updateCheckoutSubmitBtnLabel();
   showToast("❌ Payment failed. Order was NOT confirmed.", "error");
+  openCartModal();
 }
 
 async function cancelSwiggyCheckoutModal() {
@@ -2475,6 +2541,7 @@ async function cancelSwiggyCheckoutModal() {
   activeCheckoutIdempotencyKey = generateCheckoutIdempotencyKey();
   updateCheckoutSubmitBtnLabel();
   showToast("⚠️ Payment cancelled. Order remains unconfirmed.", "warning");
+  openCartModal();
 }
 
 async function placeOrderAndGenerateToken() {
@@ -4644,7 +4711,10 @@ async function fetchLiveOrdersFromBackend() {
 
 function updateLiveOrderBadge() {
   const badge = document.getElementById("live-order-badge");
-  const count = liveOrders.filter(o => o.status === "Cooking").length;
+  const count = liveOrders.filter(o => {
+    const st = String(o.status || "").toLowerCase();
+    return st === "cooking" || st === "confirmed" || st.includes("prepar");
+  }).length;
   if (badge) {
     badge.textContent = count;
   }
@@ -7383,6 +7453,8 @@ if (typeof window !== "undefined") {
   window.saveDishEdit = saveDishEdit;
   window.deleteCustomDish = deleteCustomDish;
   window.selectSwiggyPayOption = selectSwiggyPayOption;
+  window.switchSwiggyPayTab = switchSwiggyPayTab;
+  window.selectSwiggyBankOption = selectSwiggyBankOption;
   window.completeSwiggySandboxPayment = completeSwiggySandboxPayment;
   window.failSwiggySandboxPayment = failSwiggySandboxPayment;
   window.cancelSwiggyCheckoutModal = cancelSwiggyCheckoutModal;
