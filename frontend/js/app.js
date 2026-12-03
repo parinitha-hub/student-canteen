@@ -5074,7 +5074,11 @@ function renderLiveOrders() {
           <span style="background:${payBadgeBg}; color:${payBadgeColor}; font-weight:800; padding:2px 8px; border-radius:999px;">
             💳 ${escapeHtml(ord.paymentStatus || "Pending")} • ${escapeHtml(ord.paymentMethod || "Razorpay")}
           </span>
-          ${(payStatusUpper === "PAID" && ord.paymentOtp) ? `<span style="background:#eef2ff; color:#3730a3; border:1px solid #c7d2fe; font-weight:900; padding:2px 8px; border-radius:999px; letter-spacing:1px;">🔐 Paid OTP: ${escapeHtml(ord.paymentOtp)}</span>` : ""}
+          ${(payStatusUpper === "PAID" && ord.paymentOtp) ? (
+            ord.otpVerifiedAt
+              ? `<span style="background:#dcfce7; color:#15803d; border:1px solid #86efac; font-weight:900; padding:2px 8px; border-radius:999px;">✅ OTP Verified Paid</span>`
+              : `<span style="background:#eef2ff; color:#3730a3; border:1px solid #c7d2fe; font-weight:800; padding:2px 8px; border-radius:999px;">🔐 OTP Active (Verify Student OTP Above)</span>`
+          ) : ""}
           ${ord.otpDeliveryStatus === "AUTO_SENT" ? `<span style="background:#dcfce7; color:#15803d; font-weight:800; padding:2px 7px; border-radius:999px; font-size:0.7rem;">📲 OTP Auto-Sent</span>` : ""}
           ${payRef ? `<span style="color:#475569; font-weight:700; font-family:monospace;">Ref: ${escapeHtml(payRef)}</span>` : ""}
         </div>
@@ -5140,6 +5144,77 @@ function sendStudentOtpSms(orderId) {
     : `Savitha Canteen: Order ${ord.token} (Rs.${ord.total}) is ${ord.status || "CONFIRMED"} at ${ord.counterNo || "Counter 1"}.`;
   window.location.href = `sms:+${digits}?body=${encodeURIComponent(msg)}`;
   showToast(`✉️ Opening SMS message for ${ord.customerName || ord.customer || "Student"}...`, "success");
+}
+
+async function verifyPaymentByAdminOtp() {
+  const input = document.getElementById("admin-verify-otp-input");
+  const resultBox = document.getElementById("admin-verify-otp-result");
+  if (!input || !resultBox) return;
+
+  const otpVal = String(input.value || "").replace(/\D/g, "").trim();
+  if (otpVal.length < 4) {
+    resultBox.style.display = "block";
+    resultBox.style.background = "#fef2f2";
+    resultBox.style.border = "1px solid #fecaca";
+    resultBox.style.color = "#b91c1c";
+    resultBox.innerHTML = "❌ Enter the 4-digit Paid OTP from the customer first.";
+    input.focus();
+    return;
+  }
+
+  resultBox.style.display = "block";
+  resultBox.style.background = "#eff6ff";
+  resultBox.style.border = "1px solid #bfdbfe";
+  resultBox.style.color = "#1d4ed8";
+  resultBox.textContent = "⏳ Checking payment OTP with server...";
+
+  try {
+    const res = await fetch(`${API_BASE}/api/orders/verify-otp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ otp: otpVal })
+    });
+    const raw = await res.text();
+    let data = null;
+    try { data = raw ? JSON.parse(raw) : null; } catch (e) { data = null; }
+
+    if (!res.ok || !data || data.verified !== true || !data.order) {
+      const errMsg = (data && data.error) || "Invalid OTP — no PAID order found.";
+      resultBox.style.background = "#fef2f2";
+      resultBox.style.border = "1px solid #fecaca";
+      resultBox.style.color = "#b91c1c";
+      resultBox.innerHTML = `<strong>❌ Not Paid / Invalid OTP:</strong> ${escapeHtml(errMsg)}`;
+      showToast("❌ Invalid OTP — payment not verified!", "error");
+      return;
+    }
+
+    const ord = data.order;
+    const localIdx = liveOrders.findIndex(o => o.id === ord.id);
+    if (localIdx >= 0) {
+      liveOrders[localIdx] = Object.assign({}, liveOrders[localIdx], ord);
+    } else {
+      liveOrders.unshift(ord);
+    }
+    try { localStorage.setItem("savitha_live_orders", JSON.stringify(liveOrders)); } catch (e) {}
+    renderLiveOrders();
+
+    const itemsStr = (ord.items || []).map(i => `${i.qty || 1}x ${i.name}`).join(", ") || "Food Items";
+    resultBox.style.background = "#dcfce7";
+    resultBox.style.border = "1.5px solid #86efac";
+    resultBox.style.color = "#166534";
+    resultBox.innerHTML = `
+      <div style="font-weight:900; margin-bottom:2px;">✅ PAYMENT ALREADY DONE (PAID) • ${escapeHtml(ord.token)}</div>
+      <div><strong>${escapeHtml(ord.customerName || "Student")}</strong>${ord.customerPhone ? ` (${escapeHtml(ord.customerPhone)})` : ""} • ₹${ord.total} via ${escapeHtml(ord.paymentMethod || "Online")}</div>
+      <div style="font-size:0.76rem; margin-top:2px;">🍽️ ${escapeHtml(itemsStr)} • 📍 ${escapeHtml(ord.deliveryLocation || `${ord.blockName} • ${ord.counterNo}`)}</div>
+    `;
+    input.value = "";
+    showToast(`✅ OTP ${otpVal} Verified! ${ord.token} payment already done.`, "success");
+  } catch (err) {
+    resultBox.style.background = "#fee2e2";
+    resultBox.style.border = "1px solid #fca5a5";
+    resultBox.style.color = "#b91c1c";
+    resultBox.textContent = "❌ Server unreachable while verifying OTP.";
+  }
 }
 
 function markOrderReady(orderId) {
@@ -7728,6 +7803,7 @@ if (typeof window !== "undefined") {
   window.sendTokenPaidOtpViaWhatsApp = sendTokenPaidOtpViaWhatsApp;
   window.sendTokenPaidOtpViaSms = sendTokenPaidOtpViaSms;
   window.sendStudentOtpSms = sendStudentOtpSms;
+  window.verifyPaymentByAdminOtp = verifyPaymentByAdminOtp;
 }
 
 if (typeof document !== "undefined") {

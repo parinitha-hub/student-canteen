@@ -197,7 +197,8 @@ def init_db():
         "idempotency_key TEXT",
         "payment_otp TEXT",
         "otp_delivery_status TEXT",
-        "otp_delivery_channel TEXT"
+        "otp_delivery_channel TEXT",
+        "otp_verified_at TEXT"
     ]:
         try:
             cursor.execute(f"ALTER TABLE live_orders ADD COLUMN {col_def}")
@@ -872,6 +873,7 @@ def _format_order_row(d):
         "paymentOtp": d.get("payment_otp") or "",
         "otpDeliveryStatus": d.get("otp_delivery_status") or "",
         "otpDeliveryChannel": d.get("otp_delivery_channel") or "",
+        "otpVerifiedAt": d.get("otp_verified_at") or "",
         "verifiedAt": d.get("verified_at") or "",
         "counterNo": d.get("counter_no") or "Counter 1",
         "blockName": d.get("block_name") or "Main Dining Complex",
@@ -2336,6 +2338,60 @@ def send_order_paid_otp(order_id):
         return jsonify({"status": "success", "payment_otp": ord_obj["paymentOtp"], "otp_notification": notif, "order": ord_obj}), 200
     except Exception as e:
         return jsonify({"status": "error", "error": str(e)}), 500
+
+@app.route("/api/orders/verify-otp", methods=["POST"])
+def verify_order_payment_by_otp():
+    """Verify at canteen counter using ONLY the payer's 4-digit OTP that payment is already PAID."""
+    try:
+        data = request.get_json(force=True) or {}
+        otp_val = "".join(ch for ch in str(data.get("otp") or "").strip() if ch.isdigit())
+        order_id = str(data.get("order_id") or "").strip()
+        if len(otp_val) < 4:
+            return jsonify({"status": "error", "verified": False, "error": "Enter the valid 4-digit Paid OTP received by the customer."}), 400
+
+        conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
+        cur = conn.cursor()
+        if order_id:
+            cur.execute('''
+                SELECT * FROM live_orders
+                WHERE id = ? AND payment_otp = ? AND UPPER(COALESCE(payment_status, '')) = 'PAID'
+                ORDER BY timestamp DESC LIMIT 1
+            ''', (order_id, otp_val))
+        else:
+            cur.execute('''
+                SELECT * FROM live_orders
+                WHERE payment_otp = ? AND UPPER(COALESCE(payment_status, '')) = 'PAID'
+                ORDER BY timestamp DESC LIMIT 1
+            ''', (otp_val,))
+        row = cur.fetchone()
+        if not row:
+            conn.close()
+            return jsonify({
+                "status": "error",
+                "verified": False,
+                "error": f"Invalid OTP ({otp_val}) — no verified PAID order found with this OTP."
+            }), 404
+
+        row_dict = dict(row)
+        otp_verified_at = row_dict.get("otp_verified_at") or datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        if not row_dict.get("otp_verified_at"):
+            cur.execute("UPDATE live_orders SET otp_verified_at = ? WHERE id = ?", (otp_verified_at, row_dict["id"]))
+            conn.commit()
+            row_dict["otp_verified_at"] = otp_verified_at
+        conn.close()
+
+        ord_obj = _format_order_row(row_dict)
+        return jsonify({
+            "status": "success",
+            "verified": True,
+            "payment_status": "PAID",
+            "otp_verified_at": otp_verified_at,
+            "message": f"Payment verified! {ord_obj['token']} ({ord_obj['customerName']}) already PAID Rs.{ord_obj['total']}.",
+            "order": ord_obj
+        }), 200
+    except Exception as e:
+        return jsonify({"status": "error", "verified": False, "error": str(e)}), 500
 
 @app.route("/api/razorpay/sandbox-complete", methods=["POST"])
 def complete_razorpay_sandbox_payment():

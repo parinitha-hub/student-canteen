@@ -936,7 +936,25 @@
 
           </div>
 
-
+          <!-- Verify Customer Payment Using Received OTP -->
+          <div style="background:#f8fafc; border:1.5px solid #c7d2fe; border-radius:12px; padding:10px 12px; margin-bottom:14px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+              <div style="font-size:0.82rem; font-weight:800; color:#1e1b4b;">
+                🔐 Verify Payment Using Student's OTP
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <input type="text" id="admin-verify-otp-input" inputmode="numeric" maxlength="6"
+                  placeholder="Enter 4-digit OTP"
+                  style="width:155px; padding:7px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.86rem; font-weight:800; letter-spacing:2px; text-align:center; outline:none;"
+                  onkeydown="if(event.key==='Enter') verifyPaymentByAdminOtp()" />
+                <button type="button" onclick="verifyPaymentByAdminOtp()"
+                  style="border:none; border-radius:8px; padding:8px 14px; font-size:0.82rem; font-weight:800; color:#fff; background:#16a34a; cursor:pointer; white-space:nowrap;">
+                  ✓ Verify OTP
+                </button>
+              </div>
+            </div>
+            <div id="admin-verify-otp-result" style="display:none; margin-top:8px; font-size:0.8rem; border-radius:8px; padding:8px 10px;"></div>
+          </div>
 
           <div id="live-orders-container" class="live-orders-grid">
 
