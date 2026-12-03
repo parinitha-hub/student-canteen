@@ -11,6 +11,7 @@ import base64
 import secrets
 import shutil
 import sqlite3
+import urllib.parse
 import urllib.request
 import urllib.error
 import joblib
@@ -194,7 +195,9 @@ def init_db():
         "razorpay_signature TEXT",
         "verified_at TEXT",
         "idempotency_key TEXT",
-        "payment_otp TEXT"
+        "payment_otp TEXT",
+        "otp_delivery_status TEXT",
+        "otp_delivery_channel TEXT"
     ]:
         try:
             cursor.execute(f"ALTER TABLE live_orders ADD COLUMN {col_def}")
@@ -867,6 +870,8 @@ def _format_order_row(d):
         "razorpayOrderId": d.get("razorpay_order_id") or "",
         "razorpayPaymentId": d.get("razorpay_payment_id") or "",
         "paymentOtp": d.get("payment_otp") or "",
+        "otpDeliveryStatus": d.get("otp_delivery_status") or "",
+        "otpDeliveryChannel": d.get("otp_delivery_channel") or "",
         "verifiedAt": d.get("verified_at") or "",
         "counterNo": d.get("counter_no") or "Counter 1",
         "blockName": d.get("block_name") or "Main Dining Complex",
@@ -1843,6 +1848,127 @@ def _get_razorpay_credentials():
         os.environ.get("RAZORPAY_WEBHOOK_SECRET", "").strip()
     )
 
+def _normalize_indian_phone(raw_phone):
+    """Normalize phone into (e164_digits_no_plus, local_10_digits)."""
+    digits = "".join(ch for ch in str(raw_phone or "") if ch.isdigit())
+    if len(digits) == 11 and digits.startswith("0"):
+        digits = digits[1:]
+    if len(digits) == 10:
+        return "91" + digits, digits
+    if len(digits) > 10 and digits.startswith("91"):
+        return digits, digits[-10:]
+    return digits, digits[-10:] if len(digits) >= 10 else ""
+
+def _dispatch_paid_otp_notification(order_obj):
+    """Send Verified Paid OTP via SMS / WhatsApp when gateway keys are configured; always build wa.me / sms links."""
+    if not order_obj:
+        return {"auto_sent": False, "channels": [], "phone": "", "message": "", "whatsapp_url": "", "sms_url": ""}
+    otp = str(order_obj.get("paymentOtp") or "").strip()
+    if not otp:
+        return {"auto_sent": False, "channels": [], "phone": "", "message": "", "whatsapp_url": "", "sms_url": ""}
+
+    cust_name = str(order_obj.get("customerName") or order_obj.get("customer") or "Student").strip()
+    token = str(order_obj.get("token") or "").strip()
+    total = int(order_obj.get("total") or 0)
+    counter = str(order_obj.get("counterNo") or "Counter 1").strip()
+    block = str(order_obj.get("blockName") or "Main Dining Complex").strip()
+    raw_phone = order_obj.get("customerPhone") or order_obj.get("customer_phone") or ""
+    e164_digits, local10 = _normalize_indian_phone(raw_phone)
+
+    msg = (
+        f"Savitha Canteen: Hi {cust_name}, your payment of Rs.{total} is CONFIRMED! "
+        f"Pickup Token: {token} | Verified Paid OTP: {otp}. "
+        f"Show this OTP at {counter} ({block}) to collect your order."
+    )
+    encoded_msg = urllib.parse.quote(msg)
+    wa_url = f"https://wa.me/{e164_digits}?text={encoded_msg}" if len(e164_digits) >= 10 else f"https://wa.me/?text={encoded_msg}"
+    sms_url = f"sms:+{e164_digits}?body={encoded_msg}" if len(e164_digits) >= 10 else f"sms:?body={encoded_msg}"
+
+    sent_channels = []
+    errors = []
+
+    if len(e164_digits) >= 10:
+        # 1. Fast2SMS (SMS)
+        fast2sms_key = os.environ.get("FAST2SMS_API_KEY", "").strip()
+        if fast2sms_key and local10:
+            try:
+                req = urllib.request.Request(
+                    "https://www.fast2sms.com/dev/bulkV2",
+                    data=json.dumps({
+                        "route": "q",
+                        "message": msg,
+                        "language": "english",
+                        "numbers": local10
+                    }).encode("utf-8"),
+                    headers={"authorization": fast2sms_key, "Content-Type": "application/json"},
+                    method="POST"
+                )
+                with urllib.request.urlopen(req, timeout=8) as resp:
+                    if 200 <= resp.status < 300:
+                        sent_channels.append("SMS")
+            except Exception as exc:
+                errors.append(f"Fast2SMS: {exc}")
+
+        # 2. Twilio (SMS &/or WhatsApp)
+        tw_sid = os.environ.get("TWILIO_ACCOUNT_SID", "").strip()
+        tw_tok = os.environ.get("TWILIO_AUTH_TOKEN", "").strip()
+        tw_sms_from = os.environ.get("TWILIO_FROM_NUMBER", "").strip()
+        tw_wa_from = os.environ.get("TWILIO_WHATSAPP_FROM", "").strip()
+        if tw_sid and tw_tok:
+            tw_auth = base64.b64encode(f"{tw_sid}:{tw_tok}".encode("utf-8")).decode("ascii")
+            tw_url = f"https://api.twilio.com/2010-04-01/Accounts/{tw_sid}/Messages.json"
+            if tw_sms_from:
+                try:
+                    form = urllib.parse.urlencode({"From": tw_sms_from, "To": f"+{e164_digits}", "Body": msg}).encode("utf-8")
+                    req = urllib.request.Request(tw_url, data=form, headers={"Authorization": f"Basic {tw_auth}", "Content-Type": "application/x-www-form-urlencoded"}, method="POST")
+                    with urllib.request.urlopen(req, timeout=8) as resp:
+                        if 200 <= resp.status < 300 and "SMS" not in sent_channels:
+                            sent_channels.append("SMS")
+                except Exception as exc:
+                    errors.append(f"TwilioSMS: {exc}")
+            if tw_wa_from:
+                try:
+                    wa_from_fmt = tw_wa_from if tw_wa_from.startswith("whatsapp:") else f"whatsapp:{tw_wa_from}"
+                    form = urllib.parse.urlencode({"From": wa_from_fmt, "To": f"whatsapp:+{e164_digits}", "Body": msg}).encode("utf-8")
+                    req = urllib.request.Request(tw_url, data=form, headers={"Authorization": f"Basic {tw_auth}", "Content-Type": "application/x-www-form-urlencoded"}, method="POST")
+                    with urllib.request.urlopen(req, timeout=8) as resp:
+                        if 200 <= resp.status < 300:
+                            sent_channels.append("WhatsApp")
+                except Exception as exc:
+                    errors.append(f"TwilioWA: {exc}")
+
+        # 3. Meta WhatsApp Cloud API
+        wa_token = os.environ.get("WHATSAPP_CLOUD_TOKEN", "").strip()
+        wa_phone_id = os.environ.get("WHATSAPP_PHONE_NUMBER_ID", "").strip()
+        if wa_token and wa_phone_id:
+            try:
+                req = urllib.request.Request(
+                    f"https://graph.facebook.com/v19.0/{wa_phone_id}/messages",
+                    data=json.dumps({
+                        "messaging_product": "whatsapp",
+                        "to": e164_digits,
+                        "type": "text",
+                        "text": {"preview_url": False, "body": msg}
+                    }).encode("utf-8"),
+                    headers={"Authorization": f"Bearer {wa_token}", "Content-Type": "application/json"},
+                    method="POST"
+                )
+                with urllib.request.urlopen(req, timeout=8) as resp:
+                    if 200 <= resp.status < 300 and "WhatsApp" not in sent_channels:
+                        sent_channels.append("WhatsApp")
+            except Exception as exc:
+                errors.append(f"MetaWA: {exc}")
+
+    return {
+        "auto_sent": bool(sent_channels),
+        "channels": sent_channels,
+        "phone": f"+{e164_digits}" if len(e164_digits) >= 10 else str(raw_phone or ""),
+        "message": msg,
+        "whatsapp_url": wa_url,
+        "sms_url": sms_url,
+        "errors": errors
+    }
+
 def _compute_server_order_total(items_data, coupon_code, cursor):
     """Compute authoritative server-side order items & payable total in INR."""
     price_map = dict(_BASE_MENU_PRICES)
@@ -2169,6 +2295,48 @@ def create_razorpay_order():
     except Exception as e:
         return jsonify({"status": "error", "error": str(e)}), 500
 
+def _notify_and_record_paid_otp(order_obj):
+    """Dispatch SMS/WhatsApp OTP (if gateway configured) and persist delivery status cleanly."""
+    notif = _dispatch_paid_otp_notification(order_obj)
+    if order_obj and order_obj.get("id"):
+        deliv_status = "AUTO_SENT" if notif.get("auto_sent") else "READY_MANUAL_SHARE"
+        deliv_ch = ", ".join(notif.get("channels") or []) or "WhatsApp / SMS Link"
+        try:
+            conn = sqlite3.connect(DB_PATH)
+            cur = conn.cursor()
+            cur.execute(
+                "UPDATE live_orders SET otp_delivery_status = ?, otp_delivery_channel = ? WHERE id = ?",
+                (deliv_status, deliv_ch, order_obj["id"])
+            )
+            conn.commit()
+            conn.close()
+        except Exception:
+            pass
+        order_obj["otpDeliveryStatus"] = deliv_status
+        order_obj["otpDeliveryChannel"] = deliv_ch
+        order_obj["otpNotification"] = notif
+    return notif
+
+@app.route("/api/orders/<order_id>/send-otp", methods=["POST"])
+def send_order_paid_otp(order_id):
+    """Allow Admin/Student to trigger SMS/WhatsApp OTP delivery or retrieve official pre-filled links for a PAID order."""
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
+        cur = conn.cursor()
+        cur.execute("SELECT * FROM live_orders WHERE id = ?", (order_id,))
+        row = cur.fetchone()
+        conn.close()
+        if not row:
+            return jsonify({"status": "error", "error": "Order not found"}), 404
+        ord_obj = _format_order_row(dict(row))
+        if str(ord_obj.get("paymentStatus") or "").upper() != "PAID" or not ord_obj.get("paymentOtp"):
+            return jsonify({"status": "error", "error": "OTP is only issued for verified PAID orders"}), 400
+        notif = _notify_and_record_paid_otp(ord_obj)
+        return jsonify({"status": "success", "payment_otp": ord_obj["paymentOtp"], "otp_notification": notif, "order": ord_obj}), 200
+    except Exception as e:
+        return jsonify({"status": "error", "error": str(e)}), 500
+
 @app.route("/api/razorpay/sandbox-complete", methods=["POST"])
 def complete_razorpay_sandbox_payment():
     """Complete Swiggy/Zomato sandbox checkout only when live keys are absent, using server HMAC verification."""
@@ -2222,12 +2390,15 @@ def complete_razorpay_sandbox_payment():
         if err_msg:
             return jsonify({"status": "error", "verified": False, "error": err_msg}), code
 
+        notif = _notify_and_record_paid_otp(order_obj)
+
         return jsonify({
             "status": "success",
             "verified": True,
             "payment_status": "PAID",
             "order_status": "CONFIRMED",
             "payment_otp": (order_obj or {}).get("paymentOtp") or "",
+            "otp_notification": notif,
             "order": order_obj
         }), 200
     except Exception as e:
@@ -2277,12 +2448,15 @@ def verify_razorpay_payment():
         if err_msg:
             return jsonify({"status": "error", "verified": False, "error": err_msg}), code
 
+        notif = _notify_and_record_paid_otp(order_obj)
+
         return jsonify({
             "status": "success",
             "verified": True,
             "payment_status": "PAID",
             "order_status": "CONFIRMED",
             "payment_otp": (order_obj or {}).get("paymentOtp") or "",
+            "otp_notification": notif,
             "order": order_obj
         }), 200
     except Exception as e:
@@ -2361,6 +2535,8 @@ def razorpay_webhook():
         conn.close()
         if err_msg:
             return jsonify({"status": "error", "error": err_msg}), code
+        if order_obj and not order_obj.get("otpDeliveryStatus"):
+            _notify_and_record_paid_otp(order_obj)
         return jsonify({"status": "success", "event": event_name, "order": order_obj}), 200
 
     if event_name == "payment.failed" and rzp_order_id:

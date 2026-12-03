@@ -2855,6 +2855,63 @@ async function placeOrderAndGenerateToken() {
   finalizeOrderAfterVerification(newOrder, usedCoupon);
 }
 
+function formatPhoneDigitsForOtp(rawPhone) {
+  let digits = String(rawPhone || "").replace(/\D/g, "");
+  if (digits.length === 11 && digits.startsWith("0")) {
+    digits = digits.slice(1);
+  }
+  if (digits.length === 10) {
+    digits = "91" + digits;
+  }
+  return digits;
+}
+
+function buildPaidOtpMessage(ord) {
+  const custName = (ord && (ord.customer || ord.customerName || ord.customer_name)) || "Student";
+  const token = (ord && ord.token) || "";
+  const otp = (ord && ord.paymentOtp) || "";
+  const total = Number((ord && ord.total) || 0);
+  const counter = (ord && ord.counterNo) || "Counter 1";
+  const block = (ord && ord.blockName) || "Savitha Canteen";
+  return `Savitha Canteen: Hi ${custName}, your payment of Rs.${total} is CONFIRMED! Pickup Token: ${token} | Verified Paid OTP: ${otp}. Show this OTP at ${counter} (${block}).`;
+}
+
+function sendTokenPaidOtpViaWhatsApp() {
+  const target = lastPlacedOrder || (myOrders.length > 0 ? myOrders[0] : null);
+  if (!target || !target.paymentOtp) {
+    showToast("Paid OTP is only available after payment is verified.", "warning");
+    return;
+  }
+  const notifUrl = target.otpNotification && target.otpNotification.whatsapp_url;
+  let waUrl = notifUrl;
+  if (!waUrl) {
+    const digits = formatPhoneDigitsForOtp(target.customerPhone || target.customer_phone || target.phone || "");
+    const msg = buildPaidOtpMessage(target);
+    waUrl = digits.length >= 10
+      ? `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`
+      : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  }
+  window.open(waUrl, "_blank", "noopener,noreferrer");
+}
+
+function sendTokenPaidOtpViaSms() {
+  const target = lastPlacedOrder || (myOrders.length > 0 ? myOrders[0] : null);
+  if (!target || !target.paymentOtp) {
+    showToast("Paid OTP is only available after payment is verified.", "warning");
+    return;
+  }
+  const notifUrl = target.otpNotification && target.otpNotification.sms_url;
+  let smsUrl = notifUrl;
+  if (!smsUrl) {
+    const digits = formatPhoneDigitsForOtp(target.customerPhone || target.customer_phone || target.phone || "");
+    const msg = buildPaidOtpMessage(target);
+    smsUrl = digits.length >= 10
+      ? `sms:+${digits}?body=${encodeURIComponent(msg)}`
+      : `sms:?body=${encodeURIComponent(msg)}`;
+  }
+  window.location.href = smsUrl;
+}
+
 function openTokenModal() {
   const modal = document.getElementById("token-modal");
   if (!modal) return;
@@ -2873,6 +2930,7 @@ function openTokenModal() {
     const payChip = document.getElementById("token-payment-id-chip");
     const otpBox = document.getElementById("token-otp-box");
     const otpCode = document.getElementById("token-otp-code");
+    const otpStatusNote = document.getElementById("token-otp-status-note");
     const isPaid = String(target.paymentStatus || "").toUpperCase() === "PAID";
     if (confirmedBadge) {
       confirmedBadge.textContent = isPaid
@@ -2886,6 +2944,17 @@ function openTokenModal() {
       if (isPaid && target.paymentOtp) {
         otpBox.style.display = "flex";
         otpCode.textContent = target.paymentOtp;
+        if (otpStatusNote) {
+          const notif = target.otpNotification;
+          if (notif && notif.auto_sent) {
+            otpStatusNote.textContent = `✓ Sent to ${notif.phone || "your mobile"} via ${(notif.channels || []).join(" & ")}`;
+          } else {
+            const pPhone = target.customerPhone || target.customer_phone || "";
+            otpStatusNote.textContent = pPhone
+              ? `Receive OTP on ${pPhone} via WhatsApp or SMS:`
+              : "Receive OTP on WhatsApp or Message:";
+          }
+        }
       } else {
         otpBox.style.display = "none";
         otpCode.textContent = "----";
@@ -5006,6 +5075,7 @@ function renderLiveOrders() {
             💳 ${escapeHtml(ord.paymentStatus || "Pending")} • ${escapeHtml(ord.paymentMethod || "Razorpay")}
           </span>
           ${(payStatusUpper === "PAID" && ord.paymentOtp) ? `<span style="background:#eef2ff; color:#3730a3; border:1px solid #c7d2fe; font-weight:900; padding:2px 8px; border-radius:999px; letter-spacing:1px;">🔐 Paid OTP: ${escapeHtml(ord.paymentOtp)}</span>` : ""}
+          ${ord.otpDeliveryStatus === "AUTO_SENT" ? `<span style="background:#dcfce7; color:#15803d; font-weight:800; padding:2px 7px; border-radius:999px; font-size:0.7rem;">📲 OTP Auto-Sent</span>` : ""}
           ${payRef ? `<span style="color:#475569; font-weight:700; font-family:monospace;">Ref: ${escapeHtml(payRef)}</span>` : ""}
         </div>
         <div style="background:#f8fafc; border:1px solid #f1f5f9; border-radius:8px; padding:6px 10px; margin-bottom:10px;">
@@ -5014,7 +5084,8 @@ function renderLiveOrders() {
         <div class="live-order-footer" style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #f1f5f9; padding-top:8px; gap:8px; flex-wrap:wrap;">
           <span style="font-weight:800; font-size:0.92rem; color:var(--primary);">₹${ord.total} <span style="font-size:0.75rem; color:var(--text-muted); font-weight:normal;">(${ord.time || "Just now"})</span></span>
           <div class="live-order-actions" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            ${studentPhone ? `<button type="button" onclick="openStudentWhatsApp('${ord.id}')" style="padding:6px 10px; font-size:0.78rem; background:#dcfce7; border:1px solid #86efac; color:#15803d; border-radius:8px; cursor:pointer; font-weight:800; white-space:nowrap;" title="Message ${escapeHtml(studentName)} on WhatsApp to ask where they are">💬 WhatsApp</button>` : ""}
+            ${studentPhone ? `<button type="button" onclick="openStudentWhatsApp('${ord.id}')" style="padding:6px 10px; font-size:0.78rem; background:#dcfce7; border:1px solid #86efac; color:#15803d; border-radius:8px; cursor:pointer; font-weight:800; white-space:nowrap;" title="Send Paid OTP / message on WhatsApp to ${escapeHtml(studentName)}">${ord.paymentOtp ? "💬 WhatsApp OTP" : "💬 WhatsApp"}</button>` : ""}
+            ${(studentPhone && ord.paymentOtp) ? `<button type="button" onclick="sendStudentOtpSms('${ord.id}')" style="padding:6px 10px; font-size:0.78rem; background:#eff6ff; border:1px solid #bfdbfe; color:#1d4ed8; border-radius:8px; cursor:pointer; font-weight:800; white-space:nowrap;" title="Send Paid OTP SMS to ${escapeHtml(studentName)}">✉️ SMS OTP</button>` : ""}
             <button type="button" onclick="printOrderKOT('${ord.id}')" style="padding:6px 10px; font-size:0.78rem; background:#f1f5f9; border:1px solid #cbd5e1; color:#0f172a; border-radius:8px; cursor:pointer; font-weight:700; white-space:nowrap;">🖨️ KOT</button>
             ${actionBtn}
           </div>
@@ -5031,13 +5102,7 @@ function openStudentWhatsApp(orderId) {
     return;
   }
   const rawPhone = String(ord.customerPhone || ord.customer_phone || ord.phone || "").trim();
-  let digits = rawPhone.replace(/\D/g, "");
-  if (digits.length === 11 && digits.startsWith("0")) {
-    digits = digits.slice(1);
-  }
-  if (digits.length === 10) {
-    digits = "91" + digits;
-  }
+  const digits = formatPhoneDigitsForOtp(rawPhone);
   if (digits.length < 10) {
     showToast("No valid student mobile number on this order.", "warning");
     return;
@@ -5048,12 +5113,33 @@ function openStudentWhatsApp(orderId) {
   const itemsStr = (ord.items || []).map(i => `${i.qty}x ${i.name}`).join(", ") || "Food Items";
   const statusStr = ord.status || "Preparing";
   const counterStr = ord.counterNo || "Counter 1";
-  const blockStr = ord.blockName || "CBIT Canteen";
+  const blockStr = ord.blockName || "Savitha Canteen";
 
-  const msg = `Hi ${studentName}, your Savitha Canteen (${blockStr}) order *${ord.token}* (${itemsStr} • ₹${ord.total}) is currently *${statusStr}* at *${counterStr}*. Where are you right now? Please share your location or let us know when you're coming to collect!`;
+  const msg = ord.paymentOtp
+    ? `Hi ${studentName}, Savitha Canteen (${blockStr}) received your payment of *Rs.${ord.total}* (${itemsStr})! Pickup Token: *${ord.token}* | Verified Paid OTP: *${ord.paymentOtp}*. Show this OTP at *${counterStr}*.`
+    : `Hi ${studentName}, your Savitha Canteen (${blockStr}) order *${ord.token}* (${itemsStr} • ₹${ord.total}) is currently *${statusStr}* at *${counterStr}*. Where are you right now? Please share your location or let us know when you're coming to collect!`;
   const waUrl = `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
   window.open(waUrl, "_blank", "noopener,noreferrer");
-  showToast(`💬 Opening WhatsApp chat with ${studentName}...`, "success");
+  showToast(`💬 Opening WhatsApp for ${studentName}...`, "success");
+}
+
+function sendStudentOtpSms(orderId) {
+  const ord = liveOrders.find(o => o.id === orderId || o.token === orderId);
+  if (!ord) {
+    showToast("Order details not found.", "warning");
+    return;
+  }
+  const rawPhone = String(ord.customerPhone || ord.customer_phone || ord.phone || "").trim();
+  const digits = formatPhoneDigitsForOtp(rawPhone);
+  if (digits.length < 10) {
+    showToast("No valid student mobile number on this order.", "warning");
+    return;
+  }
+  const msg = ord.paymentOtp
+    ? buildPaidOtpMessage(ord)
+    : `Savitha Canteen: Order ${ord.token} (Rs.${ord.total}) is ${ord.status || "CONFIRMED"} at ${ord.counterNo || "Counter 1"}.`;
+  window.location.href = `sms:+${digits}?body=${encodeURIComponent(msg)}`;
+  showToast(`✉️ Opening SMS message for ${ord.customerName || ord.customer || "Student"}...`, "success");
 }
 
 function markOrderReady(orderId) {
@@ -7639,6 +7725,9 @@ if (typeof window !== "undefined") {
   window.completeSwiggySandboxPayment = completeSwiggySandboxPayment;
   window.failSwiggySandboxPayment = failSwiggySandboxPayment;
   window.cancelSwiggyCheckoutModal = cancelSwiggyCheckoutModal;
+  window.sendTokenPaidOtpViaWhatsApp = sendTokenPaidOtpViaWhatsApp;
+  window.sendTokenPaidOtpViaSms = sendTokenPaidOtpViaSms;
+  window.sendStudentOtpSms = sendStudentOtpSms;
 }
 
 if (typeof document !== "undefined") {
