@@ -203,7 +203,9 @@ def init_db():
         "otp_attempts INTEGER DEFAULT 0",
         "otp_delivery_status TEXT",
         "otp_delivery_channel TEXT",
-        "otp_verified_at TEXT"
+        "otp_verified_at TEXT",
+        "gateway_verified INTEGER DEFAULT 0",
+        "otp_used INTEGER DEFAULT 0"
     ]:
         try:
             cursor.execute(f"ALTER TABLE live_orders ADD COLUMN {col_def}")
@@ -877,8 +879,8 @@ def _format_order_row(d, include_otp=False):
         "upiRef": d.get("upi_ref") or "",
         "razorpayOrderId": d.get("razorpay_order_id") or "",
         "razorpayPaymentId": d.get("razorpay_payment_id") or "",
-        "paymentOtp": raw_otp if include_otp else "",
-        "hasPaymentOtp": has_otp,
+        "gatewayVerified": bool(d.get("gateway_verified")),
+        "otpUsed": bool(d.get("otp_used")),
         "otpExpiresAt": int(d.get("otp_expires_at") or 0),
         "otpResendCount": int(d.get("otp_resend_count") or 0),
         "otpMaxResends": 3,
@@ -904,7 +906,7 @@ def get_live_orders():
         phone = request.args.get("phone") or request.args.get("customer_phone") or request.args.get("customerPhone")
         clean_phone = ''.join(c for c in phone if c.isdigit()) if phone else ""
         exclude_clause = (
-            "UPPER(COALESCE(status, '')) NOT IN ('PAYMENT_PENDING', 'PAYMENT_FAILED', 'PAYMENT_CANCELLED') "
+            "UPPER(COALESCE(status, '')) NOT IN ('PAYMENT_PENDING', 'OTP_PENDING', 'PAYMENT_FAILED', 'PAYMENT_CANCELLED') "
             "AND UPPER(COALESCE(payment_status, '')) NOT IN ('PAYMENT_PENDING', 'PAYMENT_FAILED', 'PAYMENT_CANCELLED')"
         )
 
@@ -1855,10 +1857,26 @@ _BASE_MENU_PRICES = {
 
 _SANDBOX_HMAC_SECRET = secrets.token_hex(32)
 _OTP_HMAC_SECRET = os.environ.get("OTP_HMAC_SECRET", "").strip() or _SANDBOX_HMAC_SECRET
-OTP_EXPIRY_MS = 30 * 60 * 1000
+OTP_EXPIRY_MS = 5 * 60 * 1000
 OTP_RESEND_COOLDOWN_MS = 30 * 1000
 OTP_MAX_RESENDS = 3
 OTP_MAX_ATTEMPTS = 5
+
+def _is_sms_gateway_configured():
+    """Return True if an automated telecom SMS gateway (Fast2SMS or Twilio SMS) is configured."""
+    fast2sms = bool(os.environ.get("FAST2SMS_API_KEY", "").strip())
+    twilio = bool(
+        os.environ.get("TWILIO_ACCOUNT_SID", "").strip()
+        and os.environ.get("TWILIO_AUTH_TOKEN", "").strip()
+        and os.environ.get("TWILIO_FROM_NUMBER", "").strip()
+    )
+    return fast2sms or twilio
+
+def _mask_phone_number(raw_phone):
+    digits = "".join(ch for ch in str(raw_phone or "") if ch.isdigit())
+    if len(digits) < 4:
+        return "registered mobile"
+    return f"******{digits[-4:]}"
 
 def _hash_delivery_otp(order_id, otp):
     """Compute keyed HMAC-SHA256 digest of the delivery OTP bound to order_id."""
@@ -1905,114 +1923,74 @@ def _normalize_indian_phone(raw_phone):
         return digits, digits[-10:]
     return digits, digits[-10:] if len(digits) >= 10 else ""
 
-def _dispatch_paid_otp_notification(order_obj):
-    """Send Verified Paid OTP via SMS / WhatsApp when gateway keys are configured; always build wa.me / sms links."""
-    if not order_obj:
-        return {"auto_sent": False, "channels": [], "phone": "", "message": "", "whatsapp_url": "", "sms_url": ""}
-    otp = str(order_obj.get("paymentOtp") or "").strip()
-    if not otp:
-        return {"auto_sent": False, "channels": [], "phone": "", "message": "", "whatsapp_url": "", "sms_url": ""}
+def _dispatch_paid_otp_notification(order_obj, otp_plain=""):
+    """Send 4-digit OTP strictly via configured SMS gateway; NEVER expose OTP, URLs, or raw SMS text in API responses."""
+    otp = str(otp_plain or "").strip()
+    raw_phone = (order_obj or {}).get("customerPhone") or (order_obj or {}).get("customer_phone") or ""
+    e164_digits, local10 = _normalize_indian_phone(raw_phone)
+    masked = _mask_phone_number(e164_digits or raw_phone)
+    if not order_obj or not otp or len(e164_digits) < 10:
+        return {
+            "auto_sent": False,
+            "channels": [],
+            "masked_phone": masked,
+            "sms_gateway_configured": _is_sms_gateway_configured(),
+            "errors": ["Valid 10-digit student mobile number required for SMS OTP delivery"]
+        }
 
     cust_name = str(order_obj.get("customerName") or order_obj.get("customer") or "Student").strip()
-    token = str(order_obj.get("token") or "").strip()
     total = int(order_obj.get("total") or 0)
-    counter = str(order_obj.get("counterNo") or "Counter 1").strip()
-    block = str(order_obj.get("blockName") or "Main Dining Complex").strip()
-    raw_phone = order_obj.get("customerPhone") or order_obj.get("customer_phone") or ""
-    e164_digits, local10 = _normalize_indian_phone(raw_phone)
-
     msg = (
-        f"Savitha Canteen: Hi {cust_name}, your payment of Rs.{total} is CONFIRMED! "
-        f"Pickup Token: {token} | Verified Paid OTP: {otp}. "
-        f"Show this OTP at {counter} ({block}) to collect your order."
+        f"Savitha Canteen: Hi {cust_name}, payment of Rs.{total} verified! "
+        f"Your 4-digit order confirmation OTP is {otp}. Valid for 5 minutes. Do not share this OTP."
     )
-    encoded_msg = urllib.parse.quote(msg)
-    wa_url = f"https://wa.me/{e164_digits}?text={encoded_msg}" if len(e164_digits) >= 10 else f"https://wa.me/?text={encoded_msg}"
-    sms_url = f"sms:+{e164_digits}?body={encoded_msg}" if len(e164_digits) >= 10 else f"sms:?body={encoded_msg}"
 
     sent_channels = []
     errors = []
 
-    if len(e164_digits) >= 10:
-        print(f"[SMS GATEWAY] Order {order_obj.get('id')} ({token}): delivery OTP prepared for +{e164_digits}")
-        # 1. Fast2SMS (SMS)
-        fast2sms_key = os.environ.get("FAST2SMS_API_KEY", "").strip()
-        if fast2sms_key and local10:
+    # 1. Fast2SMS (SMS Gateway)
+    fast2sms_key = os.environ.get("FAST2SMS_API_KEY", "").strip()
+    if fast2sms_key and local10:
+        try:
+            req = urllib.request.Request(
+                "https://www.fast2sms.com/dev/bulkV2",
+                data=json.dumps({
+                    "route": "q",
+                    "message": msg,
+                    "language": "english",
+                    "numbers": local10
+                }).encode("utf-8"),
+                headers={"authorization": fast2sms_key, "Content-Type": "application/json"},
+                method="POST"
+            )
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                if 200 <= resp.status < 300:
+                    sent_channels.append("SMS")
+        except Exception as exc:
+            errors.append(f"Fast2SMS: {exc}")
+
+    # 2. Twilio SMS Gateway
+    if "SMS" not in sent_channels:
+        tw_sid = os.environ.get("TWILIO_ACCOUNT_SID", "").strip()
+        tw_tok = os.environ.get("TWILIO_AUTH_TOKEN", "").strip()
+        tw_sms_from = os.environ.get("TWILIO_FROM_NUMBER", "").strip()
+        if tw_sid and tw_tok and tw_sms_from:
             try:
-                req = urllib.request.Request(
-                    "https://www.fast2sms.com/dev/bulkV2",
-                    data=json.dumps({
-                        "route": "q",
-                        "message": msg,
-                        "language": "english",
-                        "numbers": local10
-                    }).encode("utf-8"),
-                    headers={"authorization": fast2sms_key, "Content-Type": "application/json"},
-                    method="POST"
-                )
+                tw_auth = base64.b64encode(f"{tw_sid}:{tw_tok}".encode("utf-8")).decode("ascii")
+                tw_url = f"https://api.twilio.com/2010-04-01/Accounts/{tw_sid}/Messages.json"
+                form = urllib.parse.urlencode({"From": tw_sms_from, "To": f"+{e164_digits}", "Body": msg}).encode("utf-8")
+                req = urllib.request.Request(tw_url, data=form, headers={"Authorization": f"Basic {tw_auth}", "Content-Type": "application/x-www-form-urlencoded"}, method="POST")
                 with urllib.request.urlopen(req, timeout=8) as resp:
                     if 200 <= resp.status < 300:
                         sent_channels.append("SMS")
             except Exception as exc:
-                errors.append(f"Fast2SMS: {exc}")
-
-        # 2. Twilio (SMS &/or WhatsApp)
-        tw_sid = os.environ.get("TWILIO_ACCOUNT_SID", "").strip()
-        tw_tok = os.environ.get("TWILIO_AUTH_TOKEN", "").strip()
-        tw_sms_from = os.environ.get("TWILIO_FROM_NUMBER", "").strip()
-        tw_wa_from = os.environ.get("TWILIO_WHATSAPP_FROM", "").strip()
-        if tw_sid and tw_tok:
-            tw_auth = base64.b64encode(f"{tw_sid}:{tw_tok}".encode("utf-8")).decode("ascii")
-            tw_url = f"https://api.twilio.com/2010-04-01/Accounts/{tw_sid}/Messages.json"
-            if tw_sms_from:
-                try:
-                    form = urllib.parse.urlencode({"From": tw_sms_from, "To": f"+{e164_digits}", "Body": msg}).encode("utf-8")
-                    req = urllib.request.Request(tw_url, data=form, headers={"Authorization": f"Basic {tw_auth}", "Content-Type": "application/x-www-form-urlencoded"}, method="POST")
-                    with urllib.request.urlopen(req, timeout=8) as resp:
-                        if 200 <= resp.status < 300 and "SMS" not in sent_channels:
-                            sent_channels.append("SMS")
-                except Exception as exc:
-                    errors.append(f"TwilioSMS: {exc}")
-            if tw_wa_from:
-                try:
-                    wa_from_fmt = tw_wa_from if tw_wa_from.startswith("whatsapp:") else f"whatsapp:{tw_wa_from}"
-                    form = urllib.parse.urlencode({"From": wa_from_fmt, "To": f"whatsapp:+{e164_digits}", "Body": msg}).encode("utf-8")
-                    req = urllib.request.Request(tw_url, data=form, headers={"Authorization": f"Basic {tw_auth}", "Content-Type": "application/x-www-form-urlencoded"}, method="POST")
-                    with urllib.request.urlopen(req, timeout=8) as resp:
-                        if 200 <= resp.status < 300:
-                            sent_channels.append("WhatsApp")
-                except Exception as exc:
-                    errors.append(f"TwilioWA: {exc}")
-
-        # 3. Meta WhatsApp Cloud API
-        wa_token = os.environ.get("WHATSAPP_CLOUD_TOKEN", "").strip()
-        wa_phone_id = os.environ.get("WHATSAPP_PHONE_NUMBER_ID", "").strip()
-        if wa_token and wa_phone_id:
-            try:
-                req = urllib.request.Request(
-                    f"https://graph.facebook.com/v19.0/{wa_phone_id}/messages",
-                    data=json.dumps({
-                        "messaging_product": "whatsapp",
-                        "to": e164_digits,
-                        "type": "text",
-                        "text": {"preview_url": False, "body": msg}
-                    }).encode("utf-8"),
-                    headers={"Authorization": f"Bearer {wa_token}", "Content-Type": "application/json"},
-                    method="POST"
-                )
-                with urllib.request.urlopen(req, timeout=8) as resp:
-                    if 200 <= resp.status < 300 and "WhatsApp" not in sent_channels:
-                        sent_channels.append("WhatsApp")
-            except Exception as exc:
-                errors.append(f"MetaWA: {exc}")
+                errors.append(f"TwilioSMS: {exc}")
 
     return {
         "auto_sent": bool(sent_channels),
         "channels": sent_channels,
-        "phone": f"+{e164_digits}" if len(e164_digits) >= 10 else str(raw_phone or ""),
-        "message": msg,
-        "whatsapp_url": wa_url,
-        "sms_url": sms_url,
+        "masked_phone": masked,
+        "sms_gateway_configured": _is_sms_gateway_configured(),
         "errors": errors
     }
 
@@ -2104,12 +2082,12 @@ def _razorpay_api_request(method, path, payload, key_id, key_secret):
         raw = resp.read().decode("utf-8", errors="ignore")
         return json.loads(raw or "{}")
 
-def _finalize_razorpay_order_paid(conn, order_id, rzp_order_id, rzp_payment_id, signature, verified_via, amount_paise=None, payload_obj=None):
-    """Idempotently mark payment PAID and order CONFIRMED inside an atomic SQLite transaction."""
+def _verify_gateway_and_issue_sms_otp(conn, order_id, rzp_order_id, rzp_payment_id, signature, verified_via, amount_paise=None, payload_obj=None, pay_method_label="UPI (Verified Gateway)"):
+    """Idempotently mark payment GATEWAY_VERIFIED inside an atomic SQLite transaction and generate a 5-min 4-digit SMS OTP."""
     cursor = conn.cursor()
     cursor.execute("BEGIN IMMEDIATE")
 
-    # 1. Prevent duplicate payment processing / reused UTRs across different orders
+    # 1. Prevent duplicate payment processing / reused payment references across different orders
     cursor.execute(
         "SELECT order_id, razorpay_order_id FROM verified_payments WHERE razorpay_payment_id = ?",
         (rzp_payment_id,)
@@ -2119,11 +2097,37 @@ def _finalize_razorpay_order_paid(conn, order_id, rzp_order_id, rzp_payment_id, 
         existing_oid = dup_pay["order_id"] if isinstance(dup_pay, sqlite3.Row) else dup_pay[0]
         if order_id and existing_oid != order_id:
             conn.rollback()
-            return None, "Duplicate payment/UTR reference: this payment ID was already used for another order", 409
+            return None, "", "Duplicate payment reference: this payment ID was already used for another order", 409
         cursor.execute("SELECT * FROM live_orders WHERE id = ?", (existing_oid,))
         row = cursor.fetchone()
+        if not row:
+            conn.commit()
+            return None, "", None, 200
+        row_dict = dict(row)
+        now_ms = int(datetime.now().timestamp() * 1000)
+        otp_plain = ""
+        if int(row_dict.get("otp_used") or 0) == 0 and str(row_dict.get("payment_status") or "").upper() != "PAID":
+            otp_plain = f"{1000 + secrets.randbelow(9000)}"
+            otp_hash = _hash_delivery_otp(existing_oid, otp_plain)
+            otp_exp = now_ms + OTP_EXPIRY_MS
+            cursor.execute('''
+                UPDATE live_orders
+                SET gateway_verified = 1,
+                    payment_status = 'GATEWAY_VERIFIED',
+                    status = 'OTP_PENDING',
+                    payment_otp = '',
+                    otp_hash = ?,
+                    otp_expires_at = ?,
+                    otp_last_sent_at = ?,
+                    otp_attempts = 0,
+                    otp_used = 0
+                WHERE id = ?
+            ''', (otp_hash, otp_exp, now_ms, existing_oid))
+            cursor.execute("SELECT * FROM live_orders WHERE id = ?", (existing_oid,))
+            row = cursor.fetchone()
+            row_dict = dict(row)
         conn.commit()
-        return (_format_order_row(dict(row), include_otp=True) if row else None), None, 200
+        return _format_order_row(row_dict), otp_plain, None, 200
 
     # 2. Locate target order by order_id or razorpay_order_id
     if order_id:
@@ -2133,46 +2137,34 @@ def _finalize_razorpay_order_paid(conn, order_id, rzp_order_id, rzp_payment_id, 
     row = cursor.fetchone()
     if not row:
         conn.rollback()
-        return None, "Matching Razorpay order not found on server", 404
+        return None, "", "Matching gateway order not found on server", 404
 
     row_dict = dict(row)
     target_order_id = row_dict["id"]
     expected_paise = int(row_dict.get("total") or 0) * 100
     if amount_paise is not None and int(amount_paise) > 0 and int(amount_paise) != expected_paise:
         conn.rollback()
-        return None, "Payment amount mismatch", 400
+        return None, "", "Payment amount mismatch", 400
+
+    # Already fully confirmed & OTP already consumed -> return idempotently without generating a new OTP
+    if int(row_dict.get("otp_used") or 0) == 1 or (
+        str(row_dict.get("payment_status") or "").upper() == "PAID"
+        and str(row_dict.get("status") or "").upper() in ("CONFIRMED", "READY", "DELIVERED")
+    ):
+        conn.commit()
+        return _format_order_row(row_dict), "", None, 200
 
     now_ms = int(datetime.now().timestamp() * 1000)
-
-    # If same razorpay_order_id already paid via another path, ensure OTP & hash exist and return idempotently
-    if str(row_dict.get("payment_status") or "").upper() == "PAID" and str(row_dict.get("status") or "").upper() in ("CONFIRMED", "DELIVERED", "READY"):
-        if not str(row_dict.get("payment_otp") or "").strip():
-            gen_otp = f"{1000 + secrets.randbelow(9000)}"
-            gen_hash = _hash_delivery_otp(target_order_id, gen_otp)
-            gen_exp = now_ms + OTP_EXPIRY_MS
-            cursor.execute(
-                "UPDATE live_orders SET payment_otp = ?, otp_hash = ?, otp_expires_at = ?, otp_last_sent_at = ? WHERE id = ?",
-                (gen_otp, gen_hash, gen_exp, now_ms, target_order_id)
-            )
-            row_dict["payment_otp"] = gen_otp
-            row_dict["otp_hash"] = gen_hash
-            row_dict["otp_expires_at"] = gen_exp
-            row_dict["otp_last_sent_at"] = now_ms
-        conn.commit()
-        return _format_order_row(row_dict, include_otp=True), None, 200
-
     verified_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    payment_otp = str(row_dict.get("payment_otp") or "").strip() or f"{1000 + secrets.randbelow(9000)}"
-    otp_hash = _hash_delivery_otp(target_order_id, payment_otp)
-    otp_expires_at = int(row_dict.get("otp_expires_at") or 0) or (now_ms + OTP_EXPIRY_MS)
-    existing_tok = str(row_dict.get("token") or "").strip()
-    issued_token = existing_tok if (existing_tok and existing_tok.upper() != "PENDING") else f"#{['A', 'B', 'C', 'D'][secrets.randbelow(4)]}-{10 + secrets.randbelow(89)}"
+    otp_plain = f"{1000 + secrets.randbelow(9000)}"
+    otp_hash = _hash_delivery_otp(target_order_id, otp_plain)
+    otp_expires_at = now_ms + OTP_EXPIRY_MS
 
     cursor.execute('''
         INSERT INTO verified_payments (
             razorpay_payment_id, razorpay_order_id, order_id, amount_paise, currency,
             payment_status, verified_via, signature, payload_json, created_at, timestamp
-        ) VALUES (?, ?, ?, ?, 'INR', 'PAID', ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, 'INR', 'GATEWAY_VERIFIED', ?, ?, ?, ?, ?)
     ''', (
         rzp_payment_id, rzp_order_id, target_order_id, expected_paise,
         verified_via, signature or "", json.dumps(payload_obj or {}), verified_at, now_ms
@@ -2180,47 +2172,54 @@ def _finalize_razorpay_order_paid(conn, order_id, rzp_order_id, rzp_payment_id, 
 
     cursor.execute('''
         UPDATE live_orders
-        SET token = ?,
-            payment_status = 'PAID',
-            status = 'CONFIRMED',
+        SET gateway_verified = 1,
+            payment_status = 'GATEWAY_VERIFIED',
+            status = 'OTP_PENDING',
             razorpay_payment_id = ?,
             razorpay_signature = ?,
             upi_ref = ?,
-            payment_otp = ?,
+            payment_otp = '',
             otp_hash = ?,
             otp_expires_at = ?,
             otp_resend_count = 0,
             otp_last_sent_at = ?,
             otp_attempts = 0,
-            payment_method = 'Razorpay Online',
+            otp_used = 0,
+            payment_method = ?,
             payment_channel = 'Razorpay',
             verified_at = ?
         WHERE id = ?
-    ''', (issued_token, rzp_payment_id, signature or "", rzp_payment_id, payment_otp, otp_hash, otp_expires_at, now_ms, verified_at, target_order_id))
+    ''', (
+        rzp_payment_id, signature or "", rzp_payment_id,
+        otp_hash, otp_expires_at, now_ms,
+        pay_method_label or "UPI (Verified Gateway)", verified_at, target_order_id
+    ))
 
     cursor.execute("SELECT * FROM live_orders WHERE id = ?", (target_order_id,))
     updated_row = cursor.fetchone()
     conn.commit()
-    return (_format_order_row(dict(updated_row), include_otp=True) if updated_row else None), None, 200
+    return (_format_order_row(dict(updated_row)) if updated_row else None), otp_plain, None, 200
 
 @app.route("/api/razorpay/config", methods=["GET"])
 def get_razorpay_config():
-    """Return public Razorpay configuration status (supports live Razorpay or Swiggy/Zomato sandbox mode)."""
+    """Return public Razorpay & SMS gateway readiness status (live-only; never exposes secrets)."""
     key_id, key_secret, webhook_secret = _get_razorpay_credentials()
     is_live = bool(key_id and key_secret)
     return jsonify({
         "status": "success",
-        "configured": True,
-        "mode": "live" if is_live else "sandbox",
+        "configured": is_live,
+        "mode": "live" if is_live else "unconfigured",
         "webhook_configured": bool(webhook_secret),
+        "sms_gateway_configured": _is_sms_gateway_configured(),
         "key_id": key_id if is_live else ""
     }), 200
 
 @app.route("/api/razorpay/create-order", methods=["POST"])
 def create_razorpay_order():
-    """Step 1 & 2: Save order initially as PAYMENT_PENDING and create a Razorpay (live or sandbox) order."""
+    """Save order initially as PAYMENT_PENDING and create a real Razorpay order when gateway keys are configured."""
     key_id, key_secret, _ = _get_razorpay_credentials()
     is_live_mode = bool(key_id and key_secret)
+    sms_configured = _is_sms_gateway_configured()
 
     try:
         data = request.get_json(force=True) or {}
@@ -2242,12 +2241,14 @@ def create_razorpay_order():
         conn.row_factory = sqlite3.Row
         cursor = conn.cursor()
         cust_phone = _resolve_registered_phone(cursor, user_id, username, cust_phone)
+        masked_phone = _mask_phone_number(cust_phone)
 
         # Idempotency guard: avoid duplicate PAYMENT_PENDING orders on double click
         if idempotency_key:
             cursor.execute('''
                 SELECT * FROM live_orders
-                WHERE idempotency_key = ? AND payment_status = 'PAYMENT_PENDING' AND razorpay_order_id IS NOT NULL AND razorpay_order_id != ''
+                WHERE idempotency_key = ?
+                  AND payment_status IN ('PAYMENT_PENDING', 'GATEWAY_VERIFIED')
                 LIMIT 1
             ''', (idempotency_key,))
             existing_pending = cursor.fetchone()
@@ -2256,18 +2257,22 @@ def create_razorpay_order():
                 conn.close()
                 return jsonify({
                     "status": "success",
-                    "checkout_mode": "live" if is_live_mode else "sandbox",
-                    "key_id": key_id,
+                    "checkout_mode": "live" if is_live_mode else "unconfigured",
+                    "gateway_configured": is_live_mode,
+                    "sms_gateway_configured": sms_configured,
+                    "masked_phone": masked_phone,
+                    "key_id": key_id if is_live_mode else "",
                     "order_id": ex["id"],
                     "token": "" if str(ex["token"] or "").upper() == "PENDING" else ex["token"],
-                    "razorpay_order_id": ex["razorpay_order_id"],
+                    "razorpay_order_id": ex.get("razorpay_order_id") or "",
                     "amount_paise": int(ex["total"]) * 100,
                     "currency": "INR",
                     "total": int(ex["total"]),
                     "blockName": ex.get("block_name") or block_name,
                     "counterNo": ex.get("counter_no") or counter_no,
-                    "payment_status": "PAYMENT_PENDING",
-                    "order_status": "PAYMENT_PENDING",
+                    "gateway_verified": bool(int(ex.get("gateway_verified") or 0)),
+                    "payment_status": ex.get("payment_status") or "PAYMENT_PENDING",
+                    "order_status": ex.get("status") or "PAYMENT_PENDING",
                     "reused": True
                 }), 200
 
@@ -2283,14 +2288,14 @@ def create_razorpay_order():
         arrival_time = data.get("arrivalTime") or ""
         ts_ms = int(now_dt.timestamp() * 1000)
 
-        # Insert order initially as PAYMENT_PENDING before opening payment gateway
+        # Insert order initially as PAYMENT_PENDING with gateway_verified = 0
         cursor.execute('''
             INSERT INTO live_orders (
                 id, token, user_id, username, customer_name, customer_year, customer_phone,
                 items, total, time, arrival_time, arrival_minutes, payment_method, payment_status,
                 payment_channel, upi_ref, counter_no, block_name, order_source, dish_ratings,
-                status, timestamp, idempotency_key
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Razorpay Online', 'PAYMENT_PENDING', 'Razorpay', '', ?, ?, 'Online', '{}', 'PAYMENT_PENDING', ?, ?)
+                status, timestamp, idempotency_key, gateway_verified, otp_used
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PhonePe UPI', 'PAYMENT_PENDING', 'Razorpay', '', ?, ?, 'Online', '{}', 'PAYMENT_PENDING', ?, ?, 0, 0)
         ''', (
             order_id, token, user_id, username, cust_name, cust_year, cust_phone,
             json.dumps(norm_items), final_total, time_str, arrival_time, prep_mins,
@@ -2298,8 +2303,8 @@ def create_razorpay_order():
         ))
         conn.commit()
 
+        rzp_order_id = ""
         if is_live_mode:
-            # Create real Razorpay Order via Razorpay Orders API
             try:
                 rzp_order = _razorpay_api_request("POST", "/orders", {
                     "amount": amount_paise,
@@ -2307,9 +2312,7 @@ def create_razorpay_order():
                     "receipt": order_id,
                     "notes": {
                         "order_id": order_id,
-                        "token": token,
                         "customer_name": cust_name,
-                        "customer_phone": cust_phone,
                         "delivery_location": f"{block_name} - {counter_no}"
                     }
                 }, key_id, key_secret)
@@ -2328,20 +2331,21 @@ def create_razorpay_order():
                     "code": "RAZORPAY_ORDER_FAILED",
                     "error": f"Failed to create Razorpay order: {rzp_err}"
                 }), 502
-        else:
-            # Server-generated sandbox Razorpay-style order ID (strictly verified on server via _SANDBOX_HMAC_SECRET)
-            rzp_order_id = f"order_sbx_{secrets.token_hex(7)}"
 
-        cursor.execute(
-            "UPDATE live_orders SET razorpay_order_id = ? WHERE id = ?",
-            (rzp_order_id, order_id)
-        )
-        conn.commit()
+            cursor.execute(
+                "UPDATE live_orders SET razorpay_order_id = ? WHERE id = ?",
+                (rzp_order_id, order_id)
+            )
+            conn.commit()
+
         conn.close()
 
         return jsonify({
             "status": "success",
-            "checkout_mode": "live" if is_live_mode else "sandbox",
+            "checkout_mode": "live" if is_live_mode else "unconfigured",
+            "gateway_configured": is_live_mode,
+            "sms_gateway_configured": sms_configured,
+            "masked_phone": masked_phone,
             "key_id": key_id if is_live_mode else "",
             "order_id": order_id,
             "token": "",
@@ -2353,18 +2357,19 @@ def create_razorpay_order():
             "items": norm_items,
             "blockName": block_name,
             "counterNo": counter_no,
+            "gateway_verified": False,
             "payment_status": "PAYMENT_PENDING",
             "order_status": "PAYMENT_PENDING"
         }), 201
     except Exception as e:
         return jsonify({"status": "error", "error": str(e)}), 500
 
-def _notify_and_record_paid_otp(order_obj):
-    """Dispatch SMS/WhatsApp OTP (if gateway configured) and persist delivery status cleanly."""
-    notif = _dispatch_paid_otp_notification(order_obj)
+def _notify_and_record_paid_otp(order_obj, otp_plain=""):
+    """Dispatch OTP strictly via SMS gateway and persist delivery telemetry without exposing OTP."""
+    notif = _dispatch_paid_otp_notification(order_obj, otp_plain)
     if order_obj and order_obj.get("id"):
-        deliv_status = "AUTO_SENT" if notif.get("auto_sent") else "READY_MANUAL_SHARE"
-        deliv_ch = ", ".join(notif.get("channels") or []) or "WhatsApp / SMS Link"
+        deliv_status = "AUTO_SENT" if notif.get("auto_sent") else "SMS_FAILED"
+        deliv_ch = ", ".join(notif.get("channels") or []) or "SMS Gateway"
         try:
             conn = sqlite3.connect(DB_PATH)
             cur = conn.cursor()
@@ -2378,154 +2383,260 @@ def _notify_and_record_paid_otp(order_obj):
             pass
         order_obj["otpDeliveryStatus"] = deliv_status
         order_obj["otpDeliveryChannel"] = deliv_ch
-        order_obj["otpNotification"] = notif
     return notif
 
+def _issue_fresh_sms_otp_for_verified_order(conn, row_dict):
+    """Issue a fresh 4-digit OTP with cooldown & resend checks for an already gateway-verified order and dispatch SMS."""
+    order_id = row_dict["id"]
+    if int(row_dict.get("otp_used") or 0) == 1 or (
+        str(row_dict.get("payment_status") or "").upper() == "PAID"
+        and str(row_dict.get("status") or "").upper() in ("CONFIRMED", "READY", "DELIVERED")
+    ):
+        return None, {
+            "status": "error",
+            "code": "ALREADY_CONFIRMED",
+            "error": "This order is already paid and confirmed."
+        }, 409
+
+    if int(row_dict.get("gateway_verified") or 0) != 1:
+        return None, {
+            "status": "error",
+            "code": "PAYMENT_NOT_VERIFIED",
+            "error": "Payment not verified by payment gateway yet. Complete payment first before requesting OTP."
+        }, 402
+
+    resend_count = int(row_dict.get("otp_resend_count") or 0)
+    if resend_count >= OTP_MAX_RESENDS:
+        return None, {
+            "status": "error",
+            "code": "OTP_RESEND_LIMIT",
+            "error": f"Maximum OTP resend limit ({OTP_MAX_RESENDS}) reached for this order.",
+            "resends_remaining": 0
+        }, 429
+
+    now_ms = int(datetime.now().timestamp() * 1000)
+    last_sent = int(row_dict.get("otp_last_sent_at") or 0)
+    elapsed_ms = now_ms - last_sent
+    if last_sent > 0 and elapsed_ms < OTP_RESEND_COOLDOWN_MS:
+        wait_sec = max(1, (OTP_RESEND_COOLDOWN_MS - elapsed_ms + 999) // 1000)
+        return None, {
+            "status": "error",
+            "code": "OTP_COOLDOWN",
+            "retry_after_seconds": wait_sec,
+            "error": f"Please wait {wait_sec}s before requesting another OTP."
+        }, 429
+
+    new_otp = f"{1000 + secrets.randbelow(9000)}"
+    new_hash = _hash_delivery_otp(order_id, new_otp)
+    new_exp = now_ms + OTP_EXPIRY_MS
+    new_resend_count = resend_count + 1
+    cur = conn.cursor()
+    cust_phone = _resolve_registered_phone(cur, row_dict.get("user_id"), row_dict.get("username"), row_dict.get("customer_phone"))
+    cur.execute('''
+        UPDATE live_orders
+        SET payment_otp = '',
+            otp_hash = ?,
+            otp_expires_at = ?,
+            otp_resend_count = ?,
+            otp_last_sent_at = ?,
+            otp_attempts = 0,
+            otp_used = 0,
+            customer_phone = ?
+        WHERE id = ?
+    ''', (new_hash, new_exp, new_resend_count, now_ms, cust_phone, order_id))
+    conn.commit()
+    cur.execute("SELECT * FROM live_orders WHERE id = ?", (order_id,))
+    updated_row = cur.fetchone()
+    ord_obj = _format_order_row(dict(updated_row))
+    notif = _notify_and_record_paid_otp(ord_obj, new_otp)
+    if not notif.get("auto_sent"):
+        return None, {
+            "status": "error",
+            "code": "SMS_DISPATCH_FAILED",
+            "error": "Unable to deliver OTP via SMS gateway. " + ("; ".join(notif.get("errors") or []) or "Check SMS gateway configuration."),
+            "otp_notification": notif
+        }, 502
+
+    return {
+        "status": "otp_sent",
+        "gateway_verified": True,
+        "order_id": order_id,
+        "masked_phone": notif.get("masked_phone") or _mask_phone_number(cust_phone),
+        "resends_remaining": max(0, OTP_MAX_RESENDS - new_resend_count),
+        "cooldown_seconds": OTP_RESEND_COOLDOWN_MS // 1000,
+        "expires_in_seconds": OTP_EXPIRY_MS // 1000,
+        "expires_at": new_exp,
+        "otp_notification": notif,
+        "message": f"4-digit OTP sent to {notif.get('masked_phone') or 'your registered mobile number'} via SMS. Valid for 5 minutes."
+    }, None, 200
+
+@app.route("/api/payments/check-and-send-otp", methods=["POST"])
 @app.route("/api/orders/<order_id>/send-otp", methods=["POST"])
 @app.route("/api/orders/<order_id>/resend-otp", methods=["POST"])
-def resend_order_paid_otp(order_id):
-    """Securely resend or generate a fresh 4-digit delivery OTP with cooldown & resend limits (only for verified PAID orders)."""
+def check_payment_and_send_otp(order_id=None):
+    """Verify actual merchant payment via Razorpay API and send a 4-digit OTP strictly via SMS gateway."""
     try:
         data = request.get_json(silent=True) or {}
-        req_user_id = str(data.get("userId") or data.get("user_id") or "").strip()
+        target_order_id = str(order_id or data.get("order_id") or "").strip()
+        if not target_order_id:
+            return jsonify({"status": "error", "error": "Missing order_id"}), 400
+
+        key_id, key_secret, _ = _get_razorpay_credentials()
+        if not (key_id and key_secret) or not _is_sms_gateway_configured():
+            missing = []
+            if not (key_id and key_secret):
+                missing.append("Razorpay Merchant API keys (RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET)")
+            if not _is_sms_gateway_configured():
+                missing.append("SMS gateway credentials (FAST2SMS_API_KEY or TWILIO_ACCOUNT_SID/TWILIO_AUTH_TOKEN/TWILIO_FROM_NUMBER)")
+            return jsonify({
+                "status": "error",
+                "code": "GATEWAY_OR_SMS_NOT_CONFIGURED",
+                "gateway_configured": bool(key_id and key_secret),
+                "sms_gateway_configured": _is_sms_gateway_configured(),
+                "error": f"Automatic verification requires server configuration for: {' and '.join(missing)}."
+            }), 503
 
         conn = sqlite3.connect(DB_PATH)
         conn.row_factory = sqlite3.Row
         cur = conn.cursor()
-        cur.execute("SELECT * FROM live_orders WHERE id = ?", (order_id,))
+        cur.execute("SELECT * FROM live_orders WHERE id = ?", (target_order_id,))
         row = cur.fetchone()
         if not row:
             conn.close()
             return jsonify({"status": "error", "error": "Order not found"}), 404
 
         row_dict = dict(row)
-        if str(row_dict.get("payment_status") or "").upper() != "PAID":
+        if int(row_dict.get("otp_used") or 0) == 1 or (
+            str(row_dict.get("payment_status") or "").upper() == "PAID"
+            and str(row_dict.get("status") or "").upper() in ("CONFIRMED", "READY", "DELIVERED")
+        ):
             conn.close()
-            return jsonify({"status": "error", "error": "OTP is only issued after payment is verified successfully."}), 400
-        if str(row_dict.get("status") or "").strip().lower() == "delivered":
-            conn.close()
-            return jsonify({"status": "error", "error": "Order is already Delivered."}), 400
+            return jsonify({"status": "error", "code": "ALREADY_CONFIRMED", "error": "This order is already confirmed."}), 409
 
-        resend_count = int(row_dict.get("otp_resend_count") or 0)
-        if resend_count >= OTP_MAX_RESENDS:
+        # If gateway not yet marked verified, query real Razorpay Payments API for this order
+        if int(row_dict.get("gateway_verified") or 0) != 1:
+            rzp_order_id = str(row_dict.get("razorpay_order_id") or "").strip()
+            if not rzp_order_id:
+                conn.close()
+                return jsonify({
+                    "status": "error",
+                    "verified": False,
+                    "code": "NO_GATEWAY_ORDER",
+                    "error": "No verified gateway transaction found for this order. Complete payment via the live payment gateway first."
+                }), 402
+
+            try:
+                payments_res = _razorpay_api_request("GET", f"/orders/{rzp_order_id}/payments", None, key_id, key_secret)
+                captured_payment = None
+                for pay_item in (payments_res.get("items") or []):
+                    if str(pay_item.get("status") or "").lower() == "captured":
+                        captured_payment = pay_item
+                        break
+            except Exception as rzp_err:
+                conn.close()
+                return jsonify({"status": "error", "verified": False, "error": f"Gateway status check failed: {rzp_err}"}), 502
+
+            if not captured_payment:
+                conn.close()
+                return jsonify({
+                    "status": "error",
+                    "verified": False,
+                    "code": "PAYMENT_NOT_VERIFIED",
+                    "error": "Payment not captured by payment gateway yet. Complete the UPI payment first before requesting OTP."
+                }), 402
+
+            ord_obj, otp_plain, err_msg, code = _verify_gateway_and_issue_sms_otp(
+                conn,
+                order_id=target_order_id,
+                rzp_order_id=rzp_order_id,
+                rzp_payment_id=str(captured_payment.get("id") or ""),
+                signature="gateway_poll_captured",
+                verified_via="razorpay_payments_api",
+                amount_paise=captured_payment.get("amount"),
+                payload_obj=captured_payment,
+                pay_method_label=f"{str(captured_payment.get('method') or 'UPI').upper()} (Razorpay Verified)"
+            )
             conn.close()
+            if err_msg:
+                return jsonify({"status": "error", "verified": False, "error": err_msg}), code
+
+            notif = _notify_and_record_paid_otp(ord_obj, otp_plain)
+            if not notif.get("auto_sent"):
+                return jsonify({
+                    "status": "error",
+                    "code": "SMS_DISPATCH_FAILED",
+                    "error": "Payment verified, but SMS gateway could not send OTP. " + ("; ".join(notif.get("errors") or []) or ""),
+                    "otp_notification": notif
+                }), 502
+
             return jsonify({
-                "status": "error",
-                "code": "OTP_RESEND_LIMIT",
-                "error": f"Maximum OTP resend limit ({OTP_MAX_RESENDS}) reached for this order.",
-                "resends_remaining": 0
-            }), 429
+                "status": "otp_sent",
+                "gateway_verified": True,
+                "order_id": target_order_id,
+                "masked_phone": notif.get("masked_phone") or "",
+                "resends_remaining": OTP_MAX_RESENDS,
+                "cooldown_seconds": OTP_RESEND_COOLDOWN_MS // 1000,
+                "expires_in_seconds": OTP_EXPIRY_MS // 1000,
+                "otp_notification": notif,
+                "message": f"Payment verified! 4-digit OTP sent to {notif.get('masked_phone') or 'your registered mobile number'} via SMS."
+            }), 200
 
-        now_ms = int(datetime.now().timestamp() * 1000)
-        last_sent = int(row_dict.get("otp_last_sent_at") or 0)
-        elapsed_ms = now_ms - last_sent
-        if last_sent > 0 and elapsed_ms < OTP_RESEND_COOLDOWN_MS:
-            wait_sec = max(1, (OTP_RESEND_COOLDOWN_MS - elapsed_ms + 999) // 1000)
-            conn.close()
-            return jsonify({
-                "status": "error",
-                "code": "OTP_COOLDOWN",
-                "retry_after_seconds": wait_sec,
-                "error": f"Please wait {wait_sec}s before resending OTP."
-            }), 429
-
-        new_otp = f"{1000 + secrets.randbelow(9000)}"
-        new_hash = _hash_delivery_otp(order_id, new_otp)
-        new_exp = now_ms + OTP_EXPIRY_MS
-        new_resend_count = resend_count + 1
-        cust_phone = _resolve_registered_phone(cur, row_dict.get("user_id"), row_dict.get("username"), row_dict.get("customer_phone"))
-
-        cur.execute('''
-            UPDATE live_orders
-            SET payment_otp = ?,
-                otp_hash = ?,
-                otp_expires_at = ?,
-                otp_resend_count = ?,
-                otp_last_sent_at = ?,
-                otp_attempts = 0,
-                customer_phone = ?
-            WHERE id = ?
-        ''', (new_otp, new_hash, new_exp, new_resend_count, now_ms, cust_phone, order_id))
-        conn.commit()
-        cur.execute("SELECT * FROM live_orders WHERE id = ?", (order_id,))
-        updated_row = cur.fetchone()
+        resp_payload, err_payload, err_code = _issue_fresh_sms_otp_for_verified_order(conn, row_dict)
         conn.close()
-
-        owner_match = bool(req_user_id and req_user_id == str(row_dict.get("user_id") or ""))
-        ord_obj = _format_order_row(dict(updated_row), include_otp=True)
-        notif = _notify_and_record_paid_otp(ord_obj)
-        if not owner_match and req_user_id:
-            # Admin/staff triggered resend: send SMS/WhatsApp cleanly without revealing digits in response
-            ord_obj["paymentOtp"] = ""
-
-        return jsonify({
-            "status": "success",
-            "payment_otp": ord_obj.get("paymentOtp") or "",
-            "resends_remaining": max(0, OTP_MAX_RESENDS - new_resend_count),
-            "cooldown_seconds": OTP_RESEND_COOLDOWN_MS // 1000,
-            "expires_at": new_exp,
-            "otp_notification": notif,
-            "order": ord_obj
-        }), 200
+        if err_payload:
+            return jsonify(err_payload), err_code
+        return jsonify(resp_payload), 200
     except Exception as e:
         return jsonify({"status": "error", "error": str(e)}), 500
 
+@app.route("/api/payments/confirm-otp", methods=["POST"])
 @app.route("/api/orders/verify-otp", methods=["POST"])
 def verify_order_payment_by_otp():
-    """Verify student's 4-digit delivery OTP on server (checks hash, expiry, attempt limit) and mark order Delivered."""
+    """Verify student's 4-digit SMS OTP securely on server (checks gateway verification, expiry, attempts, reuse) and confirm order."""
     try:
         data = request.get_json(force=True) or {}
-        otp_val = "".join(ch for ch in str(data.get("otp") or "").strip() if ch.isdigit())
+        raw_otp = str(data.get("otp") or "").strip()
+        if len(raw_otp) != 4 or not raw_otp.isdigit():
+            return jsonify({
+                "status": "error",
+                "verified": False,
+                "error": "Invalid OTP. Please enter the 4-digit numeric OTP."
+            }), 400
+
         order_id = str(data.get("order_id") or "").strip()
-        if len(otp_val) != 4:
-            return jsonify({"status": "error", "verified": False, "error": "Invalid OTP. Please try again."}), 400
+        if not order_id:
+            return jsonify({"status": "error", "verified": False, "error": "Missing order_id"}), 400
 
         conn = sqlite3.connect(DB_PATH)
         conn.row_factory = sqlite3.Row
         cur = conn.cursor()
-        now_ms = int(datetime.now().timestamp() * 1000)
-
-        row = None
-        if order_id:
-            cur.execute(
-                "SELECT * FROM live_orders WHERE id = ? AND UPPER(COALESCE(payment_status, '')) = 'PAID' LIMIT 1",
-                (order_id,)
-            )
-            row = cur.fetchone()
-        else:
-            # Lookup active non-delivered PAID orders matching OTP hash in constant time
-            cur.execute('''
-                SELECT * FROM live_orders
-                WHERE UPPER(COALESCE(payment_status, '')) = 'PAID'
-                  AND LOWER(COALESCE(status, '')) != 'delivered'
-                ORDER BY timestamp DESC LIMIT 100
-            ''')
-            for cand in cur.fetchall():
-                cand_d = dict(cand)
-                cid = cand_d["id"]
-                stored_hash = str(cand_d.get("otp_hash") or "").strip()
-                expected_hash = _hash_delivery_otp(cid, otp_val)
-                if stored_hash:
-                    if hmac.compare_digest(expected_hash, stored_hash):
-                        row = cand
-                        break
-                elif str(cand_d.get("payment_otp") or "").strip() == otp_val:
-                    row = cand
-                    break
-
+        cur.execute("SELECT * FROM live_orders WHERE id = ? LIMIT 1", (order_id,))
+        row = cur.fetchone()
         if not row:
+            conn.close()
+            return jsonify({"status": "error", "verified": False, "error": "Order not found"}), 404
+
+        row_dict = dict(row)
+        if int(row_dict.get("gateway_verified") or 0) != 1:
             conn.close()
             return jsonify({
                 "status": "error",
                 "verified": False,
-                "error": "Invalid OTP. Please try again."
-            }), 404
+                "code": "PAYMENT_NOT_VERIFIED",
+                "error": "Payment is not verified by the payment gateway yet."
+            }), 402
 
-        row_dict = dict(row)
-        target_id = row_dict["id"]
-        if str(row_dict.get("status") or "").strip().lower() == "delivered":
+        if int(row_dict.get("otp_used") or 0) == 1 or (
+            str(row_dict.get("payment_status") or "").upper() == "PAID"
+            and str(row_dict.get("status") or "").upper() in ("CONFIRMED", "READY", "DELIVERED")
+        ):
             conn.close()
-            return jsonify({"status": "error", "verified": False, "error": "Order is already marked as Delivered."}), 409
+            return jsonify({
+                "status": "error",
+                "verified": False,
+                "code": "OTP_ALREADY_USED",
+                "error": "This OTP has already been used and the order is already confirmed."
+            }), 409
 
         attempts = int(row_dict.get("otp_attempts") or 0)
         if attempts >= OTP_MAX_ATTEMPTS:
@@ -2533,23 +2644,25 @@ def verify_order_payment_by_otp():
             return jsonify({
                 "status": "error",
                 "verified": False,
-                "error": "Too many invalid OTP attempts. Ask the student to click Resend OTP."
+                "code": "OTP_ATTEMPTS_EXCEEDED",
+                "error": "Too many invalid OTP attempts. Please request a new OTP."
             }), 429
 
+        now_ms = int(datetime.now().timestamp() * 1000)
         expires_at = int(row_dict.get("otp_expires_at") or 0)
-        if expires_at > 0 and now_ms > expires_at:
+        if expires_at <= 0 or now_ms > expires_at:
             conn.close()
             return jsonify({
                 "status": "error",
                 "verified": False,
-                "error": "OTP expired. Ask the student to click Resend OTP."
+                "code": "OTP_EXPIRED",
+                "error": "OTP expired. Please request a new OTP."
             }), 410
 
         stored_hash = str(row_dict.get("otp_hash") or "").strip()
-        expected_hash = _hash_delivery_otp(target_id, otp_val)
-        is_match = hmac.compare_digest(expected_hash, stored_hash) if stored_hash else (str(row_dict.get("payment_otp") or "").strip() == otp_val)
-        if not is_match:
-            cur.execute("UPDATE live_orders SET otp_attempts = COALESCE(otp_attempts, 0) + 1 WHERE id = ?", (target_id,))
+        expected_hash = _hash_delivery_otp(order_id, raw_otp)
+        if not stored_hash or not hmac.compare_digest(expected_hash, stored_hash):
+            cur.execute("UPDATE live_orders SET otp_attempts = COALESCE(otp_attempts, 0) + 1 WHERE id = ?", (order_id,))
             conn.commit()
             conn.close()
             return jsonify({
@@ -2558,27 +2671,38 @@ def verify_order_payment_by_otp():
                 "error": "Invalid OTP. Please try again."
             }), 400
 
+        existing_tok = str(row_dict.get("token") or "").strip()
+        issued_token = existing_tok if (existing_tok and existing_tok.upper() != "PENDING") else f"#{['A', 'B', 'C', 'D'][secrets.randbelow(4)]}-{10 + secrets.randbelow(89)}"
         otp_verified_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         cur.execute('''
             UPDATE live_orders
-            SET status = 'Delivered',
+            SET token = ?,
+                payment_status = 'PAID',
+                status = 'CONFIRMED',
+                otp_used = 1,
+                payment_otp = '',
+                otp_hash = '',
                 otp_verified_at = ?,
                 otp_attempts = 0
             WHERE id = ?
-        ''', (otp_verified_at, target_id))
+        ''', (issued_token, otp_verified_at, order_id))
+        cur.execute(
+            "UPDATE verified_payments SET payment_status = 'PAID' WHERE order_id = ?",
+            (order_id,)
+        )
         conn.commit()
-        cur.execute("SELECT * FROM live_orders WHERE id = ?", (target_id,))
+        cur.execute("SELECT * FROM live_orders WHERE id = ?", (order_id,))
         updated_row = cur.fetchone()
         conn.close()
 
-        ord_obj = _format_order_row(dict(updated_row), include_otp=False)
+        ord_obj = _format_order_row(dict(updated_row))
         return jsonify({
             "status": "success",
             "verified": True,
-            "order_status": "Delivered",
             "payment_status": "PAID",
+            "order_status": "CONFIRMED",
             "otp_verified_at": otp_verified_at,
-            "message": f"OTP Verified! Order {ord_obj['token']} ({ord_obj['id']}) marked as Delivered.",
+            "message": "Payment Successful! Order Confirmed.",
             "order": ord_obj
         }), 200
     except Exception as e:
@@ -2586,77 +2710,27 @@ def verify_order_payment_by_otp():
 
 @app.route("/api/razorpay/sandbox-complete", methods=["POST"])
 def complete_razorpay_sandbox_payment():
-    """Complete Swiggy/Zomato sandbox checkout only when live keys are absent, using server HMAC verification."""
-    key_id, key_secret, _ = _get_razorpay_credentials()
-    if key_id and key_secret:
-        return jsonify({"status": "error", "error": "Sandbox endpoint disabled in live Razorpay mode"}), 403
-
-    try:
-        data = request.get_json(force=True) or {}
-        order_id = str(data.get("order_id") or "").strip()
-        rzp_order_id = str(data.get("razorpay_order_id") or "").strip()
-        pay_method_label = str(data.get("payment_label") or "UPI (Razorpay Checkout)").strip()
-        raw_upi_ref = "".join(ch for ch in str(data.get("upi_ref") or "").strip() if ch.isalnum() or ch in "-_")
-        if not order_id or not rzp_order_id:
-            return jsonify({"status": "error", "verified": False, "error": "Missing pending order reference"}), 400
-        if len(raw_upi_ref) < 8:
-            return jsonify({
-                "status": "error",
-                "verified": False,
-                "error": "Complete payment in PhonePe / GPay / Paytm and enter your valid 8-12 digit UPI UTR / Ref ID first."
-            }), 400
-
-        rzp_payment_id = raw_upi_ref
-        sig = hmac.new(
-            _SANDBOX_HMAC_SECRET.encode("utf-8"),
-            f"{rzp_order_id}|{rzp_payment_id}".encode("utf-8"),
-            hashlib.sha256
-        ).hexdigest()
-
-        if not _verify_razorpay_signature_hmac(rzp_order_id, rzp_payment_id, sig, _SANDBOX_HMAC_SECRET):
-            return jsonify({"status": "error", "verified": False, "error": "Signature verification failed"}), 400
-
-        conn = sqlite3.connect(DB_PATH)
-        conn.row_factory = sqlite3.Row
-        order_obj, err_msg, code = _finalize_razorpay_order_paid(
-            conn,
-            order_id=order_id,
-            rzp_order_id=rzp_order_id,
-            rzp_payment_id=rzp_payment_id,
-            signature=sig,
-            verified_via="sandbox_hmac_verification",
-            payload_obj={"method": pay_method_label, "razorpay_order_id": rzp_order_id, "razorpay_payment_id": rzp_payment_id}
-        )
-        if order_obj and pay_method_label:
-            cur = conn.cursor()
-            cur.execute("UPDATE live_orders SET payment_method = ? WHERE id = ?", (pay_method_label, order_obj["id"]))
-            conn.commit()
-            order_obj["paymentMethod"] = pay_method_label
-        conn.close()
-
-        if err_msg:
-            return jsonify({"status": "error", "verified": False, "error": err_msg}), code
-
-        notif = _notify_and_record_paid_otp(order_obj)
-
-        return jsonify({
-            "status": "success",
-            "verified": True,
-            "payment_status": "PAID",
-            "order_status": "CONFIRMED",
-            "payment_otp": (order_obj or {}).get("paymentOtp") or "",
-            "otp_notification": notif,
-            "order": order_obj
-        }), 200
-    except Exception as e:
-        return jsonify({"status": "error", "verified": False, "error": str(e)}), 500
+    """Disabled: static UPI ID / UTR or simulated checkout confirmation is not allowed."""
+    return jsonify({
+        "status": "error",
+        "verified": False,
+        "code": "SANDBOX_DISABLED",
+        "error": "Static UPI ID / UTR or simulated confirmation is disabled. Payment must be verified via a genuine payment gateway and 4-digit SMS OTP."
+    }), 403
 
 @app.route("/api/razorpay/verify", methods=["POST"])
 def verify_razorpay_payment():
-    """Step 3, 4 & 5: Verify Razorpay HMAC signature on server; only then mark PAID & CONFIRMED."""
+    """Verify Razorpay HMAC signature on server, mark gateway_verified, and send 4-digit OTP strictly via SMS."""
     _, key_secret, _ = _get_razorpay_credentials()
     if not key_secret:
         return jsonify({"status": "error", "verified": False, "error": "Razorpay secret not configured"}), 503
+    if not _is_sms_gateway_configured():
+        return jsonify({
+            "status": "error",
+            "verified": False,
+            "code": "SMS_GATEWAY_NOT_CONFIGURED",
+            "error": "SMS gateway is not configured on the server (FAST2SMS_API_KEY or Twilio credentials required)."
+        }), 503
 
     try:
         data = request.get_json(force=True) or {}
@@ -2671,7 +2745,7 @@ def verify_razorpay_payment():
         conn = sqlite3.connect(DB_PATH)
         conn.row_factory = sqlite3.Row
 
-        # Verify cryptographic HMAC-SHA256 signature before confirming anything
+        # Verify cryptographic HMAC-SHA256 signature before trusting payment
         if not _verify_razorpay_signature_hmac(rzp_order_id, rzp_payment_id, rzp_signature, key_secret):
             cursor = conn.cursor()
             cursor.execute(
@@ -2682,28 +2756,43 @@ def verify_razorpay_payment():
             conn.close()
             return jsonify({"status": "error", "verified": False, "error": "Invalid Razorpay payment signature"}), 400
 
-        order_obj, err_msg, code = _finalize_razorpay_order_paid(
+        order_obj, otp_plain, err_msg, code = _verify_gateway_and_issue_sms_otp(
             conn,
             order_id=order_id,
             rzp_order_id=rzp_order_id,
             rzp_payment_id=rzp_payment_id,
             signature=rzp_signature,
             verified_via="checkout_signature",
-            payload_obj=data
+            payload_obj=data,
+            pay_method_label=str(data.get("payment_label") or "Razorpay Online").strip()
         )
         conn.close()
         if err_msg:
             return jsonify({"status": "error", "verified": False, "error": err_msg}), code
 
-        notif = _notify_and_record_paid_otp(order_obj)
+        notif = _notify_and_record_paid_otp(order_obj, otp_plain) if otp_plain else {"auto_sent": False, "masked_phone": ""}
+        if otp_plain and not notif.get("auto_sent"):
+            return jsonify({
+                "status": "error",
+                "verified": False,
+                "code": "SMS_DISPATCH_FAILED",
+                "error": "Payment verified, but SMS OTP delivery failed: " + ("; ".join(notif.get("errors") or []) or "Check SMS gateway"),
+                "otp_notification": notif
+            }), 502
 
         return jsonify({
-            "status": "success",
-            "verified": True,
-            "payment_status": "PAID",
-            "order_status": "CONFIRMED",
-            "payment_otp": (order_obj or {}).get("paymentOtp") or "",
+            "status": "otp_sent",
+            "gateway_verified": True,
+            "verified": False,
+            "payment_status": order_obj.get("paymentStatus") or "GATEWAY_VERIFIED",
+            "order_status": order_obj.get("status") or "OTP_PENDING",
+            "order_id": order_obj.get("id") or order_id,
+            "masked_phone": notif.get("masked_phone") or "",
+            "expires_in_seconds": OTP_EXPIRY_MS // 1000,
+            "cooldown_seconds": OTP_RESEND_COOLDOWN_MS // 1000,
+            "resends_remaining": max(0, OTP_MAX_RESENDS - int(order_obj.get("otpResendCount") or 0)),
             "otp_notification": notif,
+            "message": f"Payment verified! Enter the 4-digit OTP sent to {notif.get('masked_phone') or 'your registered mobile number'}.",
             "order": order_obj
         }), 200
     except Exception as e:
@@ -2769,7 +2858,8 @@ def razorpay_webhook():
     conn.row_factory = sqlite3.Row
 
     if event_name in ("payment.captured", "order.paid") and rzp_order_id and rzp_payment_id:
-        order_obj, err_msg, code = _finalize_razorpay_order_paid(
+        pay_method = str(payment_entity.get("method") or "UPI").upper()
+        order_obj, otp_plain, err_msg, code = _verify_gateway_and_issue_sms_otp(
             conn,
             order_id=None,
             rzp_order_id=rzp_order_id,
@@ -2777,13 +2867,14 @@ def razorpay_webhook():
             signature=sig_header,
             verified_via=f"webhook:{event_name}",
             amount_paise=amount_paise,
-            payload_obj=event_payload
+            payload_obj=event_payload,
+            pay_method_label=f"{pay_method} (Razorpay Webhook)"
         )
         conn.close()
         if err_msg:
             return jsonify({"status": "error", "error": err_msg}), code
-        if order_obj and not order_obj.get("otpDeliveryStatus"):
-            _notify_and_record_paid_otp(order_obj)
+        if order_obj and otp_plain:
+            _notify_and_record_paid_otp(order_obj, otp_plain)
         return jsonify({"status": "success", "event": event_name, "order": order_obj}), 200
 
     if event_name == "payment.failed" and rzp_order_id:

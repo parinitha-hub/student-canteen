@@ -2230,7 +2230,7 @@ async function startRazorpayOnlineOrderCheckout({
     return;
   }
 
-  if (createData.checkout_mode === "sandbox" || !createData.key_id) {
+  if (createData.checkout_mode !== "live" || !createData.key_id) {
     openSwiggySandboxCheckoutModal(createData, {
       customerName,
       customerPhone,
@@ -2254,7 +2254,7 @@ async function startRazorpayOnlineOrderCheckout({
     amount: createData.amount_paise,
     currency: createData.currency || "INR",
     name: "Savitha Canteen",
-    description: `Campus Food Order ${createData.token || ""}`,
+    description: "Campus Food Order",
     order_id: createData.razorpay_order_id,
     prefill: {
       name: customerName,
@@ -2262,10 +2262,9 @@ async function startRazorpayOnlineOrderCheckout({
     },
     notes: {
       order_id: createData.order_id,
-      token: createData.token,
       delivery_location: `${blockName} • ${counterNo}`
     },
-    theme: { color: "#4f46e5" },
+    theme: { color: "#16a34a" },
     modal: {
       ondismiss: async function () {
         await markPendingRazorpayOrderFailed(createData.order_id, createData.razorpay_order_id, "PAYMENT_CANCELLED");
@@ -2276,7 +2275,7 @@ async function startRazorpayOnlineOrderCheckout({
       }
     },
     handler: async function (rzpResponse) {
-      // NEVER confirm on frontend success alone — verify cryptographic signature on backend first!
+      // NEVER confirm on frontend success alone — verify cryptographic signature & send SMS OTP on backend first!
       try {
         const verifyRes = await fetch(`${API_BASE}/api/razorpay/verify`, {
           method: "POST",
@@ -2292,18 +2291,37 @@ async function startRazorpayOnlineOrderCheckout({
         let verifyData = null;
         try { verifyData = verifyRaw ? JSON.parse(verifyRaw) : null; } catch (e) { verifyData = null; }
 
-        if (!verifyRes.ok || !verifyData || verifyData.verified !== true ||
-            verifyData.payment_status !== "PAID" || verifyData.order_status !== "CONFIRMED" || !verifyData.order) {
-          const errMsg = (verifyData && verifyData.error) || "Signature verification failed";
+        if (!verifyRes.ok || !verifyData || (verifyData.status !== "otp_sent" && verifyData.verified !== true)) {
+          const errMsg = (verifyData && verifyData.error) || "Payment verification failed";
           showToast(`❌ ${errMsg}. Order was NOT confirmed.`, "error");
           isPaymentInFlight = false;
           updateCheckoutSubmitBtnLabel();
           return;
         }
 
-        isPaymentInFlight = false;
-        updateCheckoutSubmitBtnLabel();
-        finalizeOrderAfterVerification(verifyData.order, usedCoupon);
+        if (verifyData.verified === true && verifyData.payment_status === "PAID" && verifyData.order_status === "CONFIRMED" && verifyData.order) {
+          isPaymentInFlight = false;
+          updateCheckoutSubmitBtnLabel();
+          finalizeOrderAfterVerification(verifyData.order, usedCoupon);
+          return;
+        }
+
+        // Gateway payment verified and SMS OTP dispatched -> prompt student for 4-digit SMS OTP
+        openSwiggySandboxCheckoutModal(Object.assign({}, createData, {
+          gateway_verified: true,
+          masked_phone: verifyData.masked_phone || createData.masked_phone
+        }), {
+          customerName,
+          customerPhone,
+          usedCoupon,
+          blockName,
+          counterNo,
+          openStep2Directly: true,
+          otpSentMessage: verifyData.message || `Payment verified! Enter the 4-digit OTP sent via SMS to ${verifyData.masked_phone || "your registered mobile number"}.`,
+          cooldownSeconds: Number(verifyData.cooldown_seconds || 30),
+          resendsRemaining: verifyData.resends_remaining
+        });
+        showToast(`📲 4-digit OTP sent via SMS to ${verifyData.masked_phone || "your registered mobile number"}.`, "success");
       } catch (err) {
         isPaymentInFlight = false;
         updateCheckoutSubmitBtnLabel();
@@ -2509,14 +2527,59 @@ function selectSwiggyBankOption(bankName, btnEl) {
   updateSwiggyPrimaryPayButtonLabel();
 }
 
+let checkoutOtpCooldownTimer = null;
+
+function stopCheckoutOtpCooldown() {
+  if (checkoutOtpCooldownTimer) {
+    clearInterval(checkoutOtpCooldownTimer);
+    checkoutOtpCooldownTimer = null;
+  }
+}
+
+function startCheckoutOtpCooldown(seconds = 30, resendsRemaining = null) {
+  stopCheckoutOtpCooldown();
+  const btn = document.getElementById("sbx-resend-otp-btn");
+  if (!btn) return;
+  let remaining = Math.max(0, Number(seconds || 0));
+  const suffix = resendsRemaining !== null && resendsRemaining !== undefined ? ` (${resendsRemaining})` : "";
+  const render = () => {
+    if (!btn) return;
+    if (resendsRemaining !== null && Number(resendsRemaining) <= 0) {
+      btn.disabled = true;
+      btn.textContent = "Resend Limit Reached";
+      stopCheckoutOtpCooldown();
+      return;
+    }
+    if (remaining > 0) {
+      btn.disabled = true;
+      btn.textContent = `⏳ Wait ${remaining}s`;
+    } else {
+      btn.disabled = false;
+      btn.textContent = `📲 Send / Resend OTP${suffix}`;
+      stopCheckoutOtpCooldown();
+    }
+  };
+  render();
+  if (remaining > 0) {
+    checkoutOtpCooldownTimer = setInterval(() => {
+      remaining -= 1;
+      render();
+    }, 1000);
+  }
+}
+
 function openSwiggySandboxCheckoutModal(createData, meta = {}) {
   const rupees = Math.round((Number(createData.amount_paise) || 0) / 100);
   pendingSandboxCheckout = {
     order_id: createData.order_id,
-    razorpay_order_id: createData.razorpay_order_id,
-    token: createData.token,
+    razorpay_order_id: createData.razorpay_order_id || "",
+    token: createData.token || "",
     amount_rupees: rupees,
-    usedCoupon: meta.usedCoupon || ""
+    usedCoupon: meta.usedCoupon || "",
+    gateway_configured: Boolean(createData.gateway_configured),
+    sms_gateway_configured: Boolean(createData.sms_gateway_configured),
+    gateway_verified: Boolean(createData.gateway_verified),
+    masked_phone: createData.masked_phone || ""
   };
   selectedSandboxMethod = "PhonePe UPI";
   selectedSandboxUpiApp = "phonepe";
@@ -2531,6 +2594,7 @@ function openSwiggySandboxCheckoutModal(createData, meta = {}) {
 
   closeCartModal();
   backToSwiggyMethodSelect();
+  stopCheckoutOtpCooldown();
 
   const amtEl = document.getElementById("sbx-pay-amount");
   const tokenEl = document.getElementById("sbx-order-token-tag");
@@ -2539,20 +2603,33 @@ function openSwiggySandboxCheckoutModal(createData, meta = {}) {
   const failBtn = document.getElementById("sbx-fail-pay-btn");
   const cancelBtn = document.getElementById("sbx-cancel-pay-btn");
   const upiInput = document.getElementById("sbx-upi-id-input");
-  const utrInput = document.getElementById("sbx-upi-utr-input");
+  const otpInput = document.getElementById("sbx-otp-input");
   const backMethodBtn = document.getElementById("sbx-back-method-btn");
+  const otpStatusNote = document.getElementById("sbx-otp-status-note");
+  const resendBtn = document.getElementById("sbx-resend-otp-btn");
 
-  const utrHint = document.getElementById("sbx-utr-hint");
   if (amtEl) amtEl.textContent = `₹${rupees}`;
-  if (tokenEl) tokenEl.textContent = "Unpaid";
+  if (tokenEl) tokenEl.textContent = pendingSandboxCheckout.gateway_verified ? "OTP Pending" : "Unpaid";
   if (upiInput) upiInput.value = "";
-  if (utrInput) {
-    utrInput.value = "";
-    utrInput.style.borderColor = "#cbd5e1";
+  if (otpInput) {
+    otpInput.value = "";
+    otpInput.style.borderColor = "#cbd5e1";
   }
-  if (utrHint) {
-    utrHint.style.color = "var(--text-muted)";
-    utrHint.textContent = "Enter the Transaction ID shown in your UPI app to get your Order & OTP.";
+  if (resendBtn) {
+    resendBtn.disabled = false;
+    resendBtn.textContent = "📲 Send / Resend OTP";
+  }
+  if (otpStatusNote) {
+    if (meta.otpSentMessage) {
+      otpStatusNote.style.color = "#15803d";
+      otpStatusNote.textContent = meta.otpSentMessage;
+    } else if (!pendingSandboxCheckout.gateway_configured || !pendingSandboxCheckout.sms_gateway_configured) {
+      otpStatusNote.style.color = "#b45309";
+      otpStatusNote.textContent = "Scan & pay via PhonePe QR. Live automatic payment verification and SMS OTP require Razorpay + Fast2SMS/Twilio credentials in server .env.";
+    } else {
+      otpStatusNote.style.color = "var(--text-muted)";
+      otpStatusNote.textContent = "Complete your UPI payment first, then click Send / Resend OTP to receive the 4-digit SMS OTP (valid 5 mins).";
+    }
   }
   if (backMethodBtn) backMethodBtn.disabled = false;
   if (summaryEl) {
@@ -2563,7 +2640,7 @@ function openSwiggySandboxCheckoutModal(createData, meta = {}) {
   }
   if (confirmBtn) {
     confirmBtn.disabled = false;
-    confirmBtn.textContent = `✅ Confirm Payment`;
+    confirmBtn.textContent = "✅ Confirm Payment";
   }
   if (failBtn) failBtn.disabled = false;
   if (cancelBtn) cancelBtn.disabled = false;
@@ -2571,6 +2648,19 @@ function openSwiggySandboxCheckoutModal(createData, meta = {}) {
   switchSwiggyPayTab("upi");
   const firstMethodBtn = modal.querySelector('[data-sbx-method="PhonePe UPI"]');
   selectSwiggyPayOption("PhonePe UPI", firstMethodBtn, "phonepe");
+
+  if (meta.openStep2Directly) {
+    const step1 = document.getElementById("sbx-step-select");
+    const step2 = document.getElementById("sbx-step-upi-pay");
+    if (step1) step1.style.display = "none";
+    if (step2) step2.style.display = "block";
+    updateSwiggyUpiAppCard();
+    startSwiggyUpiCountdown(300);
+    if (meta.cooldownSeconds) {
+      startCheckoutOtpCooldown(meta.cooldownSeconds, meta.resendsRemaining);
+    }
+  }
+
   modal.classList.add("show");
   const box = modal.querySelector(".modal-box");
   if (box) box.scrollTop = 0;
@@ -2578,65 +2668,110 @@ function openSwiggySandboxCheckoutModal(createData, meta = {}) {
 
 function closeSwiggyCheckoutModal() {
   stopSwiggyUpiCountdown();
+  stopCheckoutOtpCooldown();
   const modal = document.getElementById("swiggy-checkout-modal");
   if (modal) modal.classList.remove("show");
 }
 
-async function completeSwiggySandboxPayment() {
+async function requestOrResendCheckoutOtp() {
+  if (!pendingSandboxCheckout || !pendingSandboxCheckout.order_id) return;
+  const resendBtn = document.getElementById("sbx-resend-otp-btn");
+  const otpStatusNote = document.getElementById("sbx-otp-status-note");
+
+  if (resendBtn) {
+    resendBtn.disabled = true;
+    resendBtn.textContent = "Checking...";
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/api/payments/check-and-send-otp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ order_id: pendingSandboxCheckout.order_id })
+    });
+    const raw = await res.text();
+    let data = null;
+    try { data = raw ? JSON.parse(raw) : null; } catch (e) { data = null; }
+
+    if (!res.ok || !data || data.status !== "otp_sent") {
+      const errMsg = (data && data.error) || "Payment not verified by gateway yet.";
+      if (otpStatusNote) {
+        otpStatusNote.style.color = "#dc2626";
+        otpStatusNote.textContent = errMsg;
+      }
+      showToast(`⚠️ ${errMsg}`, "warning");
+      if (data && data.retry_after_seconds) {
+        startCheckoutOtpCooldown(Number(data.retry_after_seconds), data.resends_remaining);
+      } else if (resendBtn) {
+        resendBtn.disabled = false;
+        resendBtn.textContent = "📲 Send / Resend OTP";
+      }
+      return;
+    }
+
+    pendingSandboxCheckout.gateway_verified = true;
+    const tokenEl = document.getElementById("sbx-order-token-tag");
+    if (tokenEl) tokenEl.textContent = "OTP Sent";
+    if (otpStatusNote) {
+      otpStatusNote.style.color = "#15803d";
+      otpStatusNote.textContent = data.message || `4-digit OTP sent to ${data.masked_phone || "your registered mobile number"} via SMS. Valid for 5 minutes.`;
+    }
+    startSwiggyUpiCountdown(Number(data.expires_in_seconds || 300));
+    startCheckoutOtpCooldown(Number(data.cooldown_seconds || 30), data.resends_remaining);
+    showToast(`📩 4-digit OTP sent to ${data.masked_phone || "your registered mobile"} via SMS!`, "success");
+    const otpInput = document.getElementById("sbx-otp-input");
+    if (otpInput) otpInput.focus();
+  } catch (err) {
+    if (otpStatusNote) {
+      otpStatusNote.style.color = "#dc2626";
+      otpStatusNote.textContent = "Server unavailable while checking payment status.";
+    }
+    if (resendBtn) {
+      resendBtn.disabled = false;
+      resendBtn.textContent = "📲 Send / Resend OTP";
+    }
+  }
+}
+
+async function confirmCheckoutWithSmsOtp() {
   if (!pendingSandboxCheckout) return;
   const currentPending = pendingSandboxCheckout;
   const confirmBtn = document.getElementById("sbx-confirm-pay-btn");
   const failBtn = document.getElementById("sbx-fail-pay-btn");
   const cancelBtn = document.getElementById("sbx-cancel-pay-btn");
   const backMethodBtn = document.getElementById("sbx-back-method-btn");
+  const otpInput = document.getElementById("sbx-otp-input");
+  const otpStatusNote = document.getElementById("sbx-otp-status-note");
 
-  let finalLabel = selectedSandboxMethod || "PhonePe UPI";
-  let upiRefVal = "";
-  if (activeSwiggyPayTab === "upi") {
-    const upiIdVal = ((document.getElementById("sbx-upi-id-input") || {}).value || "").trim();
-    const utrInputEl = document.getElementById("sbx-upi-utr-input");
-    const utrVal = ((utrInputEl || {}).value || "").trim();
-    if (upiIdVal.includes("@")) {
-      finalLabel = `${(UPI_APP_META[selectedSandboxUpiApp] || {}).shortName || "UPI"} (${upiIdVal})`;
+  const otpVal = ((otpInput || {}).value || "").replace(/\D/g, "").trim();
+  if (!/^\d{4}$/.test(otpVal)) {
+    if (otpInput) {
+      otpInput.style.borderColor = "#ef4444";
+      otpInput.focus();
     }
-    if (utrVal) {
-      upiRefVal = utrVal.replace(/[^A-Za-z0-9_-]/g, "");
-    } else if (upiIdVal && !upiIdVal.includes("@")) {
-      upiRefVal = upiIdVal.replace(/[^A-Za-z0-9_-]/g, "");
+    if (otpStatusNote) {
+      otpStatusNote.style.color = "#dc2626";
+      otpStatusNote.textContent = "Enter the 4-digit OTP received on your registered mobile number.";
     }
-  }
-
-  if (upiRefVal.length < 8) {
-    const utrInputEl = document.getElementById("sbx-upi-utr-input");
-    const utrHint = document.getElementById("sbx-utr-hint");
-    if (utrInputEl) {
-      utrInputEl.style.borderColor = "#ef4444";
-      utrInputEl.focus();
-    }
-    if (utrHint) {
-      utrHint.style.color = "#dc2626";
-      utrHint.textContent = "Please pay via UPI first and enter your 8–12 digit UTR number.";
-    }
+    showToast("⚠️ Enter the 4-digit OTP received on your mobile.", "warning");
     return;
   }
 
   if (confirmBtn) {
     confirmBtn.disabled = true;
-    confirmBtn.textContent = `⏳ Verifying payment...`;
+    confirmBtn.textContent = "⏳ Verifying OTP...";
   }
   if (failBtn) failBtn.disabled = true;
   if (cancelBtn) cancelBtn.disabled = true;
   if (backMethodBtn) backMethodBtn.disabled = true;
 
   try {
-    const res = await fetch(`${API_BASE}/api/razorpay/sandbox-complete`, {
+    const res = await fetch(`${API_BASE}/api/payments/confirm-otp`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         order_id: currentPending.order_id,
-        razorpay_order_id: currentPending.razorpay_order_id,
-        payment_label: finalLabel,
-        upi_ref: upiRefVal
+        otp: otpVal
       })
     });
     const raw = await res.text();
@@ -2645,16 +2780,19 @@ async function completeSwiggySandboxPayment() {
 
     if (!res.ok || !data || data.verified !== true ||
         data.payment_status !== "PAID" || data.order_status !== "CONFIRMED" || !data.order) {
-      const errMsg = (data && data.error) || "Payment verification failed";
-      const utrHint = document.getElementById("sbx-utr-hint");
-      if (utrHint) {
-        utrHint.style.color = "#dc2626";
-        utrHint.textContent = errMsg;
+      const errMsg = (data && data.error) || "Invalid OTP. Please try again.";
+      if (otpInput) {
+        otpInput.style.borderColor = "#ef4444";
+        otpInput.focus();
+      }
+      if (otpStatusNote) {
+        otpStatusNote.style.color = "#dc2626";
+        otpStatusNote.textContent = errMsg;
       }
       showToast(`❌ ${errMsg}`, "error");
       if (confirmBtn) {
         confirmBtn.disabled = false;
-        confirmBtn.textContent = `✅ Confirm Payment`;
+        confirmBtn.textContent = "✅ Confirm Payment";
       }
       if (failBtn) failBtn.disabled = false;
       if (cancelBtn) cancelBtn.disabled = false;
@@ -2662,6 +2800,7 @@ async function completeSwiggySandboxPayment() {
       return;
     }
 
+    if (otpInput) otpInput.value = "";
     pendingSandboxCheckout = null;
     closeSwiggyCheckoutModal();
     isPaymentInFlight = false;
@@ -2671,7 +2810,7 @@ async function completeSwiggySandboxPayment() {
     showToast("❌ Server verification request failed. Order was NOT confirmed.", "error");
     if (confirmBtn) {
       confirmBtn.disabled = false;
-      confirmBtn.textContent = `✅ Confirm Payment`;
+      confirmBtn.textContent = "✅ Confirm Payment";
     }
     if (failBtn) failBtn.disabled = false;
     if (cancelBtn) cancelBtn.disabled = false;
@@ -2866,161 +3005,6 @@ function formatPhoneDigitsForOtp(rawPhone) {
   return digits;
 }
 
-function buildPaidOtpMessage(ord) {
-  const custName = (ord && (ord.customer || ord.customerName || ord.customer_name)) || "Student";
-  const token = (ord && ord.token) || "";
-  const otp = (ord && ord.paymentOtp) || "";
-  const total = Number((ord && ord.total) || 0);
-  const counter = (ord && ord.counterNo) || "Counter 1";
-  const block = (ord && ord.blockName) || "Savitha Canteen";
-  return `Savitha Canteen: Hi ${custName}, your payment of Rs.${total} is CONFIRMED! Pickup Token: ${token} | Verified Paid OTP: ${otp}. Show this OTP at ${counter} (${block}).`;
-}
-
-function sendTokenPaidOtpViaWhatsApp() {
-  const target = lastPlacedOrder || (myOrders.length > 0 ? myOrders[0] : null);
-  if (!target || !target.paymentOtp) {
-    showToast("Paid OTP is only available after payment is verified.", "warning");
-    return;
-  }
-  const notifUrl = target.otpNotification && target.otpNotification.whatsapp_url;
-  let waUrl = notifUrl;
-  if (!waUrl) {
-    const digits = formatPhoneDigitsForOtp(target.customerPhone || target.customer_phone || target.phone || "");
-    const msg = buildPaidOtpMessage(target);
-    waUrl = digits.length >= 10
-      ? `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`
-      : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-  }
-  window.open(waUrl, "_blank", "noopener,noreferrer");
-}
-
-function sendTokenPaidOtpViaSms() {
-  const target = lastPlacedOrder || (myOrders.length > 0 ? myOrders[0] : null);
-  if (!target || !target.paymentOtp) {
-    showToast("Paid OTP is only available after payment is verified.", "warning");
-    return;
-  }
-  const notifUrl = target.otpNotification && target.otpNotification.sms_url;
-  let smsUrl = notifUrl;
-  if (!smsUrl) {
-    const digits = formatPhoneDigitsForOtp(target.customerPhone || target.customer_phone || target.phone || "");
-    const msg = buildPaidOtpMessage(target);
-    smsUrl = digits.length >= 10
-      ? `sms:+${digits}?body=${encodeURIComponent(msg)}`
-      : `sms:?body=${encodeURIComponent(msg)}`;
-  }
-  window.location.href = smsUrl;
-}
-
-let tokenResendCooldownTimer = null;
-
-function updateTokenResendUi(target) {
-  const resendBtn = document.getElementById("token-resend-otp-btn");
-  const otpStatusNote = document.getElementById("token-otp-status-note");
-  if (!target) return;
-
-  const used = Number(target.otpResendCount || 0);
-  const maxResends = Number(target.otpMaxResends || 3);
-  const left = Math.max(0, maxResends - used);
-  const expMs = Number(target.otpExpiresAt || 0);
-  const minsLeft = expMs > Date.now() ? Math.max(1, Math.ceil((expMs - Date.now()) / 60000)) : 30;
-
-  if (otpStatusNote) {
-    const notif = target.otpNotification;
-    const pPhone = (notif && notif.phone) || target.customerPhone || target.customer_phone || "registered mobile";
-    otpStatusNote.textContent = (notif && notif.auto_sent)
-      ? `✓ SMS sent to ${pPhone} • Valid ${minsLeft}m • Resends left: ${left}/${maxResends}`
-      : `Valid ${minsLeft}m • Target: ${pPhone} • Resends left: ${left}/${maxResends}`;
-  }
-
-  if (resendBtn) {
-    if (left <= 0) {
-      resendBtn.disabled = true;
-      resendBtn.textContent = "Limit Reached";
-      return;
-    }
-    const lastSent = Number(target.otpLastSentAt || 0);
-    const waitSec = lastSent > 0 ? Math.ceil((lastSent + 30000 - Date.now()) / 1000) : 0;
-    if (waitSec > 0) {
-      resendBtn.disabled = true;
-      resendBtn.textContent = `Wait ${waitSec}s`;
-    } else {
-      resendBtn.disabled = false;
-      resendBtn.textContent = `↻ Resend (${left})`;
-    }
-  }
-}
-
-async function resendStudentDeliveryOtp(explicitOrderId = "") {
-  const target = explicitOrderId
-    ? (myOrders.find(o => o.id === explicitOrderId) || lastPlacedOrder)
-    : (lastPlacedOrder || (myOrders.length > 0 ? myOrders[0] : null));
-  if (!target || !target.id) {
-    showToast("No paid order found for OTP resend.", "warning");
-    return;
-  }
-
-  const resendBtn = document.getElementById("token-resend-otp-btn");
-  if (resendBtn) {
-    resendBtn.disabled = true;
-    resendBtn.textContent = "Sending...";
-  }
-
-  try {
-    const res = await fetch(`${API_BASE}/api/orders/${target.id}/resend-otp`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userId: (currentUser && currentUser.id) || target.userId || "" })
-    });
-    const raw = await res.text();
-    let data = null;
-    try { data = raw ? JSON.parse(raw) : null; } catch (e) { data = null; }
-
-    if (!res.ok || !data || data.status !== "success") {
-      const msg = (data && data.error) || "Could not resend OTP.";
-      showToast(`⚠️ ${msg}`, "warning");
-      if (data && data.retry_after_seconds) {
-        target.otpLastSentAt = Date.now() - (30 - Number(data.retry_after_seconds)) * 1000;
-      }
-      updateTokenResendUi(target);
-      return;
-    }
-
-    if (data.payment_otp) target.paymentOtp = data.payment_otp;
-    if (data.order) {
-      Object.assign(target, data.order, {
-        paymentOtp: data.payment_otp || data.order.paymentOtp || target.paymentOtp,
-        otpNotification: data.otp_notification || data.order.otpNotification
-      });
-    } else {
-      target.otpResendCount = Number(target.otpResendCount || 0) + 1;
-      target.otpLastSentAt = Date.now();
-      if (data.expires_at) target.otpExpiresAt = data.expires_at;
-    }
-    saveUserData();
-
-    const otpCode = document.getElementById("token-otp-code");
-    if (otpCode && target.paymentOtp) otpCode.textContent = target.paymentOtp;
-    updateTokenResendUi(target);
-
-    if (tokenResendCooldownTimer) clearInterval(tokenResendCooldownTimer);
-    tokenResendCooldownTimer = setInterval(() => {
-      const modal = document.getElementById("token-modal");
-      if (!modal || !modal.classList.contains("show")) {
-        clearInterval(tokenResendCooldownTimer);
-        tokenResendCooldownTimer = null;
-        return;
-      }
-      updateTokenResendUi(target);
-    }, 1000);
-
-    showToast(`📩 New 4-digit delivery OTP sent! (${data.resends_remaining} resends left)`, "success");
-  } catch (err) {
-    showToast("❌ Failed to contact server to resend OTP.", "error");
-    updateTokenResendUi(target);
-  }
-}
-
 function openTokenModal() {
   const modal = document.getElementById("token-modal");
   if (!modal) return;
@@ -3039,26 +3023,14 @@ function openTokenModal() {
     const confirmedBadge = document.getElementById("token-confirmed-badge");
     const confirmedTitle = document.getElementById("token-confirmed-title");
     const payChip = document.getElementById("token-payment-id-chip");
-    const otpBox = document.getElementById("token-otp-box");
-    const otpCode = document.getElementById("token-otp-code");
     const isPaid = String(target.paymentStatus || "").toUpperCase() === "PAID";
     if (confirmedBadge) {
       confirmedBadge.textContent = isPaid
-        ? "PAYMENT PAID • ORDER CONFIRMED"
+        ? "PAYMENT SUCCESSFUL • ORDER CONFIRMED"
         : "ORDER PLACED • PAY AT COUNTER";
     }
     if (confirmedTitle) {
       confirmedTitle.textContent = isPaid ? "Order Confirmed!" : "Order Placed!";
-    }
-    if (otpBox && otpCode) {
-      if (isPaid && target.paymentOtp) {
-        otpBox.style.display = "flex";
-        otpCode.textContent = target.paymentOtp;
-        updateTokenResendUi(target);
-      } else {
-        otpBox.style.display = "none";
-        otpCode.textContent = "----";
-      }
     }
     if (payChip) {
       if (target.razorpayPaymentId || target.upiRef) {
@@ -3070,7 +3042,7 @@ function openTokenModal() {
     }
     if (orderMsg) {
       orderMsg.textContent = isPaid
-        ? "Payment Successful! Your 4-digit delivery OTP has been sent to your registered mobile number."
+        ? "Payment Successful! Order Confirmed — show your pickup token at the counter."
         : `${target.customer || target.customerName || "Student"} • ${target.paymentMethod || "Pay at Counter"} • Preparing fresh now`;
     }
 
@@ -3275,7 +3247,7 @@ function renderMyOrdersList() {
               <span style="font-size:0.76rem; font-weight:800; color:#d97706; background:#fef3c7; padding:2px 8px; border-radius:999px;">
                 💳 ${escapeHtml(ord.paymentMethod || "Cashless")}
               </span>
-              ${(String(ord.paymentStatus || "").toUpperCase() === "PAID" && ord.paymentOtp) ? `<span style="font-size:0.76rem; font-weight:900; color:#15803d; background:#dcfce7; border:1px solid #86efac; padding:2px 8px; border-radius:999px; letter-spacing:1px;">🔐 Paid OTP: ${escapeHtml(ord.paymentOtp)}</span>` : ""}
+              ${(String(ord.paymentStatus || "").toUpperCase() === "PAID") ? `<span style="font-size:0.76rem; font-weight:800; color:#15803d; background:#dcfce7; border:1px solid #86efac; padding:2px 8px; border-radius:999px;">✓ Payment Verified</span>` : ""}
             </div>
           </div>
         ` : `
@@ -5020,9 +4992,7 @@ async function fetchLiveOrdersFromBackend() {
             const local = liveOrders.find(o => o.id === backendOrder.id);
             if (local && (local.status !== backendOrder.status || local.otpVerifiedAt !== backendOrder.otpVerifiedAt || (!local.customer && backendOrder.customer))) {
               const wasCooking = local.status === "Cooking";
-              const preservedOtp = local.paymentOtp || "";
               Object.assign(local, backendOrder);
-              if (!local.paymentOtp && preservedOtp) local.paymentOtp = preservedOtp;
               if (wasCooking && String(backendOrder.status || "").toLowerCase().includes("ready") && currentUser && isOrderForUser(local, currentUser)) {
                 notifyOrderReady(local);
               }
@@ -5179,29 +5149,12 @@ function renderLiveOrders() {
           <span style="background:${payBadgeBg}; color:${payBadgeColor}; font-weight:800; padding:2px 8px; border-radius:999px;">
             💳 ${escapeHtml(ord.paymentStatus || "Pending")} • ${escapeHtml(ord.paymentMethod || "Razorpay")}
           </span>
-          ${(payStatusUpper === "PAID" && (ord.hasPaymentOtp || ord.paymentOtp)) ? (
-            ord.otpVerifiedAt
-              ? `<span style="background:#dcfce7; color:#15803d; border:1px solid #86efac; font-weight:900; padding:2px 8px; border-radius:999px;">✅ Delivered via OTP</span>`
-              : `<span style="background:#eef2ff; color:#3730a3; border:1px solid #c7d2fe; font-weight:800; padding:2px 8px; border-radius:999px;">🔐 Delivery OTP Active</span>`
-          ) : ""}
-          ${ord.otpDeliveryStatus === "AUTO_SENT" ? `<span style="background:#dcfce7; color:#15803d; font-weight:800; padding:2px 7px; border-radius:999px; font-size:0.7rem;">📲 SMS Sent</span>` : ""}
+          ${ord.otpVerifiedAt ? `<span style="background:#dcfce7; color:#15803d; border:1px solid #86efac; font-weight:900; padding:2px 8px; border-radius:999px;">🔐 OTP Verified</span>` : ""}
           ${payRef ? `<span style="color:#475569; font-weight:700; font-family:monospace;">Ref: ${escapeHtml(payRef)}</span>` : ""}
         </div>
         <div style="background:#f8fafc; border:1px solid #f1f5f9; border-radius:8px; padding:6px 10px; margin-bottom:10px;">
           ${itemsRows || '<div style="font-size:0.84rem;">Dishes</div>'}
         </div>
-        ${(payStatusUpper === "PAID" && (ord.hasPaymentOtp || ord.paymentOtp) && !ord.otpVerifiedAt) ? `
-          <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:6px 8px;">
-            <span style="font-size:0.74rem; font-weight:800; color:#1e1b4b; white-space:nowrap;">🔐 Ask Student OTP:</span>
-            <input type="text" id="card-otp-${ord.id}" inputmode="numeric" maxlength="4" placeholder="4-digit OTP"
-              style="width:92px; padding:5px 7px; border:1.5px solid #cbd5e1; border-radius:6px; font-size:0.8rem; font-weight:800; letter-spacing:2px; text-align:center;"
-              onkeydown="if(event.key==='Enter') verifyPaymentByAdminOtp('${ord.id}')" />
-            <button type="button" onclick="verifyPaymentByAdminOtp('${ord.id}')"
-              style="padding:5px 10px; font-size:0.76rem; background:#16a34a; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:800; white-space:nowrap;">
-              ✓ Verify &amp; Deliver
-            </button>
-          </div>
-        ` : ""}
         <div class="live-order-footer" style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #f1f5f9; padding-top:8px; gap:8px; flex-wrap:wrap;">
           <span style="font-weight:800; font-size:0.92rem; color:var(--primary);">₹${ord.total} <span style="font-size:0.75rem; color:var(--text-muted); font-weight:normal;">(${ord.time || "Just now"})</span></span>
           <div class="live-order-actions" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
@@ -5235,129 +5188,10 @@ function openStudentWhatsApp(orderId) {
   const counterStr = ord.counterNo || "Counter 1";
   const blockStr = ord.blockName || "Savitha Canteen";
 
-  const msg = ord.paymentOtp
-    ? `Hi ${studentName}, Savitha Canteen (${blockStr}) received your payment of *Rs.${ord.total}* (${itemsStr})! Pickup Token: *${ord.token}* | Verified Paid OTP: *${ord.paymentOtp}*. Show this OTP at *${counterStr}*.`
-    : `Hi ${studentName}, your Savitha Canteen (${blockStr}) order *${ord.token}* (${itemsStr} • ₹${ord.total}) is currently *${statusStr}* at *${counterStr}*. Where are you right now? Please share your location or let us know when you're coming to collect!`;
+  const msg = `Hi ${studentName}, your Savitha Canteen (${blockStr}) order *${ord.token}* (${itemsStr} • ₹${ord.total}) is currently *${statusStr}* at *${counterStr}*.`;
   const waUrl = `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
   window.open(waUrl, "_blank", "noopener,noreferrer");
   showToast(`💬 Opening WhatsApp for ${studentName}...`, "success");
-}
-
-function sendStudentOtpSms(orderId) {
-  const ord = liveOrders.find(o => o.id === orderId || o.token === orderId);
-  if (!ord) {
-    showToast("Order details not found.", "warning");
-    return;
-  }
-  const rawPhone = String(ord.customerPhone || ord.customer_phone || ord.phone || "").trim();
-  const digits = formatPhoneDigitsForOtp(rawPhone);
-  if (digits.length < 10) {
-    showToast("No valid student mobile number on this order.", "warning");
-    return;
-  }
-  const msg = ord.paymentOtp
-    ? buildPaidOtpMessage(ord)
-    : `Savitha Canteen: Order ${ord.token} (Rs.${ord.total}) is ${ord.status || "CONFIRMED"} at ${ord.counterNo || "Counter 1"}.`;
-  window.location.href = `sms:+${digits}?body=${encodeURIComponent(msg)}`;
-  showToast(`✉️ Opening SMS message for ${ord.customerName || ord.customer || "Student"}...`, "success");
-}
-
-async function verifyPaymentByAdminOtp(optionalOrderId = "") {
-  const perCardInput = optionalOrderId ? document.getElementById(`card-otp-${optionalOrderId}`) : null;
-  const topInput = document.getElementById("admin-verify-otp-input");
-  const input = perCardInput || topInput;
-  const resultBox = document.getElementById("admin-verify-otp-result");
-  if (!input) return;
-
-  const otpVal = String(input.value || "").replace(/\D/g, "").trim();
-  if (otpVal.length !== 4) {
-    if (resultBox) {
-      resultBox.style.display = "block";
-      resultBox.style.background = "#fef2f2";
-      resultBox.style.border = "1px solid #fecaca";
-      resultBox.style.color = "#b91c1c";
-      resultBox.innerHTML = "❌ Invalid OTP. Please try again.";
-    }
-    showToast("❌ Invalid OTP. Please try again.", "error");
-    input.focus();
-    return;
-  }
-
-  if (resultBox) {
-    resultBox.style.display = "block";
-    resultBox.style.background = "#eff6ff";
-    resultBox.style.border = "1px solid #bfdbfe";
-    resultBox.style.color = "#1d4ed8";
-    resultBox.textContent = "⏳ Verifying delivery OTP on server...";
-  }
-
-  try {
-    const res = await fetch(`${API_BASE}/api/orders/verify-otp`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        otp: otpVal,
-        order_id: optionalOrderId || ""
-      })
-    });
-    const raw = await res.text();
-    let data = null;
-    try { data = raw ? JSON.parse(raw) : null; } catch (e) { data = null; }
-
-    if (!res.ok || !data || data.verified !== true || !data.order) {
-      const errMsg = (data && data.error) || "Invalid OTP. Please try again.";
-      if (resultBox) {
-        resultBox.style.background = "#fef2f2";
-        resultBox.style.border = "1px solid #fecaca";
-        resultBox.style.color = "#b91c1c";
-        resultBox.innerHTML = `<strong>❌ ${escapeHtml(errMsg)}</strong>`;
-      }
-      showToast(`❌ ${errMsg}`, "error");
-      input.focus();
-      return;
-    }
-
-    const ord = data.order;
-    const localIdx = liveOrders.findIndex(o => o.id === ord.id);
-    if (localIdx >= 0) {
-      liveOrders[localIdx] = Object.assign({}, liveOrders[localIdx], ord, { status: "Delivered" });
-    } else {
-      liveOrders.unshift(Object.assign({}, ord, { status: "Delivered" }));
-    }
-    const myMatch = myOrders.find(m => m.id === ord.id || m.token === ord.token);
-    if (myMatch) {
-      myMatch.status = "Delivered";
-      myMatch.otpVerifiedAt = ord.otpVerifiedAt;
-      saveUserData();
-    }
-    try { localStorage.setItem("savitha_live_orders", JSON.stringify(liveOrders)); } catch (e) {}
-    renderLiveOrders();
-    updateLiveOrderBadge();
-    updateMyOrdersCount();
-    renderMyOrdersList();
-    renderDisplayBoard();
-
-    const itemsStr = (ord.items || []).map(i => `${i.qty || 1}x ${i.name}`).join(", ") || "Food Items";
-    if (resultBox) {
-      resultBox.style.background = "#dcfce7";
-      resultBox.style.border = "1.5px solid #86efac";
-      resultBox.style.color = "#166534";
-      resultBox.innerHTML = `
-        <div style="font-weight:900; margin-bottom:2px;">✅ OTP VERIFIED • ORDER DELIVERED (${escapeHtml(ord.token)})</div>
-        <div><strong>${escapeHtml(ord.customerName || "Student")}</strong>${ord.customerPhone ? ` (${escapeHtml(ord.customerPhone)})` : ""} • ₹${ord.total} via ${escapeHtml(ord.paymentMethod || "Online")}</div>
-        <div style="font-size:0.76rem; margin-top:2px;">Order ID: <code>${escapeHtml(ord.id)}</code> • 🍽️ ${escapeHtml(itemsStr)}</div>
-      `;
-    }
-    input.value = "";
-    showToast(`✅ OTP Verified! Order ${ord.token} marked as Delivered.`, "success");
-  } catch (err) {
-    if (resultBox) {
-      resultBox.style.background = "#fee2e2";
-      resultBox.style.border = "1px solid #fca5a5";
-      resultBox.style.color = "#b91c1c";
-      resultBox.textContent = "❌ Server unreachable while verifying OTP.";
-    }
-  }
 }
 
 function markOrderReady(orderId) {
@@ -7940,14 +7774,10 @@ if (typeof window !== "undefined") {
   window.backToSwiggyMethodSelect = backToSwiggyMethodSelect;
   window.switchSwiggyPayTab = switchSwiggyPayTab;
   window.selectSwiggyBankOption = selectSwiggyBankOption;
-  window.completeSwiggySandboxPayment = completeSwiggySandboxPayment;
+  window.requestOrResendCheckoutOtp = requestOrResendCheckoutOtp;
+  window.confirmCheckoutWithSmsOtp = confirmCheckoutWithSmsOtp;
   window.failSwiggySandboxPayment = failSwiggySandboxPayment;
   window.cancelSwiggyCheckoutModal = cancelSwiggyCheckoutModal;
-  window.sendTokenPaidOtpViaWhatsApp = sendTokenPaidOtpViaWhatsApp;
-  window.sendTokenPaidOtpViaSms = sendTokenPaidOtpViaSms;
-  window.sendStudentOtpSms = sendStudentOtpSms;
-  window.verifyPaymentByAdminOtp = verifyPaymentByAdminOtp;
-  window.resendStudentDeliveryOtp = resendStudentDeliveryOtp;
 }
 
 if (typeof document !== "undefined") {
