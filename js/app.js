@@ -2440,10 +2440,16 @@ function updateSwiggyUpiAppCard() {
     launchBtn.style.background = "transparent";
   }
   if (qrImg && pendingSandboxCheckout) {
-    const tokenNote = pendingSandboxCheckout.token ? ` Order ${pendingSandboxCheckout.token}` : "";
-    const params = `pa=9353249954@ptaxis&pn=${encodeURIComponent("Parinitha S")}&am=${Number(pendingSandboxCheckout.amount_rupees || 0).toFixed(2)}&cu=INR&tn=${encodeURIComponent("Savitha Canteen" + tokenNote)}`;
-    const upiUri = `upi://pay?${params}`;
-    qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUri)}`;
+    if (pendingSandboxCheckout.qr_image_url) {
+      qrImg.src = pendingSandboxCheckout.qr_image_url;
+    } else if (pendingSandboxCheckout.qr_data) {
+      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(pendingSandboxCheckout.qr_data)}`;
+    } else {
+      const tokenNote = pendingSandboxCheckout.token ? ` Order ${pendingSandboxCheckout.token}` : "";
+      const params = `pa=9353249954@ptaxis&pn=${encodeURIComponent("Parinitha S")}&am=${Number(pendingSandboxCheckout.amount_rupees || 0).toFixed(2)}&cu=INR&tn=${encodeURIComponent("Savitha Canteen" + tokenNote)}`;
+      const upiUri = `upi://pay?${params}`;
+      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUri)}`;
+    }
   }
 }
 
@@ -2451,14 +2457,20 @@ function launchSelectedUpiApp(silentDesktop = false) {
   if (!pendingSandboxCheckout) return;
   const meta = UPI_APP_META[selectedSandboxUpiApp] || UPI_APP_META.phonepe;
   const rupees = Number(pendingSandboxCheckout.amount_rupees || 0);
-  const tokenNote = pendingSandboxCheckout.token ? ` Order ${pendingSandboxCheckout.token}` : "";
-  const params = `pa=9353249954@ptaxis&pn=${encodeURIComponent("Parinitha S")}&am=${rupees.toFixed(2)}&cu=INR&tn=${encodeURIComponent("Savitha Canteen" + tokenNote)}`;
-  const deepUrl = `${meta.scheme}${params}`;
+  const gwQrData = String(pendingSandboxCheckout.qr_data || "").trim();
+  let deepUrl = "";
+  if (gwQrData.startsWith("upi://") || gwQrData.startsWith("phonepe://") || gwQrData.startsWith("tez://") || gwQrData.startsWith("paytmmp://")) {
+    deepUrl = gwQrData;
+  } else {
+    const tokenNote = pendingSandboxCheckout.token ? ` Order ${pendingSandboxCheckout.token}` : "";
+    const params = `pa=9353249954@ptaxis&pn=${encodeURIComponent("Parinitha S")}&am=${rupees.toFixed(2)}&cu=INR&tn=${encodeURIComponent("Savitha Canteen" + tokenNote)}`;
+    deepUrl = `${meta.scheme}${params}`;
+  }
 
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
   if (isMobile) {
     window.location.href = deepUrl;
-    showToast(`📱 Opening ${meta.shortName} for ₹${rupees}... Complete payment & confirm here!`, "info");
+    showToast(`📱 Opening ${meta.shortName} for ₹${rupees}... Complete payment to get SMS OTP!`, "info");
   } else {
     const a = document.createElement("a");
     a.href = deepUrl;
@@ -2467,7 +2479,7 @@ function launchSelectedUpiApp(silentDesktop = false) {
     try { a.click(); } catch (e) {}
     document.body.removeChild(a);
     if (!silentDesktop) {
-      showToast(`📷 Scan the ₹${rupees} QR with ${meta.shortName} on your phone, then click Confirm!`, "info");
+      showToast(`📷 Scan the ₹${rupees} QR with ${meta.shortName} on your phone; OTP is sent via SMS once verified.`, "info");
     }
   }
 }
@@ -2487,16 +2499,18 @@ function handleSwiggyPrimaryPayClick() {
   updateSwiggyUpiAppCard();
   startSwiggyUpiCountdown(300);
   launchSelectedUpiApp(true);
+  startCheckoutGatewayPoller();
 
   const meta = UPI_APP_META[selectedSandboxUpiApp] || UPI_APP_META.phonepe;
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
   if (!isMobile) {
-    showToast(`🟣 Scan the ₹${pendingSandboxCheckout.amount_rupees} QR with ${meta.shortName} on your phone, then click Payment Done!`, "info");
+    showToast(`🟣 Scan the ₹${pendingSandboxCheckout.amount_rupees} QR with ${meta.shortName} on your phone.`, "info");
   }
 }
 
 function backToSwiggyMethodSelect() {
   stopSwiggyUpiCountdown();
+  stopCheckoutGatewayPoller();
   const step1 = document.getElementById("sbx-step-select");
   const step2 = document.getElementById("sbx-step-upi-pay");
   if (step2) step2.style.display = "none";
@@ -2528,12 +2542,82 @@ function selectSwiggyBankOption(bankName, btnEl) {
 }
 
 let checkoutOtpCooldownTimer = null;
+let checkoutGatewayPollerId = null;
 
 function stopCheckoutOtpCooldown() {
   if (checkoutOtpCooldownTimer) {
     clearInterval(checkoutOtpCooldownTimer);
     checkoutOtpCooldownTimer = null;
   }
+}
+
+function stopCheckoutGatewayPoller() {
+  if (checkoutGatewayPollerId) {
+    clearInterval(checkoutGatewayPollerId);
+    checkoutGatewayPollerId = null;
+  }
+}
+
+async function pollGatewayVerificationOnce() {
+  if (!pendingSandboxCheckout || !pendingSandboxCheckout.order_id || pendingSandboxCheckout.gateway_verified) {
+    stopCheckoutGatewayPoller();
+    return;
+  }
+  const otpStatusNote = document.getElementById("sbx-otp-status-note");
+  const tokenEl = document.getElementById("sbx-order-token-tag");
+  const otpInput = document.getElementById("sbx-otp-input");
+  try {
+    const res = await fetch(`${API_BASE}/api/payments/check-and-send-otp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ order_id: pendingSandboxCheckout.order_id, auto_poll: true })
+    });
+    const raw = await res.text();
+    let data = null;
+    try { data = raw ? JSON.parse(raw) : null; } catch (e) { data = null; }
+
+    if (res.status === 503) {
+      stopCheckoutGatewayPoller();
+      if (otpStatusNote && data && data.error) {
+        otpStatusNote.style.color = "#b45309";
+        otpStatusNote.textContent = data.error;
+      }
+      return;
+    }
+
+    if (res.ok && data && data.status === "otp_sent") {
+      pendingSandboxCheckout.gateway_verified = true;
+      stopCheckoutGatewayPoller();
+      if (tokenEl) tokenEl.textContent = "OTP Sent";
+      if (otpStatusNote) {
+        otpStatusNote.style.color = "#15803d";
+        otpStatusNote.textContent = data.message || `Payment verified! 4-digit OTP sent to ${data.masked_phone || "your registered mobile number"} via SMS (valid 5 mins).`;
+      }
+      startSwiggyUpiCountdown(Number(data.expires_in_seconds || 300));
+      if (Number(data.cooldown_seconds || 0) > 0 || data.resends_remaining !== undefined) {
+        startCheckoutOtpCooldown(Number(data.cooldown_seconds || 0), data.resends_remaining);
+      }
+      if (!data.already_dispatched) {
+        showToast(`📩 Payment verified! 4-digit OTP sent via SMS to ${data.masked_phone || "your mobile"}.`, "success");
+      }
+      if (otpInput) otpInput.focus();
+    }
+  } catch (e) {}
+}
+
+function startCheckoutGatewayPoller() {
+  stopCheckoutGatewayPoller();
+  if (!pendingSandboxCheckout) return;
+  if (!pendingSandboxCheckout.gateway_configured || !pendingSandboxCheckout.sms_gateway_configured) {
+    return;
+  }
+  if (pendingSandboxCheckout.gateway_verified) return;
+  const otpStatusNote = document.getElementById("sbx-otp-status-note");
+  if (otpStatusNote) {
+    otpStatusNote.style.color = "#1d4ed8";
+    otpStatusNote.textContent = "Waiting for PhonePe / UPI gateway verification... Once paid, a 4-digit OTP will be sent automatically via SMS.";
+  }
+  checkoutGatewayPollerId = setInterval(pollGatewayVerificationOnce, 3000);
 }
 
 function startCheckoutOtpCooldown(seconds = 30, resendsRemaining = null) {
@@ -2573,6 +2657,10 @@ function openSwiggySandboxCheckoutModal(createData, meta = {}) {
   pendingSandboxCheckout = {
     order_id: createData.order_id,
     razorpay_order_id: createData.razorpay_order_id || "",
+    gateway_qr_id: createData.gateway_qr_id || "",
+    qr_image_url: createData.qr_image_url || "",
+    qr_data: createData.qr_data || "",
+    gateway_provider: createData.gateway_provider || "unconfigured",
     token: createData.token || "",
     amount_rupees: rupees,
     usedCoupon: meta.usedCoupon || "",
@@ -2595,6 +2683,7 @@ function openSwiggySandboxCheckoutModal(createData, meta = {}) {
   closeCartModal();
   backToSwiggyMethodSelect();
   stopCheckoutOtpCooldown();
+  stopCheckoutGatewayPoller();
 
   const amtEl = document.getElementById("sbx-pay-amount");
   const tokenEl = document.getElementById("sbx-order-token-tag");
@@ -2625,10 +2714,10 @@ function openSwiggySandboxCheckoutModal(createData, meta = {}) {
       otpStatusNote.textContent = meta.otpSentMessage;
     } else if (!pendingSandboxCheckout.gateway_configured || !pendingSandboxCheckout.sms_gateway_configured) {
       otpStatusNote.style.color = "#b45309";
-      otpStatusNote.textContent = "Scan & pay via PhonePe QR. Live automatic payment verification and SMS OTP require Razorpay + Fast2SMS/Twilio credentials in server .env.";
+      otpStatusNote.textContent = "Server setup required: configure PhonePe PG or Razorpay Dynamic QR keys + Fast2SMS/Twilio SMS keys in .env to auto-verify QR payments and send SMS OTP.";
     } else {
-      otpStatusNote.style.color = "var(--text-muted)";
-      otpStatusNote.textContent = "Complete your UPI payment first, then click Send / Resend OTP to receive the 4-digit SMS OTP (valid 5 mins).";
+      otpStatusNote.style.color = "#1d4ed8";
+      otpStatusNote.textContent = "Scan & pay the exact amount via PhonePe QR. Verification & 4-digit SMS OTP delivery happen automatically.";
     }
   }
   if (backMethodBtn) backMethodBtn.disabled = false;
@@ -2659,6 +2748,7 @@ function openSwiggySandboxCheckoutModal(createData, meta = {}) {
     if (meta.cooldownSeconds) {
       startCheckoutOtpCooldown(meta.cooldownSeconds, meta.resendsRemaining);
     }
+    startCheckoutGatewayPoller();
   }
 
   modal.classList.add("show");
@@ -2669,6 +2759,7 @@ function openSwiggySandboxCheckoutModal(createData, meta = {}) {
 function closeSwiggyCheckoutModal() {
   stopSwiggyUpiCountdown();
   stopCheckoutOtpCooldown();
+  stopCheckoutGatewayPoller();
   const modal = document.getElementById("swiggy-checkout-modal");
   if (modal) modal.classList.remove("show");
 }

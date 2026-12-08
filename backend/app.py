@@ -2201,11 +2201,21 @@ def _verify_gateway_and_issue_sms_otp(conn, order_id, rzp_order_id, rzp_payment_
         conn.commit()
         return _format_order_row(row_dict), otp_plain, None, 200
 
-    # 2. Locate target order by order_id or razorpay_order_id
-    if order_id:
-        cursor.execute("SELECT * FROM live_orders WHERE id = ? AND razorpay_order_id = ?", (order_id, rzp_order_id))
+    # 2. Locate target order by order_id, razorpay_order_id, or gateway_qr_id
+    if order_id and rzp_order_id:
+        cursor.execute(
+            "SELECT * FROM live_orders WHERE id = ? AND (razorpay_order_id = ? OR gateway_qr_id = ?)",
+            (order_id, rzp_order_id, rzp_order_id)
+        )
+    elif order_id:
+        cursor.execute("SELECT * FROM live_orders WHERE id = ?", (order_id,))
+    elif rzp_order_id:
+        cursor.execute(
+            "SELECT * FROM live_orders WHERE razorpay_order_id = ? OR gateway_qr_id = ?",
+            (rzp_order_id, rzp_order_id)
+        )
     else:
-        cursor.execute("SELECT * FROM live_orders WHERE razorpay_order_id = ?", (rzp_order_id,))
+        cursor.execute("SELECT * FROM live_orders WHERE 1 = 0")
     row = cursor.fetchone()
     if not row:
         conn.rollback()
@@ -2274,23 +2284,29 @@ def _verify_gateway_and_issue_sms_otp(conn, order_id, rzp_order_id, rzp_payment_
 
 @app.route("/api/razorpay/config", methods=["GET"])
 def get_razorpay_config():
-    """Return public Razorpay & SMS gateway readiness status (live-only; never exposes secrets)."""
+    """Return public Payment Gateway (PhonePe PG / Razorpay) & SMS gateway readiness status."""
     key_id, key_secret, webhook_secret = _get_razorpay_credentials()
-    is_live = bool(key_id and key_secret)
+    pp_mid, pp_salt, _, _, pp_env = _get_phonepe_credentials()
+    provider = _get_active_gateway_provider()
+    is_live = provider != "unconfigured"
     return jsonify({
         "status": "success",
         "configured": is_live,
-        "mode": "live" if is_live else "unconfigured",
-        "webhook_configured": bool(webhook_secret),
+        "mode": provider if is_live else "unconfigured",
+        "gateway_provider": provider,
+        "phonepe_env": pp_env if pp_mid else "",
+        "webhook_configured": bool(webhook_secret or (pp_mid and pp_salt)),
         "sms_gateway_configured": _is_sms_gateway_configured(),
-        "key_id": key_id if is_live else ""
+        "key_id": key_id if (key_id and key_secret) else ""
     }), 200
 
 @app.route("/api/razorpay/create-order", methods=["POST"])
 def create_razorpay_order():
-    """Save order initially as PAYMENT_PENDING and create a real Razorpay order when gateway keys are configured."""
+    """Create PAYMENT_PENDING order and initialize PhonePe Business PG or Razorpay Dynamic UPI QR when configured."""
     key_id, key_secret, _ = _get_razorpay_credentials()
-    is_live_mode = bool(key_id and key_secret)
+    pp_mid, pp_salt, pp_idx, pp_base_url, _ = _get_phonepe_credentials()
+    provider = _get_active_gateway_provider()
+    is_live_mode = provider != "unconfigured"
     sms_configured = _is_sms_gateway_configured()
 
     try:
@@ -2327,16 +2343,22 @@ def create_razorpay_order():
             if existing_pending:
                 ex = dict(existing_pending)
                 conn.close()
+                ex_provider = ex.get("gateway_provider") or provider
+                ex_qr = str(ex.get("gateway_qr_data") or "")
                 return jsonify({
                     "status": "success",
-                    "checkout_mode": "live" if is_live_mode else "unconfigured",
+                    "checkout_mode": ex_provider if is_live_mode else "unconfigured",
+                    "gateway_provider": ex_provider,
                     "gateway_configured": is_live_mode,
                     "sms_gateway_configured": sms_configured,
                     "masked_phone": masked_phone,
-                    "key_id": key_id if is_live_mode else "",
+                    "key_id": key_id if (key_id and key_secret) else "",
                     "order_id": ex["id"],
                     "token": "" if str(ex["token"] or "").upper() == "PENDING" else ex["token"],
                     "razorpay_order_id": ex.get("razorpay_order_id") or "",
+                    "gateway_qr_id": ex.get("gateway_qr_id") or "",
+                    "qr_image_url": ex_qr if ex_qr.startswith("http") else "",
+                    "qr_data": ex_qr if ex_qr and not ex_qr.startswith("http") else "",
                     "amount_paise": int(ex["total"]) * 100,
                     "currency": "INR",
                     "total": int(ex["total"]),
@@ -2366,17 +2388,58 @@ def create_razorpay_order():
                 id, token, user_id, username, customer_name, customer_year, customer_phone,
                 items, total, time, arrival_time, arrival_minutes, payment_method, payment_status,
                 payment_channel, upi_ref, counter_no, block_name, order_source, dish_ratings,
-                status, timestamp, idempotency_key, gateway_verified, otp_used
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PhonePe UPI', 'PAYMENT_PENDING', 'Razorpay', '', ?, ?, 'Online', '{}', 'PAYMENT_PENDING', ?, ?, 0, 0)
+                status, timestamp, idempotency_key, gateway_verified, otp_used, gateway_provider
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PhonePe UPI', 'PAYMENT_PENDING', ?, '', ?, ?, 'Online', '{}', 'PAYMENT_PENDING', ?, ?, 0, 0, ?)
         ''', (
             order_id, token, user_id, username, cust_name, cust_year, cust_phone,
             json.dumps(norm_items), final_total, time_str, arrival_time, prep_mins,
-            counter_no, block_name, ts_ms, idempotency_key
+            "PhonePe" if provider == "phonepe" else "Razorpay",
+            counter_no, block_name, ts_ms, idempotency_key, provider
         ))
         conn.commit()
 
         rzp_order_id = ""
-        if is_live_mode:
+        gw_qr_id = ""
+        qr_image_url = ""
+        qr_data = ""
+
+        if provider == "phonepe":
+            public_base = os.environ.get("PUBLIC_BASE_URL", "").strip().rstrip("/") or request.url_root.rstrip("/")
+            pp_payload = {
+                "merchantId": pp_mid,
+                "merchantTransactionId": order_id,
+                "merchantUserId": user_id or "usr_guest",
+                "amount": amount_paise,
+                "callbackUrl": f"{public_base}/api/phonepe/callback",
+                "mobileNumber": _normalize_indian_phone(cust_phone)[1] or "",
+                "paymentInstrument": {"type": "UPI_QR"}
+            }
+            try:
+                pp_res = _phonepe_api_request("POST", "/pg/v1/pay", pp_payload, pp_salt, pp_idx, pp_base_url)
+                inst = ((pp_res.get("data") or {}).get("instrumentResponse") or {})
+                qr_data = str(inst.get("qrData") or inst.get("intentUrl") or "").strip()
+                if not pp_res.get("success") and not qr_data:
+                    raise RuntimeError(pp_res.get("message") or pp_res.get("code") or "PhonePe QR initialization failed")
+                gw_qr_id = order_id
+            except Exception as pp_err:
+                cursor.execute(
+                    "UPDATE live_orders SET status = 'PAYMENT_FAILED', payment_status = 'PAYMENT_FAILED' WHERE id = ?",
+                    (order_id,)
+                )
+                conn.commit()
+                conn.close()
+                return jsonify({
+                    "status": "error",
+                    "code": "PHONEPE_ORDER_FAILED",
+                    "error": f"Failed to initialize PhonePe gateway QR: {pp_err}"
+                }), 502
+
+            cursor.execute(
+                "UPDATE live_orders SET gateway_provider = 'phonepe', gateway_qr_id = ?, gateway_qr_data = ? WHERE id = ?",
+                (gw_qr_id, qr_data, order_id)
+            )
+            conn.commit()
+        elif provider == "razorpay":
             try:
                 rzp_order = _razorpay_api_request("POST", "/orders", {
                     "amount": amount_paise,
@@ -2404,9 +2467,31 @@ def create_razorpay_order():
                     "error": f"Failed to create Razorpay order: {rzp_err}"
                 }), 502
 
+            # Also create a trackable Razorpay single-use UPI QR so scanning the QR verifies automatically
+            try:
+                qr_res = _razorpay_api_request("POST", "/payments/qr_codes", {
+                    "type": "upi_qr",
+                    "name": f"Savitha Canteen {order_id}",
+                    "usage": "single_use",
+                    "fixed_amount": True,
+                    "payment_amount": amount_paise,
+                    "description": f"Savitha Canteen Order {order_id}",
+                    "close_by": int(datetime.now().timestamp()) + 900,
+                    "notes": {
+                        "order_id": order_id,
+                        "razorpay_order_id": rzp_order_id
+                    }
+                }, key_id, key_secret)
+                gw_qr_id = str(qr_res.get("id") or "")
+                qr_image_url = str(qr_res.get("image_url") or "")
+            except Exception:
+                # QR Codes API may not be enabled on all Razorpay accounts; Razorpay Checkout still works cleanly
+                gw_qr_id = ""
+                qr_image_url = ""
+
             cursor.execute(
-                "UPDATE live_orders SET razorpay_order_id = ? WHERE id = ?",
-                (rzp_order_id, order_id)
+                "UPDATE live_orders SET gateway_provider = 'razorpay', razorpay_order_id = ?, gateway_qr_id = ?, gateway_qr_data = ? WHERE id = ?",
+                (rzp_order_id, gw_qr_id, qr_image_url, order_id)
             )
             conn.commit()
 
@@ -2414,14 +2499,18 @@ def create_razorpay_order():
 
         return jsonify({
             "status": "success",
-            "checkout_mode": "live" if is_live_mode else "unconfigured",
+            "checkout_mode": "phonepe" if provider == "phonepe" else ("live" if provider == "razorpay" else "unconfigured"),
+            "gateway_provider": provider,
             "gateway_configured": is_live_mode,
             "sms_gateway_configured": sms_configured,
             "masked_phone": masked_phone,
-            "key_id": key_id if is_live_mode else "",
+            "key_id": key_id if provider == "razorpay" else "",
             "order_id": order_id,
             "token": "",
             "razorpay_order_id": rzp_order_id,
+            "gateway_qr_id": gw_qr_id,
+            "qr_image_url": qr_image_url,
+            "qr_data": qr_data,
             "amount_paise": amount_paise,
             "currency": "INR",
             "total": final_total,
@@ -2546,26 +2635,31 @@ def _issue_fresh_sms_otp_for_verified_order(conn, row_dict):
 @app.route("/api/orders/<order_id>/send-otp", methods=["POST"])
 @app.route("/api/orders/<order_id>/resend-otp", methods=["POST"])
 def check_payment_and_send_otp(order_id=None):
-    """Verify actual merchant payment via Razorpay API and send a 4-digit OTP strictly via SMS gateway."""
+    """Verify actual merchant payment (PhonePe PG or Razorpay QR/Orders API) and dispatch 4-digit SMS OTP."""
     try:
         data = request.get_json(silent=True) or {}
+        auto_poll = bool(data.get("auto_poll"))
         target_order_id = str(order_id or data.get("order_id") or "").strip()
         if not target_order_id:
             return jsonify({"status": "error", "error": "Missing order_id"}), 400
 
+        provider = _get_active_gateway_provider()
         key_id, key_secret, _ = _get_razorpay_credentials()
-        if not (key_id and key_secret) or not _is_sms_gateway_configured():
+        pp_mid, pp_salt, pp_idx, pp_base_url, _ = _get_phonepe_credentials()
+
+        if provider == "unconfigured" or not _is_sms_gateway_configured():
             missing = []
-            if not (key_id and key_secret):
-                missing.append("Razorpay Merchant API keys (RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET)")
+            if provider == "unconfigured":
+                missing.append("Payment Gateway keys (PHONEPE_MERCHANT_ID + PHONEPE_SALT_KEY, or RAZORPAY_KEY_ID + RAZORPAY_KEY_SECRET)")
             if not _is_sms_gateway_configured():
-                missing.append("SMS gateway credentials (FAST2SMS_API_KEY or TWILIO_ACCOUNT_SID/TWILIO_AUTH_TOKEN/TWILIO_FROM_NUMBER)")
+                missing.append("SMS Gateway credentials (FAST2SMS_API_KEY or TWILIO_ACCOUNT_SID/TWILIO_AUTH_TOKEN/TWILIO_FROM_NUMBER)")
             return jsonify({
                 "status": "error",
                 "code": "GATEWAY_OR_SMS_NOT_CONFIGURED",
-                "gateway_configured": bool(key_id and key_secret),
+                "gateway_configured": provider != "unconfigured",
+                "gateway_provider": provider,
                 "sms_gateway_configured": _is_sms_gateway_configured(),
-                "error": f"Automatic verification requires server configuration for: {' and '.join(missing)}."
+                "error": f"Automatic QR payment verification requires .env configuration for: {' and '.join(missing)}."
             }), 503
 
         conn = sqlite3.connect(DB_PATH)
@@ -2585,79 +2679,145 @@ def check_payment_and_send_otp(order_id=None):
             conn.close()
             return jsonify({"status": "error", "code": "ALREADY_CONFIRMED", "error": "This order is already confirmed."}), 409
 
-        # If gateway not yet marked verified, query real Razorpay Payments API for this order
-        if int(row_dict.get("gateway_verified") or 0) != 1:
-            rzp_order_id = str(row_dict.get("razorpay_order_id") or "").strip()
-            if not rzp_order_id:
+        # If already gateway-verified and OTP is still active & valid, auto_poll returns 200 idempotently without spamming SMS
+        if int(row_dict.get("gateway_verified") or 0) == 1:
+            now_ms = int(datetime.now().timestamp() * 1000)
+            exp_ms = int(row_dict.get("otp_expires_at") or 0)
+            has_active_otp = bool(str(row_dict.get("otp_hash") or "").strip()) and exp_ms > now_ms
+            if auto_poll and has_active_otp:
+                masked = _mask_phone_number(row_dict.get("customer_phone") or "")
+                last_sent = int(row_dict.get("otp_last_sent_at") or 0)
+                wait_sec = max(0, (OTP_RESEND_COOLDOWN_MS - (now_ms - last_sent) + 999) // 1000) if last_sent > 0 else 0
                 conn.close()
                 return jsonify({
-                    "status": "error",
-                    "verified": False,
-                    "code": "NO_GATEWAY_ORDER",
-                    "error": "No verified gateway transaction found for this order. Complete payment via the live payment gateway first."
-                }), 402
+                    "status": "otp_sent",
+                    "already_dispatched": True,
+                    "gateway_verified": True,
+                    "order_id": target_order_id,
+                    "masked_phone": masked,
+                    "cooldown_seconds": wait_sec,
+                    "expires_in_seconds": max(1, (exp_ms - now_ms) // 1000),
+                    "resends_remaining": max(0, OTP_MAX_RESENDS - int(row_dict.get("otp_resend_count") or 0)),
+                    "message": f"Payment verified! Enter the 4-digit OTP sent to {masked} via SMS (valid for 5 minutes)."
+                }), 200
 
+            resp_payload, err_payload, err_code = _issue_fresh_sms_otp_for_verified_order(conn, row_dict)
+            conn.close()
+            if err_payload:
+                return jsonify(err_payload), err_code
+            return jsonify(resp_payload), 200
+
+        # Gateway not verified yet -> actively check active gateway status API
+        order_gw = str(row_dict.get("gateway_provider") or provider).lower()
+        rzp_order_id = str(row_dict.get("razorpay_order_id") or "").strip()
+        gw_qr_id = str(row_dict.get("gateway_qr_id") or "").strip()
+
+        verified_payment_id = ""
+        verified_amount_paise = None
+        verified_payload = None
+        verified_via = ""
+        pay_method_label = "PhonePe UPI"
+
+        if order_gw == "phonepe" and pp_mid and pp_salt:
+            tx_id = gw_qr_id or target_order_id
             try:
-                payments_res = _razorpay_api_request("GET", f"/orders/{rzp_order_id}/payments", None, key_id, key_secret)
-                captured_payment = None
-                for pay_item in (payments_res.get("items") or []):
-                    if str(pay_item.get("status") or "").lower() == "captured":
-                        captured_payment = pay_item
-                        break
+                pp_status = _phonepe_api_request(
+                    "GET",
+                    f"/pg/v1/status/{pp_mid}/{tx_id}",
+                    None,
+                    pp_salt,
+                    pp_idx,
+                    pp_base_url
+                )
+            except Exception as pp_err:
+                conn.close()
+                return jsonify({"status": "error", "verified": False, "error": f"PhonePe status check failed: {pp_err}"}), 502
+
+            pp_data = pp_status.get("data") or {}
+            if pp_status.get("success") and str(pp_status.get("code") or "").upper() == "PAYMENT_SUCCESS" and str(pp_data.get("state") or "").upper() == "COMPLETED":
+                verified_payment_id = str(pp_data.get("transactionId") or tx_id)
+                verified_amount_paise = pp_data.get("amount")
+                verified_payload = pp_status
+                verified_via = "phonepe_status_api"
+                pay_method_label = "PhonePe PG UPI (Verified)"
+        elif key_id and key_secret:
+            captured_payment = None
+            try:
+                if gw_qr_id:
+                    qr_pays = _razorpay_api_request("GET", f"/payments/qr_codes/{gw_qr_id}/payments", None, key_id, key_secret)
+                    for pay_item in (qr_pays.get("items") or []):
+                        if str(pay_item.get("status") or "").lower() == "captured":
+                            captured_payment = pay_item
+                            break
+                if not captured_payment and rzp_order_id:
+                    payments_res = _razorpay_api_request("GET", f"/orders/{rzp_order_id}/payments", None, key_id, key_secret)
+                    for pay_item in (payments_res.get("items") or []):
+                        if str(pay_item.get("status") or "").lower() == "captured":
+                            captured_payment = pay_item
+                            break
             except Exception as rzp_err:
                 conn.close()
                 return jsonify({"status": "error", "verified": False, "error": f"Gateway status check failed: {rzp_err}"}), 502
 
-            if not captured_payment:
-                conn.close()
-                return jsonify({
-                    "status": "error",
-                    "verified": False,
-                    "code": "PAYMENT_NOT_VERIFIED",
-                    "error": "Payment not captured by payment gateway yet. Complete the UPI payment first before requesting OTP."
-                }), 402
-
-            ord_obj, otp_plain, err_msg, code = _verify_gateway_and_issue_sms_otp(
-                conn,
-                order_id=target_order_id,
-                rzp_order_id=rzp_order_id,
-                rzp_payment_id=str(captured_payment.get("id") or ""),
-                signature="gateway_poll_captured",
-                verified_via="razorpay_payments_api",
-                amount_paise=captured_payment.get("amount"),
-                payload_obj=captured_payment,
-                pay_method_label=f"{str(captured_payment.get('method') or 'UPI').upper()} (Razorpay Verified)"
-            )
+            if captured_payment:
+                verified_payment_id = str(captured_payment.get("id") or "")
+                verified_amount_paise = captured_payment.get("amount")
+                verified_payload = captured_payment
+                verified_via = "razorpay_qr_payments_api" if gw_qr_id and not rzp_order_id else "razorpay_payments_api"
+                pay_method_label = f"{str(captured_payment.get('method') or 'UPI').upper()} (Razorpay Verified)"
+        else:
             conn.close()
-            if err_msg:
-                return jsonify({"status": "error", "verified": False, "error": err_msg}), code
-
-            notif = _notify_and_record_paid_otp(ord_obj, otp_plain)
-            if not notif.get("auto_sent"):
-                return jsonify({
-                    "status": "error",
-                    "code": "SMS_DISPATCH_FAILED",
-                    "error": "Payment verified, but SMS gateway could not send OTP. " + ("; ".join(notif.get("errors") or []) or ""),
-                    "otp_notification": notif
-                }), 502
-
             return jsonify({
-                "status": "otp_sent",
-                "gateway_verified": True,
-                "order_id": target_order_id,
-                "masked_phone": notif.get("masked_phone") or "",
-                "resends_remaining": OTP_MAX_RESENDS,
-                "cooldown_seconds": OTP_RESEND_COOLDOWN_MS // 1000,
-                "expires_in_seconds": OTP_EXPIRY_MS // 1000,
-                "otp_notification": notif,
-                "message": f"Payment verified! 4-digit OTP sent to {notif.get('masked_phone') or 'your registered mobile number'} via SMS."
-            }), 200
+                "status": "error",
+                "verified": False,
+                "code": "NO_GATEWAY_ORDER",
+                "error": "No live gateway transaction found for this order."
+            }), 402
 
-        resp_payload, err_payload, err_code = _issue_fresh_sms_otp_for_verified_order(conn, row_dict)
+        if not verified_payment_id:
+            conn.close()
+            return jsonify({
+                "status": "error",
+                "verified": False,
+                "code": "PAYMENT_NOT_VERIFIED",
+                "error": "Payment is not verified by the payment gateway yet."
+            }), 402
+
+        ord_obj, otp_plain, err_msg, code = _verify_gateway_and_issue_sms_otp(
+            conn,
+            order_id=target_order_id,
+            rzp_order_id=rzp_order_id or gw_qr_id,
+            rzp_payment_id=verified_payment_id,
+            signature="gateway_poll_captured",
+            verified_via=verified_via,
+            amount_paise=verified_amount_paise,
+            payload_obj=verified_payload,
+            pay_method_label=pay_method_label
+        )
         conn.close()
-        if err_payload:
-            return jsonify(err_payload), err_code
-        return jsonify(resp_payload), 200
+        if err_msg:
+            return jsonify({"status": "error", "verified": False, "error": err_msg}), code
+
+        notif = _notify_and_record_paid_otp(ord_obj, otp_plain)
+        if not notif.get("auto_sent"):
+            return jsonify({
+                "status": "error",
+                "code": "SMS_DISPATCH_FAILED",
+                "error": "Payment verified, but SMS gateway could not send OTP. " + ("; ".join(notif.get("errors") or []) or ""),
+                "otp_notification": notif
+            }), 502
+
+        return jsonify({
+            "status": "otp_sent",
+            "gateway_verified": True,
+            "order_id": target_order_id,
+            "masked_phone": notif.get("masked_phone") or "",
+            "resends_remaining": OTP_MAX_RESENDS,
+            "cooldown_seconds": OTP_RESEND_COOLDOWN_MS // 1000,
+            "expires_in_seconds": OTP_EXPIRY_MS // 1000,
+            "otp_notification": notif,
+            "message": f"Payment verified! 4-digit OTP sent to {notif.get('masked_phone') or 'your registered mobile number'} via SMS."
+        }), 200
     except Exception as e:
         return jsonify({"status": "error", "error": str(e)}), 500
 
@@ -2919,21 +3079,29 @@ def razorpay_webhook():
         return jsonify({"status": "error", "error": "Invalid JSON webhook payload"}), 400
 
     event_name = str(event_payload.get("event") or "").strip()
-    payment_entity = ((event_payload.get("payload") or {}).get("payment") or {}).get("entity") or {}
-    order_entity = ((event_payload.get("payload") or {}).get("order") or {}).get("entity") or {}
+    payload_wrap = event_payload.get("payload") or {}
+    payment_entity = (payload_wrap.get("payment") or {}).get("entity") or {}
+    order_entity = (payload_wrap.get("order") or {}).get("entity") or {}
+    qr_entity = (payload_wrap.get("qr_code") or {}).get("entity") or {}
 
     rzp_payment_id = str(payment_entity.get("id") or "").strip()
-    rzp_order_id = str(payment_entity.get("order_id") or order_entity.get("id") or "").strip()
+    rzp_order_id = str(payment_entity.get("order_id") or order_entity.get("id") or qr_entity.get("id") or "").strip()
+    note_order_id = str(
+        (payment_entity.get("notes") or {}).get("order_id")
+        or (order_entity.get("notes") or {}).get("order_id")
+        or (qr_entity.get("notes") or {}).get("order_id")
+        or ""
+    ).strip()
     amount_paise = payment_entity.get("amount") or order_entity.get("amount_paid")
 
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
 
-    if event_name in ("payment.captured", "order.paid") and rzp_order_id and rzp_payment_id:
+    if event_name in ("payment.captured", "order.paid", "qr_code.credited") and rzp_payment_id and (rzp_order_id or note_order_id):
         pay_method = str(payment_entity.get("method") or "UPI").upper()
         order_obj, otp_plain, err_msg, code = _verify_gateway_and_issue_sms_otp(
             conn,
-            order_id=None,
+            order_id=note_order_id or None,
             rzp_order_id=rzp_order_id,
             rzp_payment_id=rzp_payment_id,
             signature=sig_header,
@@ -2949,19 +3117,69 @@ def razorpay_webhook():
             _notify_and_record_paid_otp(order_obj, otp_plain)
         return jsonify({"status": "success", "event": event_name, "order": order_obj}), 200
 
-    if event_name == "payment.failed" and rzp_order_id:
+    if event_name == "payment.failed" and (rzp_order_id or note_order_id):
         cursor = conn.cursor()
         cursor.execute('''
             UPDATE live_orders
             SET payment_status = 'PAYMENT_FAILED', status = 'PAYMENT_FAILED'
-            WHERE razorpay_order_id = ? AND payment_status = 'PAYMENT_PENDING'
-        ''', (rzp_order_id,))
+            WHERE (id = ? OR razorpay_order_id = ?) AND payment_status = 'PAYMENT_PENDING'
+        ''', (note_order_id, rzp_order_id))
         conn.commit()
         conn.close()
         return jsonify({"status": "success", "event": event_name, "handled": True}), 200
 
     conn.close()
     return jsonify({"status": "success", "event": event_name, "ignored": True}), 200
+
+@app.route("/api/phonepe/callback", methods=["POST"])
+def phonepe_webhook_callback():
+    """Verify signed PhonePe Business PG S2S callback (X-VERIFY), mark gateway_verified, and dispatch SMS OTP."""
+    _, pp_salt, pp_idx, _, _ = _get_phonepe_credentials()
+    if not pp_salt:
+        return jsonify({"status": "error", "error": "PhonePe salt key not configured"}), 503
+
+    try:
+        body = request.get_json(force=True) or {}
+        b64_resp = str(body.get("response") or "").strip()
+        sig_header = str(request.headers.get("X-VERIFY") or "").strip()
+        if not b64_resp or not sig_header:
+            return jsonify({"status": "error", "error": "Missing PhonePe callback response or X-VERIFY header"}), 400
+
+        expected_digest = hashlib.sha256(f"{b64_resp}{pp_salt}".encode("utf-8")).hexdigest()
+        expected_sig = f"{expected_digest}###{pp_idx}"
+        if not hmac.compare_digest(expected_sig, sig_header):
+            return jsonify({"status": "error", "error": "Invalid PhonePe callback X-VERIFY signature"}), 401
+
+        decoded = json.loads(base64.b64decode(b64_resp).decode("utf-8"))
+        pp_data = decoded.get("data") or {}
+        tx_id = str(pp_data.get("merchantTransactionId") or "").strip()
+        pp_pay_id = str(pp_data.get("transactionId") or tx_id).strip()
+        amount_paise = pp_data.get("amount")
+
+        if decoded.get("success") and str(decoded.get("code") or "").upper() == "PAYMENT_SUCCESS" and str(pp_data.get("state") or "").upper() == "COMPLETED" and tx_id:
+            conn = sqlite3.connect(DB_PATH)
+            conn.row_factory = sqlite3.Row
+            order_obj, otp_plain, err_msg, code = _verify_gateway_and_issue_sms_otp(
+                conn,
+                order_id=tx_id,
+                rzp_order_id=tx_id,
+                rzp_payment_id=pp_pay_id,
+                signature=sig_header,
+                verified_via="phonepe_s2s_callback",
+                amount_paise=amount_paise,
+                payload_obj=decoded,
+                pay_method_label="PhonePe PG UPI (Verified)"
+            )
+            conn.close()
+            if err_msg:
+                return jsonify({"status": "error", "error": err_msg}), code
+            if order_obj and otp_plain:
+                _notify_and_record_paid_otp(order_obj, otp_plain)
+            return jsonify({"status": "success", "order": order_obj}), 200
+
+        return jsonify({"status": "success", "handled": False, "code": decoded.get("code")}), 200
+    except Exception as e:
+        return jsonify({"status": "error", "error": str(e)}), 500
 
 @app.route("/api/network-info", methods=["GET"])
 def get_network_info():
