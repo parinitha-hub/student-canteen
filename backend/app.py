@@ -1866,14 +1866,17 @@ OTP_MAX_RESENDS = 3
 OTP_MAX_ATTEMPTS = 5
 
 def _is_sms_gateway_configured():
-    """Return True if an automated telecom SMS gateway (Fast2SMS or Twilio SMS) is configured."""
+    """Return True if an automated SMS or WhatsApp OTP gateway (Fast2SMS, Twilio SMS/WhatsApp, or Meta WhatsApp Cloud) is configured."""
     fast2sms = bool(os.environ.get("FAST2SMS_API_KEY", "").strip())
-    twilio = bool(
-        os.environ.get("TWILIO_ACCOUNT_SID", "").strip()
-        and os.environ.get("TWILIO_AUTH_TOKEN", "").strip()
-        and os.environ.get("TWILIO_FROM_NUMBER", "").strip()
+    tw_sid = os.environ.get("TWILIO_ACCOUNT_SID", "").strip()
+    tw_tok = os.environ.get("TWILIO_AUTH_TOKEN", "").strip()
+    twilio_sms = bool(tw_sid and tw_tok and os.environ.get("TWILIO_FROM_NUMBER", "").strip())
+    twilio_wa = bool(tw_sid and tw_tok and os.environ.get("TWILIO_WHATSAPP_FROM", "").strip())
+    wa_cloud = bool(
+        os.environ.get("WHATSAPP_CLOUD_TOKEN", "").strip()
+        and os.environ.get("WHATSAPP_PHONE_NUMBER_ID", "").strip()
     )
-    return fast2sms or twilio
+    return fast2sms or twilio_sms or twilio_wa or wa_cloud
 
 def _mask_phone_number(raw_phone):
     digits = "".join(ch for ch in str(raw_phone or "") if ch.isdigit())
@@ -2057,6 +2060,64 @@ def _dispatch_paid_otp_notification(order_obj, otp_plain=""):
                         sent_channels.append("SMS")
             except Exception as exc:
                 errors.append(f"TwilioSMS: {exc}")
+
+    # 3. Meta WhatsApp Business Cloud API
+    wa_token = os.environ.get("WHATSAPP_CLOUD_TOKEN", "").strip()
+    wa_phone_id = os.environ.get("WHATSAPP_PHONE_NUMBER_ID", "").strip()
+    if wa_token and wa_phone_id:
+        try:
+            wa_tpl = os.environ.get("WHATSAPP_TEMPLATE_NAME", "").strip()
+            wa_lang = os.environ.get("WHATSAPP_TEMPLATE_LANG", "en_US").strip() or "en_US"
+            if wa_tpl:
+                wa_payload = {
+                    "messaging_product": "whatsapp",
+                    "to": e164_digits,
+                    "type": "template",
+                    "template": {
+                        "name": wa_tpl,
+                        "language": {"code": wa_lang},
+                        "components": [
+                            {"type": "body", "parameters": [{"type": "text", "text": otp}]}
+                        ]
+                    }
+                }
+            else:
+                wa_payload = {
+                    "messaging_product": "whatsapp",
+                    "recipient_type": "individual",
+                    "to": e164_digits,
+                    "type": "text",
+                    "text": {"preview_url": False, "body": msg}
+                }
+            wa_req = urllib.request.Request(
+                f"https://graph.facebook.com/v20.0/{wa_phone_id}/messages",
+                data=json.dumps(wa_payload).encode("utf-8"),
+                headers={"Authorization": f"Bearer {wa_token}", "Content-Type": "application/json"},
+                method="POST"
+            )
+            with urllib.request.urlopen(wa_req, timeout=8) as resp:
+                if 200 <= resp.status < 300:
+                    sent_channels.append("WhatsApp")
+        except Exception as exc:
+            errors.append(f"WhatsAppCloud: {exc}")
+
+    # 4. Twilio WhatsApp API (works with free Twilio WhatsApp Sandbox too!)
+    if "WhatsApp" not in sent_channels:
+        tw_sid = os.environ.get("TWILIO_ACCOUNT_SID", "").strip()
+        tw_tok = os.environ.get("TWILIO_AUTH_TOKEN", "").strip()
+        tw_wa_from = os.environ.get("TWILIO_WHATSAPP_FROM", "").strip()
+        if tw_sid and tw_tok and tw_wa_from:
+            try:
+                tw_auth = base64.b64encode(f"{tw_sid}:{tw_tok}".encode("utf-8")).decode("ascii")
+                tw_url = f"https://api.twilio.com/2010-04-01/Accounts/{tw_sid}/Messages.json"
+                from_val = tw_wa_from if tw_wa_from.startswith("whatsapp:") else f"whatsapp:{tw_wa_from}"
+                form = urllib.parse.urlencode({"From": from_val, "To": f"whatsapp:+{e164_digits}", "Body": msg}).encode("utf-8")
+                req = urllib.request.Request(tw_url, data=form, headers={"Authorization": f"Basic {tw_auth}", "Content-Type": "application/x-www-form-urlencoded"}, method="POST")
+                with urllib.request.urlopen(req, timeout=8) as resp:
+                    if 200 <= resp.status < 300:
+                        sent_channels.append("WhatsApp")
+            except Exception as exc:
+                errors.append(f"TwilioWhatsApp: {exc}")
 
     return {
         "auto_sent": bool(sent_channels),
@@ -2618,6 +2679,7 @@ def _issue_fresh_sms_otp_for_verified_order(conn, row_dict):
             "otp_notification": notif
         }, 502
 
+    ch_label = " / ".join(notif.get("channels") or []) or "SMS / WhatsApp"
     return {
         "status": "otp_sent",
         "gateway_verified": True,
@@ -2628,7 +2690,7 @@ def _issue_fresh_sms_otp_for_verified_order(conn, row_dict):
         "expires_in_seconds": OTP_EXPIRY_MS // 1000,
         "expires_at": new_exp,
         "otp_notification": notif,
-        "message": f"4-digit OTP sent to {notif.get('masked_phone') or 'your registered mobile number'} via SMS. Valid for 5 minutes."
+        "message": f"4-digit OTP sent to {notif.get('masked_phone') or 'your registered mobile number'} via {ch_label}. Valid for 5 minutes."
     }, None, 200
 
 @app.route("/api/payments/check-and-send-otp", methods=["POST"])
@@ -2652,7 +2714,7 @@ def check_payment_and_send_otp(order_id=None):
             if provider == "unconfigured":
                 missing.append("Payment Gateway keys (PHONEPE_MERCHANT_ID + PHONEPE_SALT_KEY, or RAZORPAY_KEY_ID + RAZORPAY_KEY_SECRET)")
             if not _is_sms_gateway_configured():
-                missing.append("SMS Gateway credentials (FAST2SMS_API_KEY or TWILIO_ACCOUNT_SID/TWILIO_AUTH_TOKEN/TWILIO_FROM_NUMBER)")
+                missing.append("SMS / WhatsApp Gateway credentials (FAST2SMS_API_KEY, TWILIO_FROM_NUMBER/TWILIO_WHATSAPP_FROM, or WHATSAPP_CLOUD_TOKEN)")
             return jsonify({
                 "status": "error",
                 "code": "GATEWAY_OR_SMS_NOT_CONFIGURED",
@@ -2807,6 +2869,7 @@ def check_payment_and_send_otp(order_id=None):
                 "otp_notification": notif
             }), 502
 
+        ch_label = " / ".join(notif.get("channels") or []) or "SMS / WhatsApp"
         return jsonify({
             "status": "otp_sent",
             "gateway_verified": True,
@@ -2816,7 +2879,7 @@ def check_payment_and_send_otp(order_id=None):
             "cooldown_seconds": OTP_RESEND_COOLDOWN_MS // 1000,
             "expires_in_seconds": OTP_EXPIRY_MS // 1000,
             "otp_notification": notif,
-            "message": f"Payment verified! 4-digit OTP sent to {notif.get('masked_phone') or 'your registered mobile number'} via SMS."
+            "message": f"Payment verified! 4-digit OTP sent to {notif.get('masked_phone') or 'your registered mobile number'} via {ch_label}."
         }), 200
     except Exception as e:
         return jsonify({"status": "error", "error": str(e)}), 500
