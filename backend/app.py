@@ -205,7 +205,10 @@ def init_db():
         "otp_delivery_channel TEXT",
         "otp_verified_at TEXT",
         "gateway_verified INTEGER DEFAULT 0",
-        "otp_used INTEGER DEFAULT 0"
+        "otp_used INTEGER DEFAULT 0",
+        "gateway_provider TEXT",
+        "gateway_qr_id TEXT",
+        "gateway_qr_data TEXT"
     ]:
         try:
             cursor.execute(f"ALTER TABLE live_orders ADD COLUMN {col_def}")
@@ -1912,6 +1915,53 @@ def _get_razorpay_credentials():
         os.environ.get("RAZORPAY_WEBHOOK_SECRET", "").strip()
     )
 
+def _get_phonepe_credentials():
+    merchant_id = os.environ.get("PHONEPE_MERCHANT_ID", "").strip()
+    salt_key = os.environ.get("PHONEPE_SALT_KEY", "").strip()
+    salt_index = os.environ.get("PHONEPE_SALT_INDEX", "1").strip() or "1"
+    env_mode = os.environ.get("PHONEPE_ENV", "UAT").strip().upper()
+    base_url = "https://api.phonepe.com/apis/hermes" if env_mode in ("PROD", "PRODUCTION", "LIVE") else "https://api-preprod.phonepe.com/apis/pg-sandbox"
+    return merchant_id, salt_key, salt_index, base_url, env_mode
+
+def _get_active_gateway_provider():
+    """Return 'phonepe', 'razorpay', or 'unconfigured'."""
+    pp_mid, pp_salt, _, _, _ = _get_phonepe_credentials()
+    if pp_mid and pp_salt:
+        return "phonepe"
+    rzp_id, rzp_sec, _ = _get_razorpay_credentials()
+    if rzp_id and rzp_sec:
+        return "razorpay"
+    return "unconfigured"
+
+def _phonepe_api_request(method, endpoint, payload_obj, salt_key, salt_index, base_url):
+    """Execute signed PhonePe Business PG API v1 request with X-VERIFY checksum."""
+    url = f"{base_url}{endpoint}"
+    if method.upper() == "POST":
+        raw_json = json.dumps(payload_obj or {})
+        b64_payload = base64.b64encode(raw_json.encode("utf-8")).decode("ascii")
+        digest = hashlib.sha256(f"{b64_payload}{endpoint}{salt_key}".encode("utf-8")).hexdigest()
+        x_verify = f"{digest}###{salt_index}"
+        body = json.dumps({"request": b64_payload}).encode("utf-8")
+    else:
+        digest = hashlib.sha256(f"{endpoint}{salt_key}".encode("utf-8")).hexdigest()
+        x_verify = f"{digest}###{salt_index}"
+        body = None
+
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers={
+            "Content-Type": "application/json",
+            "X-VERIFY": x_verify,
+            "Accept": "application/json",
+            "User-Agent": "SavithaCanteen/1.0"
+        },
+        method=method.upper()
+    )
+    with urllib.request.urlopen(req, timeout=12) as resp:
+        raw = resp.read().decode("utf-8", errors="ignore")
+        return json.loads(raw or "{}")
+
 def _normalize_indian_phone(raw_phone):
     """Normalize phone into (e164_digits_no_plus, local_10_digits)."""
     digits = "".join(ch for ch in str(raw_phone or "") if ch.isdigit())
@@ -1948,24 +1998,46 @@ def _dispatch_paid_otp_notification(order_obj, otp_plain=""):
     sent_channels = []
     errors = []
 
-    # 1. Fast2SMS (SMS Gateway)
+    # 1. Fast2SMS (SMS Gateway — verifies JSON return flag, supports DLT or Quick route)
     fast2sms_key = os.environ.get("FAST2SMS_API_KEY", "").strip()
     if fast2sms_key and local10:
         try:
-            req = urllib.request.Request(
-                "https://www.fast2sms.com/dev/bulkV2",
-                data=json.dumps({
-                    "route": "q",
+            f2s_route = os.environ.get("FAST2SMS_ROUTE", "q").strip() or "q"
+            f2s_sender = os.environ.get("FAST2SMS_SENDER_ID", "").strip()
+            f2s_tpl = os.environ.get("FAST2SMS_TEMPLATE_ID", "").strip()
+            if f2s_tpl and f2s_sender:
+                f2s_body = {
+                    "route": "dlt",
+                    "sender_id": f2s_sender,
+                    "message": f2s_tpl,
+                    "variables_values": otp,
+                    "flash": 0,
+                    "numbers": local10
+                }
+            else:
+                f2s_body = {
+                    "route": f2s_route,
                     "message": msg,
                     "language": "english",
                     "numbers": local10
-                }).encode("utf-8"),
+                }
+            req = urllib.request.Request(
+                "https://www.fast2sms.com/dev/bulkV2",
+                data=json.dumps(f2s_body).encode("utf-8"),
                 headers={"authorization": fast2sms_key, "Content-Type": "application/json"},
                 method="POST"
             )
             with urllib.request.urlopen(req, timeout=8) as resp:
-                if 200 <= resp.status < 300:
+                raw_resp = resp.read().decode("utf-8", errors="ignore")
+                try:
+                    resp_json = json.loads(raw_resp or "{}")
+                except Exception:
+                    resp_json = {}
+                if 200 <= resp.status < 300 and resp_json.get("return") is True:
                     sent_channels.append("SMS")
+                else:
+                    err_txt = resp_json.get("message") or raw_resp or f"HTTP {resp.status}"
+                    errors.append(f"Fast2SMS rejected: {err_txt}")
         except Exception as exc:
             errors.append(f"Fast2SMS: {exc}")
 
