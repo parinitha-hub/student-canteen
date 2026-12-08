@@ -2912,6 +2912,115 @@ function sendTokenPaidOtpViaSms() {
   window.location.href = smsUrl;
 }
 
+let tokenResendCooldownTimer = null;
+
+function updateTokenResendUi(target) {
+  const resendBtn = document.getElementById("token-resend-otp-btn");
+  const otpStatusNote = document.getElementById("token-otp-status-note");
+  if (!target) return;
+
+  const used = Number(target.otpResendCount || 0);
+  const maxResends = Number(target.otpMaxResends || 3);
+  const left = Math.max(0, maxResends - used);
+  const expMs = Number(target.otpExpiresAt || 0);
+  const minsLeft = expMs > Date.now() ? Math.max(1, Math.ceil((expMs - Date.now()) / 60000)) : 30;
+
+  if (otpStatusNote) {
+    const notif = target.otpNotification;
+    const pPhone = (notif && notif.phone) || target.customerPhone || target.customer_phone || "registered mobile";
+    otpStatusNote.textContent = (notif && notif.auto_sent)
+      ? `✓ SMS sent to ${pPhone} • Valid ${minsLeft}m • Resends left: ${left}/${maxResends}`
+      : `Valid ${minsLeft}m • Target: ${pPhone} • Resends left: ${left}/${maxResends}`;
+  }
+
+  if (resendBtn) {
+    if (left <= 0) {
+      resendBtn.disabled = true;
+      resendBtn.textContent = "Limit Reached";
+      return;
+    }
+    const lastSent = Number(target.otpLastSentAt || 0);
+    const waitSec = lastSent > 0 ? Math.ceil((lastSent + 30000 - Date.now()) / 1000) : 0;
+    if (waitSec > 0) {
+      resendBtn.disabled = true;
+      resendBtn.textContent = `Wait ${waitSec}s`;
+    } else {
+      resendBtn.disabled = false;
+      resendBtn.textContent = `↻ Resend (${left})`;
+    }
+  }
+}
+
+async function resendStudentDeliveryOtp(explicitOrderId = "") {
+  const target = explicitOrderId
+    ? (myOrders.find(o => o.id === explicitOrderId) || lastPlacedOrder)
+    : (lastPlacedOrder || (myOrders.length > 0 ? myOrders[0] : null));
+  if (!target || !target.id) {
+    showToast("No paid order found for OTP resend.", "warning");
+    return;
+  }
+
+  const resendBtn = document.getElementById("token-resend-otp-btn");
+  if (resendBtn) {
+    resendBtn.disabled = true;
+    resendBtn.textContent = "Sending...";
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/api/orders/${target.id}/resend-otp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: (currentUser && currentUser.id) || target.userId || "" })
+    });
+    const raw = await res.text();
+    let data = null;
+    try { data = raw ? JSON.parse(raw) : null; } catch (e) { data = null; }
+
+    if (!res.ok || !data || data.status !== "success") {
+      const msg = (data && data.error) || "Could not resend OTP.";
+      showToast(`⚠️ ${msg}`, "warning");
+      if (data && data.retry_after_seconds) {
+        target.otpLastSentAt = Date.now() - (30 - Number(data.retry_after_seconds)) * 1000;
+      }
+      updateTokenResendUi(target);
+      return;
+    }
+
+    if (data.payment_otp) target.paymentOtp = data.payment_otp;
+    if (data.order) {
+      Object.assign(target, data.order, {
+        paymentOtp: data.payment_otp || data.order.paymentOtp || target.paymentOtp,
+        otpNotification: data.otp_notification || data.order.otpNotification
+      });
+    } else {
+      target.otpResendCount = Number(target.otpResendCount || 0) + 1;
+      target.otpLastSentAt = Date.now();
+      if (data.expires_at) target.otpExpiresAt = data.expires_at;
+    }
+    saveUserData();
+
+    const otpCode = document.getElementById("token-otp-code");
+    if (otpCode && target.paymentOtp) otpCode.textContent = target.paymentOtp;
+    updateTokenResendUi(target);
+
+    if (tokenResendCooldownTimer) clearInterval(tokenResendCooldownTimer);
+    tokenResendCooldownTimer = setInterval(() => {
+      const modal = document.getElementById("token-modal");
+      if (!modal || !modal.classList.contains("show")) {
+        clearInterval(tokenResendCooldownTimer);
+        tokenResendCooldownTimer = null;
+        return;
+      }
+      updateTokenResendUi(target);
+    }, 1000);
+
+    showToast(`📩 New 4-digit delivery OTP sent! (${data.resends_remaining} resends left)`, "success");
+  } catch (err) {
+    showToast("❌ Failed to contact server to resend OTP.", "error");
+    updateTokenResendUi(target);
+  }
+}
+
 function openTokenModal() {
   const modal = document.getElementById("token-modal");
   if (!modal) return;
@@ -2922,15 +3031,16 @@ function openTokenModal() {
     const totalDisplay = document.getElementById("token-total-paid") || document.getElementById("token-total-amount");
     const itemsList = document.getElementById("token-items-list");
     const orderMsg = document.getElementById("token-order-message");
+    const orderIdLine = document.getElementById("token-order-id-line");
 
     if (tokenDisplay) tokenDisplay.textContent = target.token;
     if (totalDisplay) totalDisplay.textContent = `₹${target.total}`;
+    if (orderIdLine) orderIdLine.textContent = `Order ID: ${target.id || "—"}`;
     const confirmedBadge = document.getElementById("token-confirmed-badge");
     const confirmedTitle = document.getElementById("token-confirmed-title");
     const payChip = document.getElementById("token-payment-id-chip");
     const otpBox = document.getElementById("token-otp-box");
     const otpCode = document.getElementById("token-otp-code");
-    const otpStatusNote = document.getElementById("token-otp-status-note");
     const isPaid = String(target.paymentStatus || "").toUpperCase() === "PAID";
     if (confirmedBadge) {
       confirmedBadge.textContent = isPaid
@@ -2944,17 +3054,7 @@ function openTokenModal() {
       if (isPaid && target.paymentOtp) {
         otpBox.style.display = "flex";
         otpCode.textContent = target.paymentOtp;
-        if (otpStatusNote) {
-          const notif = target.otpNotification;
-          if (notif && notif.auto_sent) {
-            otpStatusNote.textContent = `✓ Sent to ${notif.phone || "your mobile"} via ${(notif.channels || []).join(" & ")}`;
-          } else {
-            const pPhone = target.customerPhone || target.customer_phone || "";
-            otpStatusNote.textContent = pPhone
-              ? `Receive OTP on ${pPhone} via WhatsApp or SMS:`
-              : "Receive OTP on WhatsApp or Message:";
-          }
-        }
+        updateTokenResendUi(target);
       } else {
         otpBox.style.display = "none";
         otpCode.textContent = "----";
@@ -2969,7 +3069,9 @@ function openTokenModal() {
       }
     }
     if (orderMsg) {
-      orderMsg.textContent = `${target.customer || target.customerName || "Student"} • ${target.paymentMethod || "Pay Online"} • Preparing fresh now`;
+      orderMsg.textContent = isPaid
+        ? "Payment Successful! Your 4-digit delivery OTP has been sent to your registered mobile number."
+        : `${target.customer || target.customerName || "Student"} • ${target.paymentMethod || "Pay at Counter"} • Preparing fresh now`;
     }
 
     const counterBadge = document.getElementById("token-counter-badge");
@@ -4916,9 +5018,11 @@ async function fetchLiveOrdersFromBackend() {
             changed = true;
           } else {
             const local = liveOrders.find(o => o.id === backendOrder.id);
-            if (local && (local.status !== backendOrder.status || (!local.customer && backendOrder.customer))) {
+            if (local && (local.status !== backendOrder.status || local.otpVerifiedAt !== backendOrder.otpVerifiedAt || (!local.customer && backendOrder.customer))) {
               const wasCooking = local.status === "Cooking";
+              const preservedOtp = local.paymentOtp || "";
               Object.assign(local, backendOrder);
+              if (!local.paymentOtp && preservedOtp) local.paymentOtp = preservedOtp;
               if (wasCooking && String(backendOrder.status || "").toLowerCase().includes("ready") && currentUser && isOrderForUser(local, currentUser)) {
                 notifyOrderReady(local);
               }
@@ -4929,8 +5033,9 @@ async function fetchLiveOrdersFromBackend() {
           if (currentUser && currentUser.id && isOrderForUser(backendOrder, currentUser)) {
             const mOrd = myOrders.find(m => m.id === backendOrder.id || m.token === backendOrder.token);
             if (mOrd) {
-              if (mOrd.status !== backendOrder.status) {
+              if (mOrd.status !== backendOrder.status || mOrd.otpVerifiedAt !== backendOrder.otpVerifiedAt) {
                 mOrd.status = backendOrder.status;
+                mOrd.otpVerifiedAt = backendOrder.otpVerifiedAt;
                 myOrdersChanged = true;
               }
             } else if (!isOrderDeliveredOrClosed(backendOrder)) {
@@ -5074,22 +5179,33 @@ function renderLiveOrders() {
           <span style="background:${payBadgeBg}; color:${payBadgeColor}; font-weight:800; padding:2px 8px; border-radius:999px;">
             💳 ${escapeHtml(ord.paymentStatus || "Pending")} • ${escapeHtml(ord.paymentMethod || "Razorpay")}
           </span>
-          ${(payStatusUpper === "PAID" && ord.paymentOtp) ? (
+          ${(payStatusUpper === "PAID" && (ord.hasPaymentOtp || ord.paymentOtp)) ? (
             ord.otpVerifiedAt
-              ? `<span style="background:#dcfce7; color:#15803d; border:1px solid #86efac; font-weight:900; padding:2px 8px; border-radius:999px;">✅ OTP Verified Paid</span>`
-              : `<span style="background:#eef2ff; color:#3730a3; border:1px solid #c7d2fe; font-weight:800; padding:2px 8px; border-radius:999px;">🔐 OTP Active (Verify Student OTP Above)</span>`
+              ? `<span style="background:#dcfce7; color:#15803d; border:1px solid #86efac; font-weight:900; padding:2px 8px; border-radius:999px;">✅ Delivered via OTP</span>`
+              : `<span style="background:#eef2ff; color:#3730a3; border:1px solid #c7d2fe; font-weight:800; padding:2px 8px; border-radius:999px;">🔐 Delivery OTP Active</span>`
           ) : ""}
-          ${ord.otpDeliveryStatus === "AUTO_SENT" ? `<span style="background:#dcfce7; color:#15803d; font-weight:800; padding:2px 7px; border-radius:999px; font-size:0.7rem;">📲 OTP Auto-Sent</span>` : ""}
+          ${ord.otpDeliveryStatus === "AUTO_SENT" ? `<span style="background:#dcfce7; color:#15803d; font-weight:800; padding:2px 7px; border-radius:999px; font-size:0.7rem;">📲 SMS Sent</span>` : ""}
           ${payRef ? `<span style="color:#475569; font-weight:700; font-family:monospace;">Ref: ${escapeHtml(payRef)}</span>` : ""}
         </div>
         <div style="background:#f8fafc; border:1px solid #f1f5f9; border-radius:8px; padding:6px 10px; margin-bottom:10px;">
           ${itemsRows || '<div style="font-size:0.84rem;">Dishes</div>'}
         </div>
+        ${(payStatusUpper === "PAID" && (ord.hasPaymentOtp || ord.paymentOtp) && !ord.otpVerifiedAt) ? `
+          <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:6px 8px;">
+            <span style="font-size:0.74rem; font-weight:800; color:#1e1b4b; white-space:nowrap;">🔐 Ask Student OTP:</span>
+            <input type="text" id="card-otp-${ord.id}" inputmode="numeric" maxlength="4" placeholder="4-digit OTP"
+              style="width:92px; padding:5px 7px; border:1.5px solid #cbd5e1; border-radius:6px; font-size:0.8rem; font-weight:800; letter-spacing:2px; text-align:center;"
+              onkeydown="if(event.key==='Enter') verifyPaymentByAdminOtp('${ord.id}')" />
+            <button type="button" onclick="verifyPaymentByAdminOtp('${ord.id}')"
+              style="padding:5px 10px; font-size:0.76rem; background:#16a34a; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:800; white-space:nowrap;">
+              ✓ Verify &amp; Deliver
+            </button>
+          </div>
+        ` : ""}
         <div class="live-order-footer" style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #f1f5f9; padding-top:8px; gap:8px; flex-wrap:wrap;">
           <span style="font-weight:800; font-size:0.92rem; color:var(--primary);">₹${ord.total} <span style="font-size:0.75rem; color:var(--text-muted); font-weight:normal;">(${ord.time || "Just now"})</span></span>
           <div class="live-order-actions" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            ${studentPhone ? `<button type="button" onclick="openStudentWhatsApp('${ord.id}')" style="padding:6px 10px; font-size:0.78rem; background:#dcfce7; border:1px solid #86efac; color:#15803d; border-radius:8px; cursor:pointer; font-weight:800; white-space:nowrap;" title="Send Paid OTP / message on WhatsApp to ${escapeHtml(studentName)}">${ord.paymentOtp ? "💬 WhatsApp OTP" : "💬 WhatsApp"}</button>` : ""}
-            ${(studentPhone && ord.paymentOtp) ? `<button type="button" onclick="sendStudentOtpSms('${ord.id}')" style="padding:6px 10px; font-size:0.78rem; background:#eff6ff; border:1px solid #bfdbfe; color:#1d4ed8; border-radius:8px; cursor:pointer; font-weight:800; white-space:nowrap;" title="Send Paid OTP SMS to ${escapeHtml(studentName)}">✉️ SMS OTP</button>` : ""}
+            ${studentPhone ? `<button type="button" onclick="openStudentWhatsApp('${ord.id}')" style="padding:6px 10px; font-size:0.78rem; background:#dcfce7; border:1px solid #86efac; color:#15803d; border-radius:8px; cursor:pointer; font-weight:800; white-space:nowrap;" title="Message ${escapeHtml(studentName)} on WhatsApp">💬 WhatsApp</button>` : ""}
             <button type="button" onclick="printOrderKOT('${ord.id}')" style="padding:6px 10px; font-size:0.78rem; background:#f1f5f9; border:1px solid #cbd5e1; color:#0f172a; border-radius:8px; cursor:pointer; font-weight:700; white-space:nowrap;">🖨️ KOT</button>
             ${actionBtn}
           </div>
@@ -5146,74 +5262,101 @@ function sendStudentOtpSms(orderId) {
   showToast(`✉️ Opening SMS message for ${ord.customerName || ord.customer || "Student"}...`, "success");
 }
 
-async function verifyPaymentByAdminOtp() {
-  const input = document.getElementById("admin-verify-otp-input");
+async function verifyPaymentByAdminOtp(optionalOrderId = "") {
+  const perCardInput = optionalOrderId ? document.getElementById(`card-otp-${optionalOrderId}`) : null;
+  const topInput = document.getElementById("admin-verify-otp-input");
+  const input = perCardInput || topInput;
   const resultBox = document.getElementById("admin-verify-otp-result");
-  if (!input || !resultBox) return;
+  if (!input) return;
 
   const otpVal = String(input.value || "").replace(/\D/g, "").trim();
-  if (otpVal.length < 4) {
-    resultBox.style.display = "block";
-    resultBox.style.background = "#fef2f2";
-    resultBox.style.border = "1px solid #fecaca";
-    resultBox.style.color = "#b91c1c";
-    resultBox.innerHTML = "❌ Enter the 4-digit Paid OTP from the customer first.";
+  if (otpVal.length !== 4) {
+    if (resultBox) {
+      resultBox.style.display = "block";
+      resultBox.style.background = "#fef2f2";
+      resultBox.style.border = "1px solid #fecaca";
+      resultBox.style.color = "#b91c1c";
+      resultBox.innerHTML = "❌ Invalid OTP. Please try again.";
+    }
+    showToast("❌ Invalid OTP. Please try again.", "error");
     input.focus();
     return;
   }
 
-  resultBox.style.display = "block";
-  resultBox.style.background = "#eff6ff";
-  resultBox.style.border = "1px solid #bfdbfe";
-  resultBox.style.color = "#1d4ed8";
-  resultBox.textContent = "⏳ Checking payment OTP with server...";
+  if (resultBox) {
+    resultBox.style.display = "block";
+    resultBox.style.background = "#eff6ff";
+    resultBox.style.border = "1px solid #bfdbfe";
+    resultBox.style.color = "#1d4ed8";
+    resultBox.textContent = "⏳ Verifying delivery OTP on server...";
+  }
 
   try {
     const res = await fetch(`${API_BASE}/api/orders/verify-otp`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ otp: otpVal })
+      body: JSON.stringify({
+        otp: otpVal,
+        order_id: optionalOrderId || ""
+      })
     });
     const raw = await res.text();
     let data = null;
     try { data = raw ? JSON.parse(raw) : null; } catch (e) { data = null; }
 
     if (!res.ok || !data || data.verified !== true || !data.order) {
-      const errMsg = (data && data.error) || "Invalid OTP — no PAID order found.";
-      resultBox.style.background = "#fef2f2";
-      resultBox.style.border = "1px solid #fecaca";
-      resultBox.style.color = "#b91c1c";
-      resultBox.innerHTML = `<strong>❌ Not Paid / Invalid OTP:</strong> ${escapeHtml(errMsg)}`;
-      showToast("❌ Invalid OTP — payment not verified!", "error");
+      const errMsg = (data && data.error) || "Invalid OTP. Please try again.";
+      if (resultBox) {
+        resultBox.style.background = "#fef2f2";
+        resultBox.style.border = "1px solid #fecaca";
+        resultBox.style.color = "#b91c1c";
+        resultBox.innerHTML = `<strong>❌ ${escapeHtml(errMsg)}</strong>`;
+      }
+      showToast(`❌ ${errMsg}`, "error");
+      input.focus();
       return;
     }
 
     const ord = data.order;
     const localIdx = liveOrders.findIndex(o => o.id === ord.id);
     if (localIdx >= 0) {
-      liveOrders[localIdx] = Object.assign({}, liveOrders[localIdx], ord);
+      liveOrders[localIdx] = Object.assign({}, liveOrders[localIdx], ord, { status: "Delivered" });
     } else {
-      liveOrders.unshift(ord);
+      liveOrders.unshift(Object.assign({}, ord, { status: "Delivered" }));
+    }
+    const myMatch = myOrders.find(m => m.id === ord.id || m.token === ord.token);
+    if (myMatch) {
+      myMatch.status = "Delivered";
+      myMatch.otpVerifiedAt = ord.otpVerifiedAt;
+      saveUserData();
     }
     try { localStorage.setItem("savitha_live_orders", JSON.stringify(liveOrders)); } catch (e) {}
     renderLiveOrders();
+    updateLiveOrderBadge();
+    updateMyOrdersCount();
+    renderMyOrdersList();
+    renderDisplayBoard();
 
     const itemsStr = (ord.items || []).map(i => `${i.qty || 1}x ${i.name}`).join(", ") || "Food Items";
-    resultBox.style.background = "#dcfce7";
-    resultBox.style.border = "1.5px solid #86efac";
-    resultBox.style.color = "#166534";
-    resultBox.innerHTML = `
-      <div style="font-weight:900; margin-bottom:2px;">✅ PAYMENT ALREADY DONE (PAID) • ${escapeHtml(ord.token)}</div>
-      <div><strong>${escapeHtml(ord.customerName || "Student")}</strong>${ord.customerPhone ? ` (${escapeHtml(ord.customerPhone)})` : ""} • ₹${ord.total} via ${escapeHtml(ord.paymentMethod || "Online")}</div>
-      <div style="font-size:0.76rem; margin-top:2px;">🍽️ ${escapeHtml(itemsStr)} • 📍 ${escapeHtml(ord.deliveryLocation || `${ord.blockName} • ${ord.counterNo}`)}</div>
-    `;
+    if (resultBox) {
+      resultBox.style.background = "#dcfce7";
+      resultBox.style.border = "1.5px solid #86efac";
+      resultBox.style.color = "#166534";
+      resultBox.innerHTML = `
+        <div style="font-weight:900; margin-bottom:2px;">✅ OTP VERIFIED • ORDER DELIVERED (${escapeHtml(ord.token)})</div>
+        <div><strong>${escapeHtml(ord.customerName || "Student")}</strong>${ord.customerPhone ? ` (${escapeHtml(ord.customerPhone)})` : ""} • ₹${ord.total} via ${escapeHtml(ord.paymentMethod || "Online")}</div>
+        <div style="font-size:0.76rem; margin-top:2px;">Order ID: <code>${escapeHtml(ord.id)}</code> • 🍽️ ${escapeHtml(itemsStr)}</div>
+      `;
+    }
     input.value = "";
-    showToast(`✅ OTP ${otpVal} Verified! ${ord.token} payment already done.`, "success");
+    showToast(`✅ OTP Verified! Order ${ord.token} marked as Delivered.`, "success");
   } catch (err) {
-    resultBox.style.background = "#fee2e2";
-    resultBox.style.border = "1px solid #fca5a5";
-    resultBox.style.color = "#b91c1c";
-    resultBox.textContent = "❌ Server unreachable while verifying OTP.";
+    if (resultBox) {
+      resultBox.style.background = "#fee2e2";
+      resultBox.style.border = "1px solid #fca5a5";
+      resultBox.style.color = "#b91c1c";
+      resultBox.textContent = "❌ Server unreachable while verifying OTP.";
+    }
   }
 }
 
@@ -7804,6 +7947,7 @@ if (typeof window !== "undefined") {
   window.sendTokenPaidOtpViaSms = sendTokenPaidOtpViaSms;
   window.sendStudentOtpSms = sendStudentOtpSms;
   window.verifyPaymentByAdminOtp = verifyPaymentByAdminOtp;
+  window.resendStudentDeliveryOtp = resendStudentDeliveryOtp;
 }
 
 if (typeof document !== "undefined") {

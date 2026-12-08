@@ -196,6 +196,11 @@ def init_db():
         "verified_at TEXT",
         "idempotency_key TEXT",
         "payment_otp TEXT",
+        "otp_hash TEXT",
+        "otp_expires_at INTEGER DEFAULT 0",
+        "otp_resend_count INTEGER DEFAULT 0",
+        "otp_last_sent_at INTEGER DEFAULT 0",
+        "otp_attempts INTEGER DEFAULT 0",
         "otp_delivery_status TEXT",
         "otp_delivery_channel TEXT",
         "otp_verified_at TEXT"
@@ -833,7 +838,7 @@ def get_all_users():
 
 UNPAID_STATUSES = {"PAYMENT_PENDING", "PAYMENT_FAILED", "PAYMENT_CANCELLED"}
 
-def _format_order_row(d):
+def _format_order_row(d, include_otp=False):
     """Normalize a live_orders DB row into the full JSON contract for student and admin views."""
     try:
         items_list = json.loads(d.get("items") or "[]")
@@ -845,6 +850,8 @@ def _format_order_row(d):
         dish_ratings = {}
     pm = str(d.get("payment_method") or "Pay at Counter")
     default_ch = "UPI" if any(k in pm.lower() for k in ("upi", "phonepe", "paytm", "razorpay")) else "Manual Pay"
+    raw_otp = str(d.get("payment_otp") or "").strip()
+    has_otp = bool(raw_otp or d.get("otp_hash"))
     return {
         "id": d["id"],
         "token": d["token"],
@@ -870,7 +877,12 @@ def _format_order_row(d):
         "upiRef": d.get("upi_ref") or "",
         "razorpayOrderId": d.get("razorpay_order_id") or "",
         "razorpayPaymentId": d.get("razorpay_payment_id") or "",
-        "paymentOtp": d.get("payment_otp") or "",
+        "paymentOtp": raw_otp if include_otp else "",
+        "hasPaymentOtp": has_otp,
+        "otpExpiresAt": int(d.get("otp_expires_at") or 0),
+        "otpResendCount": int(d.get("otp_resend_count") or 0),
+        "otpMaxResends": 3,
+        "otpLastSentAt": int(d.get("otp_last_sent_at") or 0),
         "otpDeliveryStatus": d.get("otp_delivery_status") or "",
         "otpDeliveryChannel": d.get("otp_delivery_channel") or "",
         "otpVerifiedAt": d.get("otp_verified_at") or "",
@@ -1842,6 +1854,38 @@ _BASE_MENU_PRICES = {
 }
 
 _SANDBOX_HMAC_SECRET = secrets.token_hex(32)
+_OTP_HMAC_SECRET = os.environ.get("OTP_HMAC_SECRET", "").strip() or _SANDBOX_HMAC_SECRET
+OTP_EXPIRY_MS = 30 * 60 * 1000
+OTP_RESEND_COOLDOWN_MS = 30 * 1000
+OTP_MAX_RESENDS = 3
+OTP_MAX_ATTEMPTS = 5
+
+def _hash_delivery_otp(order_id, otp):
+    """Compute keyed HMAC-SHA256 digest of the delivery OTP bound to order_id."""
+    return hmac.new(
+        _OTP_HMAC_SECRET.encode("utf-8"),
+        f"{order_id}:{otp}".encode("utf-8"),
+        hashlib.sha256
+    ).hexdigest()
+
+def _resolve_registered_phone(cursor, user_id, username, fallback_phone=""):
+    """Fetch registered student phone from users table when missing on checkout payload."""
+    clean_fallback = str(fallback_phone or "").strip()
+    if len("".join(ch for ch in clean_fallback if ch.isdigit())) >= 10:
+        return clean_fallback
+    try:
+        cursor.execute(
+            "SELECT phone FROM users WHERE (id != '' AND id = ?) OR (username != '' AND LOWER(username) = LOWER(?)) LIMIT 1",
+            (user_id or "", username or "")
+        )
+        row = cursor.fetchone()
+        if row:
+            reg_phone = str(row["phone"] if isinstance(row, sqlite3.Row) else row[0] or "").strip()
+            if reg_phone:
+                return reg_phone
+    except Exception:
+        pass
+    return clean_fallback
 
 def _get_razorpay_credentials():
     return (
@@ -1890,6 +1934,7 @@ def _dispatch_paid_otp_notification(order_obj):
     errors = []
 
     if len(e164_digits) >= 10:
+        print(f"[SMS GATEWAY] Order {order_obj.get('id')} ({token}): delivery OTP prepared for +{e164_digits}")
         # 1. Fast2SMS (SMS)
         fast2sms_key = os.environ.get("FAST2SMS_API_KEY", "").strip()
         if fast2sms_key and local10:
@@ -2078,7 +2123,7 @@ def _finalize_razorpay_order_paid(conn, order_id, rzp_order_id, rzp_payment_id, 
         cursor.execute("SELECT * FROM live_orders WHERE id = ?", (existing_oid,))
         row = cursor.fetchone()
         conn.commit()
-        return (_format_order_row(dict(row)) if row else None), None, 200
+        return (_format_order_row(dict(row), include_otp=True) if row else None), None, 200
 
     # 2. Locate target order by order_id or razorpay_order_id
     if order_id:
@@ -2097,18 +2142,29 @@ def _finalize_razorpay_order_paid(conn, order_id, rzp_order_id, rzp_payment_id, 
         conn.rollback()
         return None, "Payment amount mismatch", 400
 
-    # If same razorpay_order_id already paid via another path, ensure payment_otp exists and return idempotently
-    if str(row_dict.get("payment_status") or "").upper() == "PAID" and str(row_dict.get("status") or "").upper() == "CONFIRMED":
+    now_ms = int(datetime.now().timestamp() * 1000)
+
+    # If same razorpay_order_id already paid via another path, ensure OTP & hash exist and return idempotently
+    if str(row_dict.get("payment_status") or "").upper() == "PAID" and str(row_dict.get("status") or "").upper() in ("CONFIRMED", "DELIVERED", "READY"):
         if not str(row_dict.get("payment_otp") or "").strip():
             gen_otp = f"{1000 + secrets.randbelow(9000)}"
-            cursor.execute("UPDATE live_orders SET payment_otp = ? WHERE id = ?", (gen_otp, target_order_id))
+            gen_hash = _hash_delivery_otp(target_order_id, gen_otp)
+            gen_exp = now_ms + OTP_EXPIRY_MS
+            cursor.execute(
+                "UPDATE live_orders SET payment_otp = ?, otp_hash = ?, otp_expires_at = ?, otp_last_sent_at = ? WHERE id = ?",
+                (gen_otp, gen_hash, gen_exp, now_ms, target_order_id)
+            )
             row_dict["payment_otp"] = gen_otp
+            row_dict["otp_hash"] = gen_hash
+            row_dict["otp_expires_at"] = gen_exp
+            row_dict["otp_last_sent_at"] = now_ms
         conn.commit()
-        return _format_order_row(row_dict), None, 200
+        return _format_order_row(row_dict, include_otp=True), None, 200
 
     verified_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    now_ms = int(datetime.now().timestamp() * 1000)
     payment_otp = str(row_dict.get("payment_otp") or "").strip() or f"{1000 + secrets.randbelow(9000)}"
+    otp_hash = _hash_delivery_otp(target_order_id, payment_otp)
+    otp_expires_at = int(row_dict.get("otp_expires_at") or 0) or (now_ms + OTP_EXPIRY_MS)
     existing_tok = str(row_dict.get("token") or "").strip()
     issued_token = existing_tok if (existing_tok and existing_tok.upper() != "PENDING") else f"#{['A', 'B', 'C', 'D'][secrets.randbelow(4)]}-{10 + secrets.randbelow(89)}"
 
@@ -2131,16 +2187,21 @@ def _finalize_razorpay_order_paid(conn, order_id, rzp_order_id, rzp_payment_id, 
             razorpay_signature = ?,
             upi_ref = ?,
             payment_otp = ?,
+            otp_hash = ?,
+            otp_expires_at = ?,
+            otp_resend_count = 0,
+            otp_last_sent_at = ?,
+            otp_attempts = 0,
             payment_method = 'Razorpay Online',
             payment_channel = 'Razorpay',
             verified_at = ?
         WHERE id = ?
-    ''', (issued_token, rzp_payment_id, signature or "", rzp_payment_id, payment_otp, verified_at, target_order_id))
+    ''', (issued_token, rzp_payment_id, signature or "", rzp_payment_id, payment_otp, otp_hash, otp_expires_at, now_ms, verified_at, target_order_id))
 
     cursor.execute("SELECT * FROM live_orders WHERE id = ?", (target_order_id,))
     updated_row = cursor.fetchone()
     conn.commit()
-    return (_format_order_row(dict(updated_row)) if updated_row else None), None, 200
+    return (_format_order_row(dict(updated_row), include_otp=True) if updated_row else None), None, 200
 
 @app.route("/api/razorpay/config", methods=["GET"])
 def get_razorpay_config():
@@ -2180,6 +2241,7 @@ def create_razorpay_order():
         conn = sqlite3.connect(DB_PATH)
         conn.row_factory = sqlite3.Row
         cursor = conn.cursor()
+        cust_phone = _resolve_registered_phone(cursor, user_id, username, cust_phone)
 
         # Idempotency guard: avoid duplicate PAYMENT_PENDING orders on double click
         if idempotency_key:
@@ -2320,74 +2382,203 @@ def _notify_and_record_paid_otp(order_obj):
     return notif
 
 @app.route("/api/orders/<order_id>/send-otp", methods=["POST"])
-def send_order_paid_otp(order_id):
-    """Allow Admin/Student to trigger SMS/WhatsApp OTP delivery or retrieve official pre-filled links for a PAID order."""
+@app.route("/api/orders/<order_id>/resend-otp", methods=["POST"])
+def resend_order_paid_otp(order_id):
+    """Securely resend or generate a fresh 4-digit delivery OTP with cooldown & resend limits (only for verified PAID orders)."""
     try:
+        data = request.get_json(silent=True) or {}
+        req_user_id = str(data.get("userId") or data.get("user_id") or "").strip()
+
         conn = sqlite3.connect(DB_PATH)
         conn.row_factory = sqlite3.Row
         cur = conn.cursor()
         cur.execute("SELECT * FROM live_orders WHERE id = ?", (order_id,))
         row = cur.fetchone()
-        conn.close()
         if not row:
+            conn.close()
             return jsonify({"status": "error", "error": "Order not found"}), 404
-        ord_obj = _format_order_row(dict(row))
-        if str(ord_obj.get("paymentStatus") or "").upper() != "PAID" or not ord_obj.get("paymentOtp"):
-            return jsonify({"status": "error", "error": "OTP is only issued for verified PAID orders"}), 400
+
+        row_dict = dict(row)
+        if str(row_dict.get("payment_status") or "").upper() != "PAID":
+            conn.close()
+            return jsonify({"status": "error", "error": "OTP is only issued after payment is verified successfully."}), 400
+        if str(row_dict.get("status") or "").strip().lower() == "delivered":
+            conn.close()
+            return jsonify({"status": "error", "error": "Order is already Delivered."}), 400
+
+        resend_count = int(row_dict.get("otp_resend_count") or 0)
+        if resend_count >= OTP_MAX_RESENDS:
+            conn.close()
+            return jsonify({
+                "status": "error",
+                "code": "OTP_RESEND_LIMIT",
+                "error": f"Maximum OTP resend limit ({OTP_MAX_RESENDS}) reached for this order.",
+                "resends_remaining": 0
+            }), 429
+
+        now_ms = int(datetime.now().timestamp() * 1000)
+        last_sent = int(row_dict.get("otp_last_sent_at") or 0)
+        elapsed_ms = now_ms - last_sent
+        if last_sent > 0 and elapsed_ms < OTP_RESEND_COOLDOWN_MS:
+            wait_sec = max(1, (OTP_RESEND_COOLDOWN_MS - elapsed_ms + 999) // 1000)
+            conn.close()
+            return jsonify({
+                "status": "error",
+                "code": "OTP_COOLDOWN",
+                "retry_after_seconds": wait_sec,
+                "error": f"Please wait {wait_sec}s before resending OTP."
+            }), 429
+
+        new_otp = f"{1000 + secrets.randbelow(9000)}"
+        new_hash = _hash_delivery_otp(order_id, new_otp)
+        new_exp = now_ms + OTP_EXPIRY_MS
+        new_resend_count = resend_count + 1
+        cust_phone = _resolve_registered_phone(cur, row_dict.get("user_id"), row_dict.get("username"), row_dict.get("customer_phone"))
+
+        cur.execute('''
+            UPDATE live_orders
+            SET payment_otp = ?,
+                otp_hash = ?,
+                otp_expires_at = ?,
+                otp_resend_count = ?,
+                otp_last_sent_at = ?,
+                otp_attempts = 0,
+                customer_phone = ?
+            WHERE id = ?
+        ''', (new_otp, new_hash, new_exp, new_resend_count, now_ms, cust_phone, order_id))
+        conn.commit()
+        cur.execute("SELECT * FROM live_orders WHERE id = ?", (order_id,))
+        updated_row = cur.fetchone()
+        conn.close()
+
+        owner_match = bool(req_user_id and req_user_id == str(row_dict.get("user_id") or ""))
+        ord_obj = _format_order_row(dict(updated_row), include_otp=True)
         notif = _notify_and_record_paid_otp(ord_obj)
-        return jsonify({"status": "success", "payment_otp": ord_obj["paymentOtp"], "otp_notification": notif, "order": ord_obj}), 200
+        if not owner_match and req_user_id:
+            # Admin/staff triggered resend: send SMS/WhatsApp cleanly without revealing digits in response
+            ord_obj["paymentOtp"] = ""
+
+        return jsonify({
+            "status": "success",
+            "payment_otp": ord_obj.get("paymentOtp") or "",
+            "resends_remaining": max(0, OTP_MAX_RESENDS - new_resend_count),
+            "cooldown_seconds": OTP_RESEND_COOLDOWN_MS // 1000,
+            "expires_at": new_exp,
+            "otp_notification": notif,
+            "order": ord_obj
+        }), 200
     except Exception as e:
         return jsonify({"status": "error", "error": str(e)}), 500
 
 @app.route("/api/orders/verify-otp", methods=["POST"])
 def verify_order_payment_by_otp():
-    """Verify at canteen counter using ONLY the payer's 4-digit OTP that payment is already PAID."""
+    """Verify student's 4-digit delivery OTP on server (checks hash, expiry, attempt limit) and mark order Delivered."""
     try:
         data = request.get_json(force=True) or {}
         otp_val = "".join(ch for ch in str(data.get("otp") or "").strip() if ch.isdigit())
         order_id = str(data.get("order_id") or "").strip()
-        if len(otp_val) < 4:
-            return jsonify({"status": "error", "verified": False, "error": "Enter the valid 4-digit Paid OTP received by the customer."}), 400
+        if len(otp_val) != 4:
+            return jsonify({"status": "error", "verified": False, "error": "Invalid OTP. Please try again."}), 400
 
         conn = sqlite3.connect(DB_PATH)
         conn.row_factory = sqlite3.Row
         cur = conn.cursor()
+        now_ms = int(datetime.now().timestamp() * 1000)
+
+        row = None
         if order_id:
-            cur.execute('''
-                SELECT * FROM live_orders
-                WHERE id = ? AND payment_otp = ? AND UPPER(COALESCE(payment_status, '')) = 'PAID'
-                ORDER BY timestamp DESC LIMIT 1
-            ''', (order_id, otp_val))
+            cur.execute(
+                "SELECT * FROM live_orders WHERE id = ? AND UPPER(COALESCE(payment_status, '')) = 'PAID' LIMIT 1",
+                (order_id,)
+            )
+            row = cur.fetchone()
         else:
+            # Lookup active non-delivered PAID orders matching OTP hash in constant time
             cur.execute('''
                 SELECT * FROM live_orders
-                WHERE payment_otp = ? AND UPPER(COALESCE(payment_status, '')) = 'PAID'
-                ORDER BY timestamp DESC LIMIT 1
-            ''', (otp_val,))
-        row = cur.fetchone()
+                WHERE UPPER(COALESCE(payment_status, '')) = 'PAID'
+                  AND LOWER(COALESCE(status, '')) != 'delivered'
+                ORDER BY timestamp DESC LIMIT 100
+            ''')
+            for cand in cur.fetchall():
+                cand_d = dict(cand)
+                cid = cand_d["id"]
+                stored_hash = str(cand_d.get("otp_hash") or "").strip()
+                expected_hash = _hash_delivery_otp(cid, otp_val)
+                if stored_hash:
+                    if hmac.compare_digest(expected_hash, stored_hash):
+                        row = cand
+                        break
+                elif str(cand_d.get("payment_otp") or "").strip() == otp_val:
+                    row = cand
+                    break
+
         if not row:
             conn.close()
             return jsonify({
                 "status": "error",
                 "verified": False,
-                "error": f"Invalid OTP ({otp_val}) — no verified PAID order found with this OTP."
+                "error": "Invalid OTP. Please try again."
             }), 404
 
         row_dict = dict(row)
-        otp_verified_at = row_dict.get("otp_verified_at") or datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        if not row_dict.get("otp_verified_at"):
-            cur.execute("UPDATE live_orders SET otp_verified_at = ? WHERE id = ?", (otp_verified_at, row_dict["id"]))
+        target_id = row_dict["id"]
+        if str(row_dict.get("status") or "").strip().lower() == "delivered":
+            conn.close()
+            return jsonify({"status": "error", "verified": False, "error": "Order is already marked as Delivered."}), 409
+
+        attempts = int(row_dict.get("otp_attempts") or 0)
+        if attempts >= OTP_MAX_ATTEMPTS:
+            conn.close()
+            return jsonify({
+                "status": "error",
+                "verified": False,
+                "error": "Too many invalid OTP attempts. Ask the student to click Resend OTP."
+            }), 429
+
+        expires_at = int(row_dict.get("otp_expires_at") or 0)
+        if expires_at > 0 and now_ms > expires_at:
+            conn.close()
+            return jsonify({
+                "status": "error",
+                "verified": False,
+                "error": "OTP expired. Ask the student to click Resend OTP."
+            }), 410
+
+        stored_hash = str(row_dict.get("otp_hash") or "").strip()
+        expected_hash = _hash_delivery_otp(target_id, otp_val)
+        is_match = hmac.compare_digest(expected_hash, stored_hash) if stored_hash else (str(row_dict.get("payment_otp") or "").strip() == otp_val)
+        if not is_match:
+            cur.execute("UPDATE live_orders SET otp_attempts = COALESCE(otp_attempts, 0) + 1 WHERE id = ?", (target_id,))
             conn.commit()
-            row_dict["otp_verified_at"] = otp_verified_at
+            conn.close()
+            return jsonify({
+                "status": "error",
+                "verified": False,
+                "error": "Invalid OTP. Please try again."
+            }), 400
+
+        otp_verified_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        cur.execute('''
+            UPDATE live_orders
+            SET status = 'Delivered',
+                otp_verified_at = ?,
+                otp_attempts = 0
+            WHERE id = ?
+        ''', (otp_verified_at, target_id))
+        conn.commit()
+        cur.execute("SELECT * FROM live_orders WHERE id = ?", (target_id,))
+        updated_row = cur.fetchone()
         conn.close()
 
-        ord_obj = _format_order_row(row_dict)
+        ord_obj = _format_order_row(dict(updated_row), include_otp=False)
         return jsonify({
             "status": "success",
             "verified": True,
+            "order_status": "Delivered",
             "payment_status": "PAID",
             "otp_verified_at": otp_verified_at,
-            "message": f"Payment verified! {ord_obj['token']} ({ord_obj['customerName']}) already PAID Rs.{ord_obj['total']}.",
+            "message": f"OTP Verified! Order {ord_obj['token']} ({ord_obj['id']}) marked as Delivered.",
             "order": ord_obj
         }), 200
     except Exception as e:
