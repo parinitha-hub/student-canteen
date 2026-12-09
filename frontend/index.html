@@ -79,11 +79,11 @@
           onclick="navigateToSection('kitchen')" style="display:none;">
           <span>👨‍🍳</span> Staff Portal
         </button>
-        <!-- Quick Device Link: Scan QR to open on phones or other laptops -->
+        <!-- Quick Device Link: Login QR to open on phones or other laptops -->
         <button type="button" class="btn-network-qr-btn" id="btn-network-share" onclick="openNetworkShareModal()"
-          title="Open QR ID to scan on phones or other laptops"
+          title="Open Login QR to scan on phones or other laptops"
           style="background:linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border:1.5px solid #93c5fd; color:#1d4ed8; font-size:0.78rem; font-weight:800; padding:6px 11px; border-radius:999px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; flex-shrink:0;">
-          <span>📱</span> <span>QR ID</span>
+          <span>📱</span> <span>Login QR</span>
         </button>
 
         <div id="user-auth-slot">
@@ -2684,12 +2684,12 @@
     </button>
     <button type="button" class="mobile-nav-item" id="mob-nav-share" onclick="openNetworkShareModal()">
       <span class="mob-nav-icon">📱</span>
-      <span class="mob-nav-label">QR ID</span>
+      <span class="mob-nav-label">Login QR</span>
     </button>
   </nav>
 
   <!-- =========================================================================
-       NETWORK SHARE / OPEN ON PHONE MODAL (WITH LIVE QR CODE & IP LINK)
+       LOGIN QR MODAL (OPEN LOGIN PAGE ON PHONES OR OTHER LAPTOPS)
        ========================================================================= -->
   <div id="network-share-modal" class="modal-overlay" role="dialog" aria-modal="true"
     aria-labelledby="share-modal-title" onclick="if(event.target===this) closeNetworkShareModal()">
@@ -2697,7 +2697,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
         <div style="display:flex; align-items:center; gap:8px;">
           <span style="font-size:1.25rem;">📱</span>
-          <h3 id="share-modal-title" style="font-size:1.08rem; font-weight:900; color:var(--text-main); margin:0;">Scan QR to Login</h3>
+          <h3 id="share-modal-title" style="font-size:1.08rem; font-weight:900; color:var(--text-main); margin:0;">Login QR</h3>
         </div>
         <button type="button" class="modal-close-btn" onclick="closeNetworkShareModal()"
           aria-label="Close modal"
@@ -2705,7 +2705,7 @@
       </div>
 
       <p style="font-size:0.82rem; color:var(--text-muted); margin:0 0 14px 0;">
-        Connect to the same Wi-Fi and scan with your phone camera.
+        Connect to the same Wi-Fi and scan to open the Login page on your phone.
       </p>
 
       <!-- Clean QR Code Card -->
@@ -2713,7 +2713,7 @@
         style="background:#ffffff; padding:12px; border-radius:16px; border:1.5px solid #e2e8f0; display:inline-block; margin-bottom:14px; box-shadow:0 6px 20px rgba(15, 23, 42, 0.06);">
         <img id="network-qr-image"
           src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&amp;data=http%3A%2F%2F10.188.231.16%3A5000%2F%3Flogin%3D1"
-          alt="QR code to open Savitha Canteen on phone"
+          alt="Login QR code for Savitha Canteen"
           onerror="if(!this.dataset.fb){this.dataset.fb='1';var u=document.getElementById('network-share-url-text')?.textContent||'http://10.188.231.16:5000/?login=1';this.src='https://quickchart.io/qr?size=200&text='+encodeURIComponent(u);}"
           style="width:164px; height:164px; display:block; border-radius:10px;">
       </div>
@@ -2736,7 +2736,7 @@
       </div>
 
       <!-- Subtle Toggle for Custom IP / URL -->
-      <div style="margin-bottom:12px;">
+      <div style="margin-bottom:4px;">
         <button type="button"
           onclick="var w=document.getElementById('network-custom-url-wrap'); w.style.display = w.style.display==='none' ? 'flex' : 'none';"
           style="background:none; border:none; padding:2px 6px; font-size:0.74rem; font-weight:700; color:#64748b; cursor:pointer;">
@@ -2751,21 +2751,6 @@
             Update
           </button>
         </div>
-      </div>
-
-      <!-- Install as Mobile App (PWA) -->
-      <button type="button" id="btn-pwa-install" class="btn-calc" onclick="triggerPWAInstall()"
-        style="width:100%; padding:10px; border-radius:12px; background:linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%); font-size:0.86rem;">
-        <span>📲</span> Install Savitha Canteen App
-      </button>
-
-      <!-- Phone & Laptop Install Guide (shown when needed) -->
-      <div id="pwa-phone-install-guide"
-        style="display:none; margin-top:10px; background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:12px; padding:10px; text-align:left; font-size:0.75rem; color:#334155; line-height:1.45;">
-        <div style="font-weight:900; color:#0f172a; margin-bottom:4px;">📲 How to Install App:</div>
-        <div style="margin-bottom:3px;"><strong>• Laptop:</strong> Click <strong>Install App (⊞ / ⊕)</strong> in address bar or <strong>Menu → Apps → Install</strong>.</div>
-        <div style="margin-bottom:3px;"><strong>• Android:</strong> Tap <strong>⋮ → Add to home screen → Install</strong>.</div>
-        <div><strong>• iPhone:</strong> Tap <strong>Share (⬆️) → Add to Home Screen → Add</strong>.</div>
       </div>
     </div>
   </div>

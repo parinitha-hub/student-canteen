@@ -6193,19 +6193,6 @@ function openNetworkShareModal() {
   const modal = document.getElementById("network-share-modal");
   if (!modal) return;
   refreshNetworkShareQR();
-  const guide = document.getElementById("pwa-phone-install-guide");
-  const btn = document.getElementById("btn-pwa-install");
-  const isLocalHost = window.location && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
-  const isHttps = window.location && window.location.protocol === "https:";
-  if (guide) {
-    // Show install guide immediately if browser hasn't offered a 1-click prompt (e.g. phone over LAN HTTP)
-    guide.style.display = (!deferredInstallPrompt && (!isLocalHost && !isHttps)) ? "block" : "none";
-  }
-  if (btn) {
-    btn.innerHTML = deferredInstallPrompt
-      ? `<span>📲</span> Install Savitha Canteen App Now (1-Click)`
-      : `<span>📲</span> Install Savitha Canteen App on Device`;
-  }
   modal.classList.add("show");
   const box = modal.querySelector(".modal-box");
   if (box) box.scrollTop = 0;
@@ -7382,7 +7369,7 @@ function updateMobileBottomNavForContext(mode, activeStaffTab = "orders") {
       </button>
       <button type="button" class="mobile-nav-item" id="mob-nav-share" onclick="openNetworkShareModal()">
         <span class="mob-nav-icon">📱</span>
-        <span class="mob-nav-label">QR ID</span>
+        <span class="mob-nav-label">Login QR</span>
       </button>
     `;
     return;
@@ -7412,7 +7399,7 @@ function updateMobileBottomNavForContext(mode, activeStaffTab = "orders") {
       </button>
       <button type="button" class="mobile-nav-item" id="mob-nav-share" onclick="openNetworkShareModal()">
         <span class="mob-nav-icon">📱</span>
-        <span class="mob-nav-label">QR ID</span>
+        <span class="mob-nav-label">Login QR</span>
       </button>
     `;
     if (typeof updateMyOrdersCount === "function") updateMyOrdersCount();
