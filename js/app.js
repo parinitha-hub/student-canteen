@@ -1450,11 +1450,12 @@ function executeApplyCoupon(code) {
     }
   }
 
-  // Daily Cooldown Check: Don't give coupons on every order!
+  // Daily Cooldown Check (isolated per logged-in user)
   const todayStr = new Date().toDateString();
+  const couponStoreKey = (currentUser && currentUser.id) ? `savitha_used_coupons_${currentUser.id}` : "savitha_used_coupons_guest";
   let usedCoupons = {};
   try {
-    usedCoupons = JSON.parse(localStorage.getItem("savitha_used_coupons") || "{}");
+    usedCoupons = JSON.parse(localStorage.getItem(couponStoreKey) || "{}");
   } catch (e) {}
   if (code !== "FREE10" && usedCoupons[code] && usedCoupons[code] === todayStr) {
     const msg = `⚠️ Coupon '${code}' has already been redeemed today! Promotional coupons are limited to 1 per student per day.`;
@@ -1746,6 +1747,26 @@ function getUserWallet() {
   };
   saveUserWallet(defaultWallet);
   return defaultWallet;
+}
+
+async function syncUserWalletFromBackend(user) {
+  if (!user || !user.id || !isBackendConnected) return;
+  try {
+    const res = await fetch(`${API_BASE}/api/wallet?user_id=${encodeURIComponent(user.id)}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && data.status === "success" && typeof data.balance === "number") {
+      const walletObj = {
+        balance: Number(data.balance),
+        validUntil: data.valid_until || "2026-12-31",
+        tier: data.meal_subsidy_tier || "Campus Meal Plan",
+        transactions: Array.isArray(data.transactions) ? data.transactions : []
+      };
+      if (currentUser && currentUser.id === user.id) {
+        saveUserWallet(walletObj);
+      }
+    }
+  } catch (e) {}
 }
 
 function saveUserWallet(wallet) {
@@ -2130,15 +2151,17 @@ function finalizeOrderAfterVerification(confirmedOrder, usedCoupon) {
 
   if (usedCoupon) {
     try {
-      const used = JSON.parse(localStorage.getItem("savitha_used_coupons") || "{}");
+      const couponStoreKey = (currentUser && currentUser.id) ? `savitha_used_coupons_${currentUser.id}` : "savitha_used_coupons_guest";
+      const used = JSON.parse(localStorage.getItem(couponStoreKey) || "{}");
       used[usedCoupon] = new Date().toDateString();
-      localStorage.setItem("savitha_used_coupons", JSON.stringify(used));
+      localStorage.setItem(couponStoreKey, JSON.stringify(used));
     } catch (e) {}
   }
 
   if (Math.random() < 0.25 && usedCoupon !== "SAVITHA30") {
     try {
-      localStorage.setItem("savitha_pending_lucky_coupon", "SAVITHA30");
+      const luckyKey = (currentUser && currentUser.id) ? `savitha_pending_lucky_coupon_${currentUser.id}` : "savitha_pending_lucky_coupon_guest";
+      localStorage.setItem(luckyKey, "SAVITHA30");
       showToast("🍀 Lucky Order Bonus! You won a ₹30 campus coupon (SAVITHA30) for a future meal!", "success");
     } catch (e) {}
   }
@@ -3630,26 +3653,112 @@ function findAccount(identifier) {
   return accounts.find(a => a.username.toUpperCase() === u || a.name.toUpperCase() === u || a.id.toUpperCase() === u) || null;
 }
 
+function getSavedDeviceProfiles() {
+  try {
+    const raw = localStorage.getItem("savitha_saved_profiles");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (e) {}
+  return [];
+}
+
+function saveDeviceProfileSummary(acc) {
+  if (!acc || !acc.id || acc.role === "worker") return;
+  try {
+    const profiles = getSavedDeviceProfiles().filter(p => p.id !== acc.id && p.phone !== acc.phone);
+    profiles.unshift({
+      id: acc.id,
+      name: acc.name || "Student",
+      phone: acc.phone || "",
+      username: acc.username || "",
+      year: acc.year || acc.sem || "Campus",
+      role: acc.role || "student"
+    });
+    localStorage.setItem("savitha_saved_profiles", JSON.stringify(profiles.slice(0, 6)));
+  } catch (e) {}
+}
+
+function renderSavedDeviceAccounts() {
+  const box = document.getElementById("saved-device-accounts");
+  if (!box) return;
+  const profiles = getSavedDeviceProfiles();
+  if (!profiles.length) {
+    box.style.display = "none";
+    box.innerHTML = "";
+    return;
+  }
+  box.style.display = "block";
+  box.innerHTML = `
+    <div style="font-size:0.75rem; font-weight:800; color:var(--text-muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.03em;">
+      Quick Switch Saved Accounts on This Device
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+      ${profiles.map(p => {
+        const idVal = escapeHtml(p.phone || p.username || p.id);
+        return `
+          <button type="button" onclick="selectSavedProfileForSignIn('${idVal}')"
+            style="display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:999px; border:1px solid #c7d2fe; background:#eef2ff; color:#3730a3; font-size:0.76rem; font-weight:800; cursor:pointer;">
+            <span>👤</span>
+            <span>${escapeHtml(p.name)}</span>
+            <span style="opacity:0.72; font-weight:600;">(${escapeHtml(p.phone || p.username || "")})</span>
+          </button>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+function selectSavedProfileForSignIn(identifierVal) {
+  switchStudentAuthMode("signin");
+  const idInp = document.getElementById("login-student-phone");
+  const pwdInp = document.getElementById("login-student-password");
+  if (idInp) idInp.value = identifierVal || "";
+  if (pwdInp) {
+    pwdInp.value = "";
+    pwdInp.focus();
+  }
+}
+
 function switchStudentAuthMode(mode) {
   const formSignIn = document.getElementById("student-signin-form");
   const formRegister = document.getElementById("student-register-form");
+  const tabSignIn = document.getElementById("tab-stu-signin");
+  const tabReg = document.getElementById("tab-stu-register");
 
   if (mode === "register") {
     if (formSignIn) formSignIn.style.display = "none";
     if (formRegister) formRegister.style.display = "block";
-    const userInp = document.getElementById("register-student-username");
-    if (userInp) userInp.focus();
+    if (tabSignIn) {
+      tabSignIn.style.background = "transparent";
+      tabSignIn.style.color = "var(--text-muted)";
+    }
+    if (tabReg) {
+      tabReg.style.background = "#16a34a";
+      tabReg.style.color = "#fff";
+    }
+    const nameInp = document.getElementById("register-student-name");
+    if (nameInp) nameInp.focus();
   } else {
     if (formSignIn) formSignIn.style.display = "block";
     if (formRegister) formRegister.style.display = "none";
-    const userInp = document.getElementById("login-student-username");
-    if (userInp) userInp.focus();
+    if (tabSignIn) {
+      tabSignIn.style.background = "#4f46e5";
+      tabSignIn.style.color = "#fff";
+    }
+    if (tabReg) {
+      tabReg.style.background = "transparent";
+      tabReg.style.color = "var(--text-muted)";
+    }
+    const idInp = document.getElementById("login-student-phone");
+    if (idInp) idInp.focus();
   }
 }
 
 function fillDemoStudent(username, password) {
   switchStudentAuthMode("signin");
-  const userInp = document.getElementById("login-student-username");
+  const userInp = document.getElementById("login-student-phone");
   const passInp = document.getElementById("login-student-password");
   if (userInp) userInp.value = username;
   if (passInp) passInp.value = password;
@@ -3675,7 +3784,7 @@ function loadUserData(user) {
     cart = {};
   }
 
-  // Load user's private orders
+  // Load user's private orders only (never inherit another account's localStorage orders)
   try {
     const userOrdersRaw = localStorage.getItem(`savitha_my_orders_${user.id}`);
     myOrders = userOrdersRaw ? JSON.parse(userOrdersRaw) : [];
@@ -3683,8 +3792,7 @@ function loadUserData(user) {
     myOrders = [];
   }
 
-  // Strictly synchronize matching orders from liveOrders using isOrderForUser
-  if (Array.isArray(liveOrders)) {
+  if (user.role === "worker" && Array.isArray(liveOrders)) {
     const matching = liveOrders.filter(o => isOrderForUser(o, user));
     matching.forEach(ord => {
       if (!myOrders.some(m => m.id === ord.id)) {
@@ -3693,45 +3801,48 @@ function loadUserData(user) {
     });
   }
 
-  // Also query backend for this user's phone if available
-  if (isBackendConnected && user.phone) {
-    const cleanPhone = String(user.phone).replace(/\D/g, '').slice(-10);
-    if (cleanPhone.length === 10) {
-      fetch(`${API_BASE}/api/orders?phone=${cleanPhone}`)
-        .then(res => res.ok ? res.json() : null)
-        .then(data => {
-          if (data && Array.isArray(data.orders)) {
-            let changed = false;
-            data.orders.forEach(backendOrder => {
-              if (isOrderForUser(backendOrder, user)) {
-                const existing = myOrders.find(m => m.id === backendOrder.id);
-                if (!existing) {
-                  myOrders.unshift(backendOrder);
-                  changed = true;
-                } else if (existing.status !== backendOrder.status) {
-                  const wasCooking = existing.status === "Cooking";
-                  Object.assign(existing, backendOrder);
-                  if (wasCooking && String(backendOrder.status || "").toLowerCase().includes("ready")) {
-                    notifyOrderReady(existing);
-                  }
-                  changed = true;
+  // Hydrate this user's own orders and wallet from SQLite backend
+  syncUserWalletFromBackend(user);
+  if (isBackendConnected && (user.id || user.phone)) {
+    const cleanPhone = String(user.phone || "").replace(/\D/g, '').slice(-10);
+    const qp = new URLSearchParams();
+    if (user.id) qp.set("user_id", user.id);
+    if (cleanPhone.length === 10) qp.set("phone", cleanPhone);
+    fetch(`${API_BASE}/api/orders?${qp.toString()}`)
+      .then(res => res.ok ? res.json() : null)
+      .then(data => {
+        if (data && Array.isArray(data.orders) && currentUser && currentUser.id === user.id) {
+          let changed = false;
+          data.orders.forEach(backendOrder => {
+            if (isOrderForUser(backendOrder, user)) {
+              const existing = myOrders.find(m => m.id === backendOrder.id);
+              if (!existing) {
+                myOrders.unshift(backendOrder);
+                changed = true;
+              } else if (existing.status !== backendOrder.status || existing.otpVerifiedAt !== backendOrder.otpVerifiedAt) {
+                const wasCooking = existing.status === "Cooking";
+                Object.assign(existing, backendOrder);
+                if (wasCooking && String(backendOrder.status || "").toLowerCase().includes("ready")) {
+                  notifyOrderReady(existing);
                 }
+                changed = true;
               }
-            });
-            if (changed) {
-              saveUserData();
-              updateMyOrdersCount();
-              renderMyOrdersList();
             }
+          });
+          if (changed) {
+            saveUserData();
+            updateMyOrdersCount();
+            renderMyOrdersList();
           }
-        }).catch(() => {});
-    }
+        }
+      }).catch(() => {});
   }
 
   lastPlacedOrder = myOrders.length > 0 ? myOrders[0] : null;
 
   updateCartBar();
   updateMyOrdersCount();
+  updateWalletHeaderPill();
   renderLoyaltyStampCard();
   renderMyOrdersList();
 }
@@ -3744,83 +3855,64 @@ function saveUserData() {
   } catch (e) {}
 }
 
-function loginUser(userAccount) {
-  // Clear any active cart and orders from previous session in memory
+function loginUser(userAccount, backendWallet = null) {
+  // Clear any previous user's in-memory session & unverified checkouts cleanly
   cart = {};
   myOrders = [];
   lastPlacedOrder = null;
   activeCoupon = null;
+  if (typeof pendingSandboxCheckout !== "undefined") pendingSandboxCheckout = null;
+  if (typeof stopCheckoutGatewayPoller === "function") stopCheckoutGatewayPoller();
 
   currentUser = userAccount;
   try {
     localStorage.setItem("savitha_user", JSON.stringify(currentUser));
   } catch (e) {}
+  saveDeviceProfileSummary(userAccount);
+
+  if (backendWallet && typeof backendWallet.balance === "number") {
+    saveUserWallet({
+      balance: Number(backendWallet.balance),
+      validUntil: backendWallet.validUntil || "2026-12-31",
+      tier: backendWallet.tier || "Campus Meal Plan",
+      transactions: Array.isArray(backendWallet.transactions) ? backendWallet.transactions : []
+    });
+  }
 
   // Load user's isolated data store
   loadUserData(currentUser);
 
-  renderUserAuthSlot();
-  applyRoleVisibility();
-
   if (currentUser.role === "worker") {
     performSwitchMode("manager");
   } else {
+    liveOrders = [];
     performSwitchMode("order");
     renderDishes();
   }
+
+  renderUserAuthSlot();
+  applyRoleVisibility();
 }
 
 function handleStudentSignIn(e) {
-  if (e) {
-    try { e.preventDefault(); } catch (err) {}
-    try { e.stopPropagation(); } catch (err) {}
-  }
-  const userInp = document.getElementById("login-student-username");
-  const passInp = document.getElementById("login-student-password");
-  const username = userInp ? userInp.value.trim() : "";
-  const password = passInp ? passInp.value.trim() : "";
-
-  if (!username) {
-    showToast("⚠️ Please enter your Student ID or Username!", "warning");
-    if (userInp) userInp.focus();
-    return false;
-  }
-  if (!password) {
-    showToast("⚠️ Please enter your account password!", "warning");
-    if (passInp) passInp.focus();
-    return false;
-  }
-
-  const account = findAccount(username);
-  if (!account || account.password !== password) {
-    showToast("❌ Invalid Student ID or password! Please check credentials or register.", "warning");
-    if (passInp) {
-      passInp.style.borderColor = "#ef4444";
-      setTimeout(() => { if (passInp) passInp.style.borderColor = ""; }, 2500);
-    }
-    return false;
-  }
-
-  loginUser(account);
-  showToast(`Welcome back! Logged in as Student (${account.username}).`, "success");
-  return false;
+  return handlePortalStudentLogin(e);
 }
 
-function handleStudentRegister(e) {
+async function handleStudentRegister(e) {
   if (e) {
     try { e.preventDefault(); } catch (err) {}
     try { e.stopPropagation(); } catch (err) {}
   }
   const nameInp = document.getElementById("register-student-name");
-  const userInp = document.getElementById("register-student-username");
-  const yearInp = document.getElementById("register-student-year");
   const phoneInp = document.getElementById("register-student-phone");
+  const yearInp = document.getElementById("register-student-year");
   const passInp = document.getElementById("register-student-password");
+  const submitBtn = document.getElementById("btn-register-student-submit");
 
   const name = nameInp ? nameInp.value.trim() : "";
-  const username = userInp ? userInp.value.trim().toUpperCase() : "";
-  const year = yearInp ? yearInp.value : "1st Year";
-  const phone = phoneInp ? phoneInp.value.trim() : "";
+  const rawPhone = phoneInp ? phoneInp.value.trim() : "";
+  const cleanPhone = rawPhone.replace(/\D/g, "").slice(-10);
+  const year = yearInp ? yearInp.value : "Sem 6";
   const password = passInp ? passInp.value.trim() : "";
 
   if (!name) {
@@ -3828,52 +3920,60 @@ function handleStudentRegister(e) {
     if (nameInp) nameInp.focus();
     return false;
   }
-  if (!username) {
-    showToast("⚠️ Please enter a Student ID / Roll No!", "warning");
-    if (userInp) userInp.focus();
+  if (!cleanPhone || cleanPhone.length !== 10) {
+    showToast("⚠️ Please enter a valid 10-digit mobile number!", "warning");
+    if (phoneInp) phoneInp.focus();
     return false;
   }
-  if (!password || password.length < 3) {
-    showToast("⚠️ Password must be at least 3 characters long!", "warning");
+  if (!password || password.length < 4) {
+    showToast("⚠️ Password must be at least 4 characters long!", "warning");
     if (passInp) passInp.focus();
     return false;
   }
 
-  if (findAccount(username)) {
-    showToast(`⚠️ Account with ID '${username}' already exists. Please sign in!`, "warning");
-    switchStudentAuthMode("signin");
-    const uInp = document.getElementById("login-student-username");
-    if (uInp) uInp.value = username;
-    return false;
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Creating account...";
   }
 
-  const newAccount = {
-    id: "usr_" + username.toLowerCase().replace(/[^a-z0-9]/g, ""),
-    username: username,
-    password: password,
-    name: name,
-    year: year,
-    phone: phone,
-    role: "student",
-    created_at: new Date().toISOString()
-  };
-
-  const accounts = getAccounts();
-  accounts.push(newAccount);
-  saveAccounts(accounts);
-
-  // Sync to backend if available
   try {
-    fetch(`${API_BASE}/api/auth/register`, {
+    const res = await fetch(`${API_BASE}/api/auth/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(newAccount)
-    }).catch(() => {});
-  } catch (e) {}
+      body: JSON.stringify({
+        name,
+        phone: cleanPhone,
+        username: cleanPhone,
+        year,
+        password
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.status !== "success" || !data.user) {
+      showToast(`⚠️ ${data.message || "Could not create account."}`, "warning");
+      if (res.status === 409) {
+        switchStudentAuthMode("signin");
+        const loginPhone = document.getElementById("login-student-phone");
+        if (loginPhone) loginPhone.value = cleanPhone;
+      }
+      return false;
+    }
 
-  loginUser(newAccount);
-  showToast(`🎉 Account created successfully! Welcome to Savitha Canteen, ${name}.`, "success");
-  return false;
+    const userObj = Object.assign({}, data.user, {
+      sessionToken: data.session_token || ""
+    });
+    loginUser(userObj, data.wallet || null);
+    showToast(`🎉 Welcome ${userObj.name}! Your personal canteen account is ready.`, "success");
+    return false;
+  } catch (err) {
+    showToast("❌ Server unavailable while creating account.", "error");
+    return false;
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = "<span>✨</span> Create Account &amp; Start Ordering";
+    }
+  }
 }
 
 function openProfileModal() {
@@ -3973,15 +4073,19 @@ function openProfileModal() {
       </div>
     </div>
 
-    <div style="display:flex; gap:10px; margin-top:6px;">
+    <div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">
       ${!isWorker ? `
         <button type="button" class="btn-hero-primary" onclick="closeProfileModal(); openMyOrdersModal();"
-          style="flex:1; padding:10px; font-size:0.86rem; border-radius:10px; justify-content:center;">
-          📦 View My Orders (${totalOrders})
+          style="flex:1; min-width:120px; padding:10px; font-size:0.84rem; border-radius:10px; justify-content:center;">
+          📦 My Orders (${totalOrders})
         </button>
       ` : ''}
-      <button type="button" class="btn-banner-cancel" onclick="logoutUser();"
-        style="flex:1; padding:10px; font-size:0.86rem; background:#fee2e2; border:1.5px solid #fca5a5; color:#dc2626; border-radius:10px; font-weight:800; cursor:pointer; justify-content:center;">
+      <button type="button" onclick="switchUserAccount();"
+        style="flex:1; min-width:110px; padding:10px; font-size:0.84rem; background:#eef2ff; border:1.5px solid #c7d2fe; color:#3730a3; border-radius:10px; font-weight:800; cursor:pointer;">
+        🔄 Switch Account
+      </button>
+      <button type="button" class="btn-banner-cancel" onclick="closeProfileModal(); logoutUser();"
+        style="flex:1; min-width:95px; padding:10px; font-size:0.84rem; background:#fee2e2; border:1.5px solid #fca5a5; color:#dc2626; border-radius:10px; font-weight:800; cursor:pointer; justify-content:center;">
         Sign Out
       </button>
     </div>
@@ -4133,7 +4237,7 @@ function renderUserAuthSlot() {
 }
 
 function initUserAuth() {
-  // Check if a saved session exists in localStorage
+  // Restore saved session & isolate per-user state immediately
   try {
     const saved = localStorage.getItem("savitha_user");
     if (saved) {
@@ -4148,6 +4252,10 @@ function initUserAuth() {
 
   renderUserAuthSlot();
   applyRoleVisibility();
+  renderSavedDeviceAccounts();
+  if (currentUser && currentUser.id) {
+    loadUserData(currentUser);
+  }
 
   // If opened from QR scanner (?login=1 or #login), go straight to login (or menu/kitchen if already logged in)
   let wantsLogin = false;
@@ -4179,71 +4287,75 @@ function switchLoginTab(tab) {
 }
 
 function quickDemoStudentLogin() {
-  currentUser = { role: "student", name: "Student User", year: "1st Year", phone: "" };
-  try {
-    localStorage.setItem("savitha_user", JSON.stringify(currentUser));
-  } catch (err) {}
-
-  renderUserAuthSlot();
-  applyRoleVisibility();
-  performSwitchMode("order");
-  renderDishes();
-  showToast("Welcome! Food menu is ready 🍛", "success");
+  switchStudentAuthMode("register");
+  showToast("Create your personal account in 10 seconds to start ordering!", "info");
 }
 
-function handlePortalStudentLogin(e) {
+async function handlePortalStudentLogin(e) {
   if (e) {
     try { e.preventDefault(); } catch (err) {}
     try { e.stopPropagation(); } catch (err) {}
   }
 
-  const nameInput = document.getElementById("login-student-name") || document.getElementById("modal-student-name");
-  const phoneInput = document.getElementById("login-student-phone") || document.getElementById("modal-student-phone");
-  const semInput = document.getElementById("login-student-sem") || document.getElementById("login-student-year") || document.getElementById("modal-student-sem");
+  const idInput = document.getElementById("login-student-phone") || document.getElementById("login-student-username");
+  const passInput = document.getElementById("login-student-password");
+  const submitBtn = document.getElementById("btn-login-student-submit");
 
-  const name = nameInput && nameInput.value.trim() ? nameInput.value.trim() : "";
-  const rawPhone = phoneInput && phoneInput.value.trim() ? phoneInput.value.trim() : "";
-  const cleanPhone = rawPhone.replace(/\D/g, '').slice(-10);
-  const sem = semInput && semInput.value ? semInput.value : "Sem 4 • 2nd Year";
+  const identifier = idInput && idInput.value.trim() ? idInput.value.trim() : "";
+  const password = passInput && passInput.value.trim() ? passInput.value.trim() : "";
 
-  if (!name) {
-    showToast("⚠️ Please enter your Full Name to login!", "warning");
-    if (nameInput) nameInput.focus();
+  if (!identifier) {
+    showToast("⚠️ Enter your Mobile Number or Student ID!", "warning");
+    if (idInput) idInput.focus();
+    return false;
+  }
+  if (!password) {
+    showToast("⚠️ Enter your account password!", "warning");
+    if (passInput) passInput.focus();
     return false;
   }
 
-  if (!cleanPhone || cleanPhone.length !== 10) {
-    showToast("⚠️ Please enter a valid 10-digit mobile number!", "warning");
-    if (phoneInput) phoneInput.focus();
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Signing in...";
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        identifier,
+        password,
+        role: "student"
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.status !== "success" || !data.user) {
+      showToast(`❌ ${data.message || "Invalid mobile number / ID or password."}`, "error");
+      if (passInput) {
+        passInput.style.borderColor = "#ef4444";
+        passInput.focus();
+        setTimeout(() => { if (passInput) passInput.style.borderColor = ""; }, 2500);
+      }
+      return false;
+    }
+
+    const userObj = Object.assign({}, data.user, {
+      sessionToken: data.session_token || ""
+    });
+    loginUser(userObj, data.wallet || null);
+    showToast(`Welcome back, ${userObj.name}! (${userObj.phone || userObj.username})`, "success");
     return false;
+  } catch (err) {
+    showToast("❌ Server unavailable while signing in.", "error");
+    return false;
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = "<span>🎓</span> Sign In &amp; Order";
+    }
   }
-
-  // Create isolated account deterministically tied to student's 10-digit phone
-  const userId = "usr_" + cleanPhone;
-  const username = name.toLowerCase().replace(/[^a-z0-9]/g, "") + "_" + cleanPhone.slice(-4);
-  const account = {
-    id: userId,
-    userId: userId,
-    username: username,
-    name: name,
-    phone: cleanPhone,
-    year: sem,
-    sem: sem,
-    role: "student"
-  };
-
-  const accounts = getAccounts();
-  const existingIdx = accounts.findIndex(a => a.id === userId || (a.phone && a.phone.replace(/\D/g, '').slice(-10) === cleanPhone));
-  if (existingIdx >= 0) {
-    accounts[existingIdx] = { ...accounts[existingIdx], ...account };
-  } else {
-    accounts.push(account);
-  }
-  saveAccounts(accounts);
-
-  loginUser(account);
-  showToast(`Welcome ${account.name}! (${account.sem}) Food menu is ready 🍛`, "success");
-  return false;
 }
 
 function quickPortalStudentLogin() {
@@ -4321,29 +4433,53 @@ function handleGatewayWorkerLogin(e) {
   handlePortalWorkerLogin(e);
 }
 
-function logoutUser() {
+function logoutUser(redirectMode = "about") {
   if (currentUser) {
     saveUserData();
   }
+  const wasWorker = currentUser && currentUser.role === "worker";
   currentUser = null;
   cart = {};
   myOrders = [];
+  if (!wasWorker) {
+    liveOrders = [];
+  }
   activeCoupon = null;
   lastPlacedOrder = null;
+  if (typeof pendingSandboxCheckout !== "undefined") pendingSandboxCheckout = null;
+  if (typeof stopCheckoutGatewayPoller === "function") stopCheckoutGatewayPoller();
+
   try {
     localStorage.removeItem("savitha_user");
     sessionStorage.removeItem("savitha_user");
     localStorage.removeItem("savitha_student_active_order");
     localStorage.removeItem("savitha_my_orders");
+    if (!wasWorker) localStorage.removeItem("savitha_live_orders");
   } catch (e) {}
+
+  closeProfileModal();
+  closeCartModal();
+  closeMyOrdersModal();
+  closeTokenModal();
 
   updateCartBar();
   updateMyOrdersCount();
   renderMyOrdersList();
   renderUserAuthSlot();
   applyRoleVisibility();
-  performSwitchMode("about");
-  showToast("Logged out successfully.", "info");
+  updateWalletHeaderPill();
+  renderSavedDeviceAccounts();
+  performSwitchMode(redirectMode || "about");
+  if (redirectMode !== "login") {
+    showToast("Signed out cleanly. Another user can now log in.", "info");
+  }
+}
+
+function switchUserAccount() {
+  logoutUser("login");
+  switchStudentAuthMode("signin");
+  renderSavedDeviceAccounts();
+  showToast("Select a saved account or create a new login!", "info");
 }
 
 function returnToGateway() {
@@ -4534,16 +4670,20 @@ function performSwitchMode(mode) {
     if (cartBtn) cartBtn.style.display = "none";
     if (floatingBar) floatingBar.classList.remove("show");
 
-    // Clean inputs so name or password is never visible on the login page
-    const nameInput = document.getElementById("login-student-name");
-    if (nameInput) {
-      nameInput.value = "";
-      nameInput.placeholder = "Enter your full name";
-    }
+    // Clean inputs so previous user credentials never remain visible
     const phoneInput = document.getElementById("login-student-phone");
     if (phoneInput) phoneInput.value = "";
+    const stuPwdInput = document.getElementById("login-student-password");
+    if (stuPwdInput) stuPwdInput.value = "";
+    const regName = document.getElementById("register-student-name");
+    if (regName) regName.value = "";
+    const regPhone = document.getElementById("register-student-phone");
+    if (regPhone) regPhone.value = "";
+    const regPwd = document.getElementById("register-student-password");
+    if (regPwd) regPwd.value = "";
     const pwdInput = document.getElementById("login-worker-password");
     if (pwdInput) pwdInput.value = "";
+    renderSavedDeviceAccounts();
 
     // Clear user chip in top nav if on login page
     const slot = document.getElementById("user-auth-slot");
@@ -5063,12 +5203,25 @@ function markManualOrderPaid(orderId) {
 
 async function fetchLiveOrdersFromBackend() {
   if (!isBackendConnected) return;
+  const isWorker = currentUser && currentUser.role === "worker";
+  // Never fetch other people's orders if nobody is signed in
+  if (!currentUser || !currentUser.id) return;
+
   try {
-    const res = await fetch(`${API_BASE}/api/orders`);
+    let url = `${API_BASE}/api/orders`;
+    if (!isWorker) {
+      const qp = new URLSearchParams();
+      qp.set("user_id", currentUser.id);
+      const cleanPhone = String(currentUser.phone || "").replace(/\D/g, "").slice(-10);
+      if (cleanPhone.length === 10) qp.set("phone", cleanPhone);
+      url = `${API_BASE}/api/orders?${qp.toString()}`;
+    }
+
+    const res = await fetch(url);
     if (res.ok) {
       const data = await res.json();
       const orders = Array.isArray(data) ? data : (data.orders || []);
-      if (Array.isArray(orders) && orders.length > 0) {
+      if (Array.isArray(orders)) {
         const existingIds = new Set(liveOrders.map(o => o.id));
         let changed = false;
         let myOrdersChanged = false;
@@ -5076,27 +5229,28 @@ async function fetchLiveOrdersFromBackend() {
           if (!backendOrder.customer && backendOrder.customerName) {
             backendOrder.customer = backendOrder.customerName;
           }
-          if (!existingIds.has(backendOrder.id)) {
-            liveOrders.push(backendOrder);
-            changed = true;
-          } else {
-            const local = liveOrders.find(o => o.id === backendOrder.id);
-            if (local && (local.status !== backendOrder.status || local.otpVerifiedAt !== backendOrder.otpVerifiedAt || (!local.customer && backendOrder.customer))) {
-              const wasCooking = local.status === "Cooking";
-              Object.assign(local, backendOrder);
-              if (wasCooking && String(backendOrder.status || "").toLowerCase().includes("ready") && currentUser && isOrderForUser(local, currentUser)) {
-                notifyOrderReady(local);
-              }
+          if (isWorker) {
+            if (!existingIds.has(backendOrder.id)) {
+              liveOrders.push(backendOrder);
               changed = true;
+            } else {
+              const local = liveOrders.find(o => o.id === backendOrder.id);
+              if (local && (local.status !== backendOrder.status || local.otpVerifiedAt !== backendOrder.otpVerifiedAt || (!local.customer && backendOrder.customer))) {
+                Object.assign(local, backendOrder);
+                changed = true;
+              }
             }
           }
-          // Sync updated status into logged-in user's myOrders so picked-up / delivered orders clear automatically
+          // Sync updated status into logged-in user's isolated myOrders
           if (currentUser && currentUser.id && isOrderForUser(backendOrder, currentUser)) {
             const mOrd = myOrders.find(m => m.id === backendOrder.id || m.token === backendOrder.token);
             if (mOrd) {
               if (mOrd.status !== backendOrder.status || mOrd.otpVerifiedAt !== backendOrder.otpVerifiedAt) {
-                mOrd.status = backendOrder.status;
-                mOrd.otpVerifiedAt = backendOrder.otpVerifiedAt;
+                const wasCooking = String(mOrd.status || "").toLowerCase().includes("cook");
+                Object.assign(mOrd, backendOrder);
+                if (wasCooking && String(backendOrder.status || "").toLowerCase().includes("ready")) {
+                  notifyOrderReady(mOrd);
+                }
                 myOrdersChanged = true;
               }
             } else if (!isOrderDeliveredOrClosed(backendOrder)) {
@@ -5110,7 +5264,7 @@ async function fetchLiveOrdersFromBackend() {
           updateMyOrdersCount();
           renderMyOrdersList();
         }
-        if (changed) {
+        if (isWorker && changed) {
           try { localStorage.setItem("savitha_live_orders", JSON.stringify(liveOrders)); } catch (e) {}
           renderLiveOrders();
           updateLiveOrderBadge();
@@ -7869,6 +8023,10 @@ if (typeof window !== "undefined") {
   window.confirmCheckoutWithSmsOtp = confirmCheckoutWithSmsOtp;
   window.failSwiggySandboxPayment = failSwiggySandboxPayment;
   window.cancelSwiggyCheckoutModal = cancelSwiggyCheckoutModal;
+  window.switchStudentAuthMode = switchStudentAuthMode;
+  window.handleStudentRegister = handleStudentRegister;
+  window.selectSavedProfileForSignIn = selectSavedProfileForSignIn;
+  window.switchUserAccount = switchUserAccount;
 }
 
 if (typeof document !== "undefined") {

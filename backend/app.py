@@ -734,68 +734,160 @@ def analytics():
 
 
 # =========================================================================
-# USER-SPECIFIC AUTHENTICATION API
+# USER-SPECIFIC AUTHENTICATION API (MULTI-USER WITH SALTED PBKDF2 HASHING)
 # =========================================================================
+
+def _hash_user_password(raw_password):
+    """Hash user password using PBKDF2-HMAC-SHA256 with a random 16-byte salt."""
+    salt = secrets.token_hex(16)
+    digest = hashlib.pbkdf2_hmac(
+        "sha256",
+        str(raw_password).encode("utf-8"),
+        salt.encode("utf-8"),
+        100000
+    ).hex()
+    return f"pbkdf2:{salt}:{digest}"
+
+def _verify_user_password(stored_value, candidate_password):
+    """Constant-time verification supporting salted PBKDF2 hashes and legacy plaintext rows."""
+    stored = str(stored_value or "")
+    cand = str(candidate_password or "")
+    if not stored or not cand:
+        return False
+    if stored.startswith("pbkdf2:"):
+        parts = stored.split(":", 2)
+        if len(parts) != 3:
+            return False
+        _, salt, expected_hex = parts
+        actual_hex = hashlib.pbkdf2_hmac(
+            "sha256",
+            cand.encode("utf-8"),
+            salt.encode("utf-8"),
+            100000
+        ).hex()
+        return hmac.compare_digest(actual_hex, expected_hex)
+    return hmac.compare_digest(stored, cand)
+
+def _issue_session_token(user_id, role):
+    """Create a deterministic HMAC-SHA256 session token bound to server secret."""
+    ts = int(datetime.now().timestamp())
+    msg = f"{user_id}:{role}:{ts}".encode("utf-8")
+    sig = hmac.new(_OTP_HMAC_SECRET.encode("utf-8"), msg, hashlib.sha256).hexdigest()[:24]
+    return base64.urlsafe_b64encode(f"{user_id}:{role}:{ts}:{sig}".encode("utf-8")).decode("ascii")
+
+def _get_or_init_user_wallet(conn, user_id, year_str="Campus"):
+    """Fetch user's SQLite wallet balance and transactions, seeding welcome balance once if empty."""
+    cur = conn.cursor()
+    cur.execute("SELECT wallet_balance, wallet_valid_until, meal_subsidy_tier FROM users WHERE id = ?", (user_id,))
+    u = cur.fetchone()
+    tier_default = "Faculty Meal Allowance" if "faculty" in str(year_str or "").lower() else "Campus Meal Plan"
+    bal = int(u["wallet_balance"]) if (u and u["wallet_balance"] is not None) else 1240
+    valid_until = (u["wallet_valid_until"] if (u and u["wallet_valid_until"]) else "2026-12-31")
+    tier = (u["meal_subsidy_tier"] if (u and u["meal_subsidy_tier"]) else tier_default)
+
+    cur.execute("SELECT * FROM wallet_transactions WHERE user_id = ? ORDER BY timestamp DESC LIMIT 25", (user_id,))
+    txs = [dict(r) for r in cur.fetchall()]
+    if not txs and user_id not in ("", "usr_guest", "usr_staff"):
+        now_ms = int(datetime.now().timestamp() * 1000)
+        tx_id = f"tx_welcome_{user_id}"
+        try:
+            cur.execute('''
+                INSERT OR IGNORE INTO wallet_transactions (id, user_id, tx_type, amount, description, token, date, timestamp)
+                VALUES (?, ?, 'credit', ?, 'Semester Meal Credit Allocation', '', 'Active Plan', ?)
+            ''', (tx_id, user_id, bal, now_ms))
+            conn.commit()
+            cur.execute("SELECT * FROM wallet_transactions WHERE user_id = ? ORDER BY timestamp DESC LIMIT 25", (user_id,))
+            txs = [dict(r) for r in cur.fetchall()]
+        except Exception:
+            pass
+    return {"balance": bal, "validUntil": valid_until, "tier": tier, "transactions": txs}
 
 @app.route("/api/auth/register", methods=["POST"])
 def auth_register():
-    """Register a new student account with unique credentials and profile."""
+    """Register a new multi-user account (phone + name + password) with isolated profile & SQLite wallet."""
     try:
         data = request.get_json(force=True) or {}
-        username = str(data.get("username", "")).strip().upper()
-        password = str(data.get("password", "")).strip()
         name = str(data.get("name", "")).strip()
-        year = str(data.get("year", "1st Year")).strip()
-        phone = str(data.get("phone", "")).strip()
+        raw_phone = str(data.get("phone", "")).strip()
+        _, clean10 = _normalize_indian_phone(raw_phone)
+        raw_username = str(data.get("username", "")).strip()
+        username = (raw_username.upper() if raw_username else clean10)
+        password = str(data.get("password", "")).strip()
+        year = str(data.get("year") or data.get("sem") or "1st Year").strip()
         role = "student"
 
-        if not username or not password or not name:
-            return jsonify({"status": "error", "message": "Username, password, and name are required"}), 400
+        if not name:
+            return jsonify({"status": "error", "message": "Full name is required"}), 400
+        if not clean10 and not raw_username:
+            return jsonify({"status": "error", "message": "Valid 10-digit mobile number is required"}), 400
+        if raw_phone and len(clean10) != 10:
+            return jsonify({"status": "error", "message": "Please enter a valid 10-digit mobile number"}), 400
+        if len(password) < 4:
+            return jsonify({"status": "error", "message": "Password must be at least 4 characters"}), 400
 
-        user_id = f"usr_{username.lower()}"
+        safe_key = clean10 if clean10 else "".join(ch for ch in username.lower() if ch.isalnum() or ch in "-_")
+        user_id = f"usr_{safe_key}"
         created_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        pwd_hash = _hash_user_password(password)
+        tier = "Faculty Meal Allowance" if "faculty" in year.lower() else "Campus Meal Plan"
 
         conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
         cursor = conn.cursor()
-        cursor.execute("SELECT id FROM users WHERE username = ?", (username,))
+        cursor.execute(
+            "SELECT id FROM users WHERE UPPER(username) = UPPER(?) OR (phone != '' AND (phone = ? OR phone LIKE ?)) OR id = ?",
+            (username, clean10, f"%{clean10}" if clean10 else "__none__", user_id)
+        )
         if cursor.fetchone():
             conn.close()
-            return jsonify({"status": "error", "message": f"Account with Student ID '{username}' already exists. Please sign in."}), 409
+            return jsonify({
+                "status": "error",
+                "message": "An account with this mobile number / ID already exists. Please Sign In instead."
+            }), 409
 
         cursor.execute('''
-            INSERT INTO users (id, username, password, name, year, phone, role, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        ''', (user_id, username, password, name, year, phone, role, created_at))
+            INSERT INTO users (id, username, password, name, year, phone, role, wallet_balance, wallet_valid_until, meal_subsidy_tier, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 1240, '2026-12-31', ?, ?)
+        ''', (user_id, username, pwd_hash, name, year, clean10 or raw_phone, role, tier, created_at))
         conn.commit()
+        wallet_obj = _get_or_init_user_wallet(conn, user_id, year)
         conn.close()
 
         user_obj = {
             "id": user_id,
+            "userId": user_id,
             "username": username,
             "name": name,
             "year": year,
-            "phone": phone,
+            "sem": year,
+            "phone": clean10 or raw_phone,
             "role": role,
             "created_at": created_at
         }
-        return jsonify({"status": "success", "message": "Account created successfully", "user": user_obj}), 201
+        return jsonify({
+            "status": "success",
+            "message": "Account created successfully",
+            "user": user_obj,
+            "wallet": wallet_obj,
+            "session_token": _issue_session_token(user_id, role)
+        }), 201
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
 
 @app.route("/api/auth/login", methods=["POST"])
 def auth_login():
-    """Authenticate user with username and password, returning their isolated profile."""
+    """Authenticate user by 10-digit mobile number or Student ID + password, returning isolated profile & wallet."""
     try:
         data = request.get_json(force=True) or {}
-        username = str(data.get("username", "")).strip()
+        identifier = str(data.get("identifier") or data.get("phone") or data.get("username") or "").strip()
         password = str(data.get("password", "")).strip()
         role = str(data.get("role", "student")).strip()
 
-        if not username or not password:
-            return jsonify({"status": "error", "message": "Username and password are required"}), 400
+        if not identifier or not password:
+            return jsonify({"status": "error", "message": "Mobile number (or ID) and password are required"}), 400
 
         # Kitchen Staff verification
-        if role == "worker" or username.lower() in ["staff", "chef"]:
+        if role == "worker" or identifier.lower() in ["staff", "chef"]:
             if password == "savi123" or password == "canteen123":
                 return jsonify({
                     "status": "success",
@@ -806,24 +898,51 @@ def auth_login():
                         "year": "Campus Dining",
                         "phone": "9876543200",
                         "role": "worker"
-                    }
+                    },
+                    "session_token": _issue_session_token("usr_staff", "worker")
                 })
             return jsonify({"status": "error", "message": "Incorrect kitchen staff password"}), 401
 
-        # Student verification
+        _, clean10 = _normalize_indian_phone(identifier)
         conn = sqlite3.connect(DB_PATH)
         conn.row_factory = sqlite3.Row
         cursor = conn.cursor()
-        cursor.execute("SELECT * FROM users WHERE UPPER(username) = UPPER(?) AND password = ?", (username, password))
+        if len(clean10) == 10:
+            cursor.execute(
+                "SELECT * FROM users WHERE (phone = ? OR phone LIKE ? OR UPPER(username) = UPPER(?)) LIMIT 1",
+                (clean10, f"%{clean10}", identifier)
+            )
+        else:
+            cursor.execute(
+                "SELECT * FROM users WHERE UPPER(username) = UPPER(?) LIMIT 1",
+                (identifier,)
+            )
         row = cursor.fetchone()
-        conn.close()
+        if not row or not _verify_user_password(row["password"], password):
+            conn.close()
+            return jsonify({"status": "error", "message": "Invalid mobile number / ID or password."}), 401
 
-        if not row:
-            return jsonify({"status": "error", "message": "Invalid Student ID or password. Please check your credentials."}), 401
+        # Upgrade any legacy plaintext password hash seamlessly on successful login
+        if not str(row["password"] or "").startswith("pbkdf2:"):
+            try:
+                cursor.execute("UPDATE users SET password = ? WHERE id = ?", (_hash_user_password(password), row["id"]))
+                conn.commit()
+            except Exception:
+                pass
 
         user_dict = dict(row)
         user_dict.pop("password", None)
-        return jsonify({"status": "success", "user": user_dict})
+        user_dict["userId"] = user_dict.get("id")
+        user_dict["sem"] = user_dict.get("year") or "Campus"
+        wallet_obj = _get_or_init_user_wallet(conn, user_dict["id"], user_dict.get("year"))
+        conn.close()
+
+        return jsonify({
+            "status": "success",
+            "user": user_dict,
+            "wallet": wallet_obj,
+            "session_token": _issue_session_token(user_dict["id"], user_dict.get("role") or "student")
+        })
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
 
@@ -918,13 +1037,14 @@ def get_live_orders():
         cursor = conn.cursor()
 
         if clean_phone or (user_id and user_id not in ["", "usr_guest", "guest"]):
+            clean10 = clean_phone[-10:] if len(clean_phone) >= 10 else clean_phone
             cursor.execute(f'''
                 SELECT * FROM live_orders 
                 WHERE ((user_id IS NOT NULL AND user_id != '' AND user_id = ?) 
-                   OR (customer_phone IS NOT NULL AND customer_phone != '' AND customer_phone LIKE ?))
+                   OR (? != '' AND customer_phone IS NOT NULL AND customer_phone != '' AND (customer_phone = ? OR customer_phone LIKE ?)))
                   AND {exclude_clause}
                 ORDER BY timestamp DESC
-            ''', (user_id or "", f"%{clean_phone}%" if clean_phone else "__none__"))
+            ''', (user_id or "", clean10, clean10, f"%{clean10}" if len(clean10) == 10 else "__exact_only__"))
         else:
             cursor.execute(f"SELECT * FROM live_orders WHERE {exclude_clause} ORDER BY timestamp DESC")
 

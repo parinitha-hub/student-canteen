@@ -521,43 +521,93 @@
           </button>
         </div>
 
-        <!-- Student Login Panel with User-Specific Account Support -->
-        <!-- Student Login Panel with Direct Name & Phone Access -->
+        <!-- Student Login Panel (Swiggy/Zomato Multi-User Sign In + Create Account) -->
         <div id="login-panel-student" class="login-panel">
 
-          <!-- OFFICIAL STUDENT CANTEEN LOGIN FORM -->
+          <!-- Sub-Tabs: Sign In vs Create Account -->
+          <div style="display:flex; gap:6px; background:#f8fafc; border:1px solid var(--border); padding:4px; border-radius:10px; margin-bottom:14px;">
+            <button type="button" id="tab-stu-signin" onclick="switchStudentAuthMode('signin')"
+              style="flex:1; padding:8px 10px; border:none; border-radius:8px; font-size:0.84rem; font-weight:800; cursor:pointer; background:#4f46e5; color:#fff; transition:all 0.2s;">
+              🔓 Sign In
+            </button>
+            <button type="button" id="tab-stu-register" onclick="switchStudentAuthMode('register')"
+              style="flex:1; padding:8px 10px; border:none; border-radius:8px; font-size:0.84rem; font-weight:800; cursor:pointer; background:transparent; color:var(--text-muted); transition:all 0.2s;">
+              ✨ Create Account
+            </button>
+          </div>
+
+          <!-- SIGN IN FORM (Mobile Number / Student ID + Password) -->
           <form id="student-signin-form" onsubmit="handlePortalStudentLogin(event); return false;" novalidate
             class="simple-login-form">
 
-            <div class="simple-input-group" style="margin-bottom:14px; text-align:left;">
-              <label for="login-student-name" class="simple-label"
-                style="display:block; font-size:0.86rem; font-weight:700; margin-bottom:5px; color:var(--text-main);">
-                Student Full Name
-              </label>
-              <input type="text" id="login-student-name" class="simple-input"
-                placeholder="Enter your full name (e.g. Rahul Sharma)" autocomplete="name" required
-                style="width:100%; padding:11px 14px; border:1.5px solid var(--border); border-radius:10px; font-size:0.92rem; outline:none;"
-                onkeydown="if(event.key==='Enter'){handlePortalStudentLogin(event); return false;}">
-            </div>
-
-            <div class="simple-input-group" style="margin-bottom:14px; text-align:left;">
+            <div class="simple-input-group" style="margin-bottom:12px; text-align:left;">
               <label for="login-student-phone" class="simple-label"
-                style="display:block; font-size:0.86rem; font-weight:700; margin-bottom:5px; color:var(--text-main);">
-                Mobile Phone Number
+                style="display:block; font-size:0.84rem; font-weight:700; margin-bottom:5px; color:var(--text-main);">
+                Mobile Number or Student ID
               </label>
-              <input type="tel" inputmode="tel" id="login-student-phone" class="simple-input" placeholder="10-digit mobile number"
-                maxlength="16" required autocomplete="tel"
+              <input type="text" id="login-student-phone" class="simple-input"
+                placeholder="10-digit mobile number or Student ID" autocomplete="username" required
                 style="width:100%; padding:11px 14px; border:1.5px solid var(--border); border-radius:10px; font-size:0.92rem; outline:none;"
                 onkeydown="if(event.key==='Enter'){handlePortalStudentLogin(event); return false;}">
             </div>
 
-            <div class="simple-input-group" style="margin-bottom:18px; text-align:left;">
-              <label for="login-student-sem" class="simple-label"
-                style="display:block; font-size:0.86rem; font-weight:700; margin-bottom:5px; color:var(--text-main);">
+            <div class="simple-input-group" style="margin-bottom:16px; text-align:left;">
+              <label for="login-student-password" class="simple-label"
+                style="display:block; font-size:0.84rem; font-weight:700; margin-bottom:5px; color:var(--text-main);">
+                Password
+              </label>
+              <input type="password" id="login-student-password" class="simple-input"
+                placeholder="Enter your password" autocomplete="current-password" required
+                style="width:100%; padding:11px 14px; border:1.5px solid var(--border); border-radius:10px; font-size:0.92rem; outline:none;"
+                onkeydown="if(event.key==='Enter'){handlePortalStudentLogin(event); return false;}">
+            </div>
+
+            <button type="button" class="btn-simple-submit btn-student-submit" id="btn-login-student-submit"
+              onclick="handlePortalStudentLogin(event)"
+              style="width:100%; padding:13px; font-size:0.98rem; font-weight:800; background:linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); color:#ffffff; border:none; border-radius:12px; cursor:pointer; box-shadow:0 4px 14px rgba(79, 70, 229, 0.3); display:flex; align-items:center; justify-content:center; gap:8px;">
+              <span>🎓</span> Sign In &amp; Order
+            </button>
+
+            <div style="text-align:center; margin-top:10px; font-size:0.8rem; color:var(--text-muted);">
+              New to Savitha Canteen?
+              <button type="button" onclick="switchStudentAuthMode('register')"
+                style="background:none; border:none; color:#4f46e5; font-weight:800; cursor:pointer; text-decoration:underline; padding:0;">
+                Create separate account
+              </button>
+            </div>
+          </form>
+
+          <!-- CREATE ACCOUNT FORM (Separate Personal Login per Person) -->
+          <form id="student-register-form" onsubmit="handleStudentRegister(event); return false;" novalidate
+            class="simple-login-form" style="display:none;">
+
+            <div class="simple-input-group" style="margin-bottom:11px; text-align:left;">
+              <label for="register-student-name" class="simple-label"
+                style="display:block; font-size:0.83rem; font-weight:700; margin-bottom:4px; color:var(--text-main);">
+                Full Name
+              </label>
+              <input type="text" id="register-student-name" class="simple-input"
+                placeholder="Enter your full name (e.g. Rahul Sharma)" autocomplete="name" required
+                style="width:100%; padding:10px 13px; border:1.5px solid var(--border); border-radius:10px; font-size:0.9rem; outline:none;">
+            </div>
+
+            <div class="simple-input-group" style="margin-bottom:11px; text-align:left;">
+              <label for="register-student-phone" class="simple-label"
+                style="display:block; font-size:0.83rem; font-weight:700; margin-bottom:4px; color:var(--text-main);">
+                Mobile Number (used as login ID)
+              </label>
+              <input type="tel" inputmode="tel" id="register-student-phone" class="simple-input"
+                placeholder="10-digit mobile number" maxlength="14" autocomplete="tel" required
+                style="width:100%; padding:10px 13px; border:1.5px solid var(--border); border-radius:10px; font-size:0.9rem; outline:none;">
+            </div>
+
+            <div class="simple-input-group" style="margin-bottom:11px; text-align:left;">
+              <label for="register-student-year" class="simple-label"
+                style="display:block; font-size:0.83rem; font-weight:700; margin-bottom:4px; color:var(--text-main);">
                 Semester / Department
               </label>
-              <select id="login-student-sem" class="simple-select"
-                style="width:100%; padding:11px 14px; border:1.5px solid var(--border); border-radius:10px; font-size:0.9rem; outline:none; background:#ffffff;">
+              <select id="register-student-year" class="simple-select"
+                style="width:100%; padding:10px 13px; border:1.5px solid var(--border); border-radius:10px; font-size:0.88rem; outline:none; background:#ffffff;">
                 <option value="Sem 1">Semester 1 (1st Year)</option>
                 <option value="Sem 2">Semester 2 (1st Year)</option>
                 <option value="Sem 3">Semester 3 (2nd Year)</option>
@@ -570,21 +620,33 @@
               </select>
             </div>
 
-            <button type="button" class="btn-simple-submit btn-student-submit" id="btn-login-student-submit"
-              onclick="handlePortalStudentLogin(event)"
-              style="width:100%; padding:13px; font-size:1rem; font-weight:800; background:linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); color:#ffffff; border:none; border-radius:12px; cursor:pointer; box-shadow:0 4px 14px rgba(79, 70, 229, 0.3); display:flex; align-items:center; justify-content:center; gap:8px;">
-              <span>🎓</span> Enter Canteen &amp; Order
-            </button>
-
-            <div
-              style="text-align:center; margin-top:14px; font-size:0.82rem; color:var(--text-muted); line-height:1.4;">
-              🔒 <strong>Private &amp; Secure:</strong> Login simply with your Name and Phone. All orders and tokens are
-              isolated to your account.
+            <div class="simple-input-group" style="margin-bottom:15px; text-align:left;">
+              <label for="register-student-password" class="simple-label"
+                style="display:block; font-size:0.83rem; font-weight:700; margin-bottom:4px; color:var(--text-main);">
+                Create Password (min 4 chars)
+              </label>
+              <input type="password" id="register-student-password" class="simple-input"
+                placeholder="Choose a private password" autocomplete="new-password" required
+                style="width:100%; padding:10px 13px; border:1.5px solid var(--border); border-radius:10px; font-size:0.9rem; outline:none;"
+                onkeydown="if(event.key==='Enter'){handleStudentRegister(event); return false;}">
             </div>
+
+            <button type="button" class="btn-simple-submit btn-student-submit" id="btn-register-student-submit"
+              onclick="handleStudentRegister(event)"
+              style="width:100%; padding:13px; font-size:0.96rem; font-weight:800; background:linear-gradient(135deg, #16a34a 0%, #15803d 100%); color:#ffffff; border:none; border-radius:12px; cursor:pointer; box-shadow:0 4px 14px rgba(22, 163, 74, 0.28); display:flex; align-items:center; justify-content:center; gap:8px;">
+              <span>✨</span> Create Account &amp; Start Ordering
+            </button>
           </form>
 
+          <!-- Saved Device Accounts Quick-Switch (like Swiggy/Zomato) -->
+          <div id="saved-device-accounts" style="display:none; margin-top:14px; padding-top:12px; border-top:1px dashed var(--border); text-align:left;"></div>
+
+          <div style="text-align:center; margin-top:12px; font-size:0.79rem; color:var(--text-muted); line-height:1.4;">
+            🔒 <strong>Separate Personal Accounts:</strong> Each person's cart, wallet, OTPs &amp; orders are kept strictly private.
+          </div>
+
           <div class="login-card-footer"
-            style="text-align:center; margin-top:18px; border-top:1px solid var(--border); padding-top:14px;">
+            style="text-align:center; margin-top:14px; border-top:1px solid var(--border); padding-top:12px;">
             <button type="button" class="btn-guest-link" onclick="navigateToSection('about')"
               style="background:transparent; border:none; color:var(--text-muted); font-size:0.84rem; cursor:pointer;">
               <span>←</span> Back to About Website
