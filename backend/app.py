@@ -3034,6 +3034,13 @@ def verify_order_payment_by_otp():
         row_dict = dict(row)
         if int(row_dict.get("gateway_verified") or 0) != 1:
             conn.close()
+            if _get_active_gateway_provider() == "unconfigured" or not _is_sms_gateway_configured():
+                return jsonify({
+                    "status": "error",
+                    "verified": False,
+                    "code": "GATEWAY_OR_SMS_NOT_CONFIGURED",
+                    "error": "Online payment gateway & SMS/WhatsApp credentials are not configured in server .env yet."
+                }), 503
             return jsonify({
                 "status": "error",
                 "verified": False,

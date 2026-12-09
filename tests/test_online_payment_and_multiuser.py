@@ -77,7 +77,7 @@ class OnlinePaymentAndMultiUserTests(unittest.TestCase):
             self.assertEqual(chk.status_code, 503)
 
             confirm = self.client.post("/api/payments/confirm-otp", json={"order_id": order_id, "otp": "1234"})
-            self.assertEqual(confirm.status_code, 402)
+            self.assertEqual(confirm.status_code, 503)
 
     def test_phonepe_qr_autopoll_whatsapp_otp_and_user_isolation(self):
         user_a = self._register_student("User Alpha", "9800044556", "alpha123")

@@ -2455,12 +2455,14 @@ function updateSwiggyUpiAppCard() {
   const launchBtn = document.getElementById("sbx-launch-upi-btn");
   const qrImg = document.getElementById("sbx-upi-qr-img");
   const amt = pendingSandboxCheckout ? pendingSandboxCheckout.amount_rupees : 0;
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
 
   if (titleEl) titleEl.textContent = meta.title.replace("{amt}", amt);
   if (launchBtn) {
     launchBtn.textContent = meta.btn;
     launchBtn.style.color = meta.color;
     launchBtn.style.background = "transparent";
+    launchBtn.style.display = isMobile ? "inline-block" : "none";
   }
   if (qrImg && pendingSandboxCheckout) {
     if (pendingSandboxCheckout.qr_image_url) {
@@ -2493,17 +2495,9 @@ function launchSelectedUpiApp(silentDesktop = false) {
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
   if (isMobile) {
     window.location.href = deepUrl;
-    showToast(`📱 Opening ${meta.shortName} for ₹${rupees}... Complete payment to get SMS OTP!`, "info");
-  } else {
-    const a = document.createElement("a");
-    a.href = deepUrl;
-    a.style.display = "none";
-    document.body.appendChild(a);
-    try { a.click(); } catch (e) {}
-    document.body.removeChild(a);
-    if (!silentDesktop) {
-      showToast(`📷 Scan the ₹${rupees} QR with ${meta.shortName} on your phone; OTP is sent via SMS once verified.`, "info");
-    }
+    showToast(`📱 Opening ${meta.shortName} for ₹${rupees}... Complete payment to get OTP!`, "info");
+  } else if (!silentDesktop) {
+    showToast(`📷 Scan the ₹${rupees} QR with ${meta.shortName} on your mobile phone.`, "info");
   }
 }
 
@@ -2521,14 +2515,15 @@ function handleSwiggyPrimaryPayClick() {
 
   updateSwiggyUpiAppCard();
   startSwiggyUpiCountdown(300);
-  launchSelectedUpiApp(true);
-  startCheckoutGatewayPoller();
 
   const meta = UPI_APP_META[selectedSandboxUpiApp] || UPI_APP_META.phonepe;
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
-  if (!isMobile) {
-    showToast(`🟣 Scan the ₹${pendingSandboxCheckout.amount_rupees} QR with ${meta.shortName} on your phone.`, "info");
+  if (isMobile) {
+    launchSelectedUpiApp(true);
+  } else {
+    showToast(`📷 Scan the ₹${pendingSandboxCheckout.amount_rupees} QR with ${meta.shortName} on your mobile.`, "info");
   }
+  startCheckoutGatewayPoller();
 }
 
 function backToSwiggyMethodSelect() {
@@ -2824,6 +2819,7 @@ async function requestOrResendCheckoutOtp() {
     }
 
     pendingSandboxCheckout.gateway_verified = true;
+    stopCheckoutGatewayPoller();
     const tokenEl = document.getElementById("sbx-order-token-tag");
     if (tokenEl) tokenEl.textContent = "OTP Sent";
     if (otpStatusNote) {
