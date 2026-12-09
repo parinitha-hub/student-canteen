@@ -3653,74 +3653,6 @@ function findAccount(identifier) {
   return accounts.find(a => a.username.toUpperCase() === u || a.name.toUpperCase() === u || a.id.toUpperCase() === u) || null;
 }
 
-function getSavedDeviceProfiles() {
-  try {
-    const raw = localStorage.getItem("savitha_saved_profiles");
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed;
-    }
-  } catch (e) {}
-  return [];
-}
-
-function saveDeviceProfileSummary(acc) {
-  if (!acc || !acc.id || acc.role === "worker") return;
-  try {
-    const profiles = getSavedDeviceProfiles().filter(p => p.id !== acc.id && p.phone !== acc.phone);
-    profiles.unshift({
-      id: acc.id,
-      name: acc.name || "Student",
-      phone: acc.phone || "",
-      username: acc.username || "",
-      year: acc.year || acc.sem || "Campus",
-      role: acc.role || "student"
-    });
-    localStorage.setItem("savitha_saved_profiles", JSON.stringify(profiles.slice(0, 6)));
-  } catch (e) {}
-}
-
-function renderSavedDeviceAccounts() {
-  const box = document.getElementById("saved-device-accounts");
-  if (!box) return;
-  const profiles = getSavedDeviceProfiles();
-  if (!profiles.length) {
-    box.style.display = "none";
-    box.innerHTML = "";
-    return;
-  }
-  box.style.display = "block";
-  box.innerHTML = `
-    <div style="font-size:0.75rem; font-weight:800; color:var(--text-muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.03em;">
-      Quick Switch Saved Accounts on This Device
-    </div>
-    <div style="display:flex; flex-wrap:wrap; gap:6px;">
-      ${profiles.map(p => {
-        const idVal = escapeHtml(p.phone || p.username || p.id);
-        return `
-          <button type="button" onclick="selectSavedProfileForSignIn('${idVal}')"
-            style="display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:999px; border:1px solid #c7d2fe; background:#eef2ff; color:#3730a3; font-size:0.76rem; font-weight:800; cursor:pointer;">
-            <span>👤</span>
-            <span>${escapeHtml(p.name)}</span>
-            <span style="opacity:0.72; font-weight:600;">(${escapeHtml(p.phone || p.username || "")})</span>
-          </button>
-        `;
-      }).join("")}
-    </div>
-  `;
-}
-
-function selectSavedProfileForSignIn(identifierVal) {
-  switchStudentAuthMode("signin");
-  const idInp = document.getElementById("login-student-phone");
-  const pwdInp = document.getElementById("login-student-password");
-  if (idInp) idInp.value = identifierVal || "";
-  if (pwdInp) {
-    pwdInp.value = "";
-    pwdInp.focus();
-  }
-}
-
 function switchStudentAuthMode(mode) {
   const formSignIn = document.getElementById("student-signin-form");
   const formRegister = document.getElementById("student-register-form");
@@ -3867,8 +3799,8 @@ function loginUser(userAccount, backendWallet = null) {
   currentUser = userAccount;
   try {
     localStorage.setItem("savitha_user", JSON.stringify(currentUser));
+    localStorage.removeItem("savitha_saved_profiles");
   } catch (e) {}
-  saveDeviceProfileSummary(userAccount);
 
   if (backendWallet && typeof backendWallet.balance === "number") {
     saveUserWallet({
@@ -3971,7 +3903,7 @@ async function handleStudentRegister(e) {
   } finally {
     if (submitBtn) {
       submitBtn.disabled = false;
-      submitBtn.innerHTML = "<span>✨</span> Create Account &amp; Start Ordering";
+      submitBtn.textContent = "Create Account";
     }
   }
 }
@@ -4250,9 +4182,11 @@ function initUserAuth() {
     currentUser = null;
   }
 
+  try {
+    localStorage.removeItem("savitha_saved_profiles");
+  } catch (e) {}
   renderUserAuthSlot();
   applyRoleVisibility();
-  renderSavedDeviceAccounts();
   if (currentUser && currentUser.id) {
     loadUserData(currentUser);
   }
@@ -4353,7 +4287,7 @@ async function handlePortalStudentLogin(e) {
   } finally {
     if (submitBtn) {
       submitBtn.disabled = false;
-      submitBtn.innerHTML = "<span>🎓</span> Sign In &amp; Order";
+      submitBtn.textContent = "Sign In";
     }
   }
 }
@@ -4468,18 +4402,16 @@ function logoutUser(redirectMode = "about") {
   renderUserAuthSlot();
   applyRoleVisibility();
   updateWalletHeaderPill();
-  renderSavedDeviceAccounts();
   performSwitchMode(redirectMode || "about");
   if (redirectMode !== "login") {
-    showToast("Signed out cleanly. Another user can now log in.", "info");
+    showToast("Signed out.", "info");
   }
 }
 
 function switchUserAccount() {
   logoutUser("login");
   switchStudentAuthMode("signin");
-  renderSavedDeviceAccounts();
-  showToast("Select a saved account or create a new login!", "info");
+  showToast("Sign in or create an account.", "info");
 }
 
 function returnToGateway() {
@@ -4683,7 +4615,6 @@ function performSwitchMode(mode) {
     if (regPwd) regPwd.value = "";
     const pwdInput = document.getElementById("login-worker-password");
     if (pwdInput) pwdInput.value = "";
-    renderSavedDeviceAccounts();
 
     // Clear user chip in top nav if on login page
     const slot = document.getElementById("user-auth-slot");
@@ -8025,7 +7956,6 @@ if (typeof window !== "undefined") {
   window.cancelSwiggyCheckoutModal = cancelSwiggyCheckoutModal;
   window.switchStudentAuthMode = switchStudentAuthMode;
   window.handleStudentRegister = handleStudentRegister;
-  window.selectSavedProfileForSignIn = selectSavedProfileForSignIn;
   window.switchUserAccount = switchUserAccount;
 }
 
