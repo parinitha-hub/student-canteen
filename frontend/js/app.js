@@ -3894,7 +3894,7 @@ async function handleStudentRegister(e) {
     showToast(`🎉 Welcome ${userObj.name}! Your personal canteen account is ready.`, "success");
     return false;
   } catch (err) {
-    showToast("❌ Server unavailable while creating account.", "error");
+    showToast("❌ Server is not running. Start python run.py (or start.bat) and try again.", "error");
     return false;
   } finally {
     if (submitBtn) {
@@ -4278,7 +4278,7 @@ async function handlePortalStudentLogin(e) {
     showToast(`Welcome back, ${userObj.name}! (${userObj.phone || userObj.username})`, "success");
     return false;
   } catch (err) {
-    showToast("❌ Server unavailable while signing in.", "error");
+    showToast("❌ Server is not running. Start python run.py (or start.bat) and try again.", "error");
     return false;
   } finally {
     if (submitBtn) {
