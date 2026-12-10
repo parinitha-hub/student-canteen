@@ -288,6 +288,62 @@ class OnlinePaymentAndMultiUserTests(unittest.TestCase):
             self.assertEqual(locked.status_code, 429)
             self.assertEqual(locked.get_json()["code"], "OTP_ATTEMPTS_EXCEEDED")
 
+    def test_staff_live_orders_feed_shows_all_student_orders_and_excludes_unpaid(self):
+        user_a = self._register_student("Riya Test", "9811100221", "riya123")
+        user_b = self._register_student("Arjun Test", "9811100222", "arjun123")
+
+        # 1. Student A places Pay at Counter order
+        res_a = self.client.post("/api/orders", json={
+            "id": "ord_live_test_a",
+            "token": "#A-41",
+            "userId": user_a["id"],
+            "username": user_a["username"],
+            "customer": user_a["name"],
+            "customerPhone": user_a["phone"],
+            "items": [{"dishId": "masala_dosa", "name": "Masala Dosa", "qty": 1, "price": 80}],
+            "total": 80,
+            "paymentMethod": "Pay at Counter",
+            "paymentStatus": "Pay at Counter",
+            "status": "Cooking",
+            "timestamp": 1796905000001,
+        })
+        self.assertEqual(res_a.status_code, 201)
+
+        # 2. Student B places Meal Credit order
+        res_b = self.client.post("/api/orders", json={
+            "id": "ord_live_test_b",
+            "token": "#B-42",
+            "userId": user_b["id"],
+            "username": user_b["username"],
+            "customer": user_b["name"],
+            "customerPhone": user_b["phone"],
+            "items": [{"dishId": "veg_biryani", "name": "Veg Biryani", "qty": 1, "price": 110}],
+            "total": 110,
+            "paymentMethod": "Meal Credit",
+            "paymentStatus": "PAID",
+            "status": "Cooking",
+            "timestamp": 1796905000002,
+        })
+        self.assertEqual(res_b.status_code, 201)
+
+        # 3. Unpaid online PAYMENT_PENDING order must stay hidden from Kitchen Staff feed
+        with patch.dict(os.environ, {}, clear=True):
+            res_pending = self.client.post("/api/razorpay/create-order", json={
+                "userId": user_a["id"],
+                "username": user_a["username"],
+                "customerName": user_a["name"],
+                "customerPhone": user_a["phone"],
+                "items": [{"id": "masala_dosa", "name": "Masala Dosa", "qty": 1, "price": 80}],
+            })
+            self.assertEqual(res_pending.status_code, 201)
+            pending_id = res_pending.get_json()["order_id"]
+
+        # Staff GET /api/orders returns ALL confirmed/cooking orders from ALL students, newest first
+        staff_orders = self.client.get("/api/orders").get_json()["orders"]
+        staff_ids = [o["id"] for o in staff_orders]
+        self.assertEqual(staff_ids, ["ord_live_test_b", "ord_live_test_a"])
+        self.assertNotIn(pending_id, staff_ids)
+
 
 if __name__ == "__main__":
     unittest.main()

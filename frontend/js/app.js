@@ -3094,11 +3094,14 @@ async function placeOrderAndGenerateToken() {
   };
 
   try {
-    fetch(`${API_BASE}/api/orders`, {
+    const res = await fetch(`${API_BASE}/api/orders`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(newOrder)
-    }).catch(() => {});
+    });
+    if (res && res.ok) {
+      isBackendConnected = true;
+    }
   } catch (e) {}
 
   finalizeOrderAfterVerification(newOrder, usedCoupon);
@@ -4119,7 +4122,7 @@ function toggleStaffLoginForm() {
 }
 
 function quickStaffLogin() {
-  currentUser = { role: "worker", name: "Kitchen Staff", username: "staff" };
+  currentUser = { id: "usr_staff", role: "worker", name: "Kitchen Staff", username: "staff", isWorker: true };
   try { localStorage.setItem("savitha_user", JSON.stringify(currentUser)); } catch (e) {}
   renderUserAuthSlot();
   applyRoleVisibility();
@@ -4171,6 +4174,10 @@ function initUserAuth() {
     if (saved) {
       const parsed = JSON.parse(saved);
       if (parsed && parsed.role) {
+        if (parsed.role === "worker" && !parsed.id) {
+          parsed.id = "usr_staff";
+          parsed.isWorker = true;
+        }
         currentUser = parsed;
       }
     }
@@ -4301,7 +4308,7 @@ function handlePortalWorkerLogin(e) {
   const password = passInput ? passInput.value.trim() : "";
 
   if (verifyKitchenPassword(password)) {
-    currentUser = { role: "worker", name: "Kitchen Staff", username: "staff" };
+    currentUser = { id: "usr_staff", role: "worker", name: "Kitchen Staff", username: "staff", isWorker: true };
     try {
       localStorage.setItem("savitha_user", JSON.stringify(currentUser));
     } catch (err) {}
@@ -5129,10 +5136,13 @@ function markManualOrderPaid(orderId) {
 }
 
 async function fetchLiveOrdersFromBackend() {
-  if (!isBackendConnected) return;
   const isWorker = currentUser && currentUser.role === "worker";
   // Never fetch other people's orders if nobody is signed in
-  if (!currentUser || !currentUser.id) return;
+  if (!currentUser || (!isWorker && !currentUser.id)) return;
+  if (isWorker && !currentUser.id) {
+    currentUser.id = "usr_staff";
+    currentUser.isWorker = true;
+  }
 
   try {
     let url = `${API_BASE}/api/orders`;
@@ -5146,27 +5156,47 @@ async function fetchLiveOrdersFromBackend() {
 
     const res = await fetch(url);
     if (res.ok) {
+      isBackendConnected = true;
       const data = await res.json();
       const orders = Array.isArray(data) ? data : (data.orders || []);
       if (Array.isArray(orders)) {
-        const existingIds = new Set(liveOrders.map(o => o.id));
-        let changed = false;
+        if (isWorker) {
+          const normalized = orders.map(backendOrder => {
+            if (!backendOrder.customer && backendOrder.customerName) {
+              backendOrder.customer = backendOrder.customerName;
+            }
+            return backendOrder;
+          });
+          const backendIds = new Set(normalized.map(o => o.id));
+          const nowMs = Date.now();
+          // Preserve any brand-new local POS/order created in the last 10s not yet reflected
+          const freshLocalOnly = liveOrders.filter(o =>
+            o && o.id && !backendIds.has(o.id) &&
+            (nowMs - Number(o.timestamp || 0)) < 10000 &&
+            !isOrderDeliveredOrClosed(o)
+          );
+          const merged = [...freshLocalOnly, ...normalized];
+          merged.sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0));
+
+          const prevSig = liveOrders.map(o => `${o.id}:${o.status}:${o.paymentStatus}:${o.otpVerifiedAt || ""}`).join("|");
+          const nextSig = merged.map(o => `${o.id}:${o.status}:${o.paymentStatus}:${o.otpVerifiedAt || ""}`).join("|");
+          liveOrders = merged;
+
+          const container = document.getElementById("live-orders-container");
+          const containerNeedsRender = !!(container && container.innerHTML.includes("No live orders") && merged.some(o => !isOrderDeliveredOrClosed(o)));
+          if (prevSig !== nextSig || containerNeedsRender) {
+            try { localStorage.setItem("savitha_live_orders", JSON.stringify(liveOrders)); } catch (e) {}
+            renderLiveOrders();
+            updateLiveOrderBadge();
+            renderDisplayBoard();
+          }
+          return;
+        }
+
         let myOrdersChanged = false;
         orders.forEach(backendOrder => {
           if (!backendOrder.customer && backendOrder.customerName) {
             backendOrder.customer = backendOrder.customerName;
-          }
-          if (isWorker) {
-            if (!existingIds.has(backendOrder.id)) {
-              liveOrders.push(backendOrder);
-              changed = true;
-            } else {
-              const local = liveOrders.find(o => o.id === backendOrder.id);
-              if (local && (local.status !== backendOrder.status || local.otpVerifiedAt !== backendOrder.otpVerifiedAt || (!local.customer && backendOrder.customer))) {
-                Object.assign(local, backendOrder);
-                changed = true;
-              }
-            }
           }
           // Sync updated status into logged-in user's isolated myOrders
           if (currentUser && currentUser.id && isOrderForUser(backendOrder, currentUser)) {
@@ -5190,12 +5220,6 @@ async function fetchLiveOrdersFromBackend() {
           saveUserData();
           updateMyOrdersCount();
           renderMyOrdersList();
-        }
-        if (isWorker && changed) {
-          try { localStorage.setItem("savitha_live_orders", JSON.stringify(liveOrders)); } catch (e) {}
-          renderLiveOrders();
-          updateLiveOrderBadge();
-          renderDisplayBoard();
         }
       }
     }
@@ -6178,10 +6202,10 @@ if (typeof document !== "undefined" && typeof document.addEventListener === "fun
     if (isBackendConnected) {
       await loadCustomMenuOverrides(true);
       renderDishes();
-      fetchLiveOrdersFromBackend();
-      setInterval(checkServerHealth, 12000);
-      setInterval(fetchLiveOrdersFromBackend, 4000);
     }
+    fetchLiveOrdersFromBackend();
+    setInterval(checkServerHealth, 12000);
+    setInterval(fetchLiveOrdersFromBackend, 4000);
   });
 }
 
