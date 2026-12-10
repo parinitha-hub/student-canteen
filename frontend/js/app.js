@@ -5384,7 +5384,7 @@ function openStudentWhatsApp(orderId) {
   const counterStr = ord.counterNo || "Counter 1";
   const blockStr = ord.blockName || "Savitha Canteen";
 
-  const msg = `Hi ${studentName}, your Savitha Canteen (${blockStr}) order *${ord.token}* (${itemsStr} • ₹${ord.total}) is currently *${statusStr}* at *${counterStr}*.`;
+  const msg = `Hi ${studentName}, your Savitha Canteen (${blockStr}) order *${ord.token}* (${itemsStr} • ₹${ord.total}) is currently *${statusStr}* at *${counterStr}*. Where are you right now? Please share your location or let us know when you're coming to collect!`;
   const waUrl = `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
   window.open(waUrl, "_blank", "noopener,noreferrer");
   showToast(`💬 Opening WhatsApp for ${studentName}...`, "success");
