@@ -1178,10 +1178,10 @@ def cancel_live_order(order_id):
 @app.route("/api/orders/<order_id>/status", methods=["POST"])
 @app.route("/api/orders/<order_id>/ready", methods=["POST"])
 def update_order_status(order_id):
-    """Update order status (e.g. Ready at Counter! or Picked Up)."""
+    """Update order status (e.g. Ready or Picked Up)."""
     try:
-        data = request.get_json(force=True) or {}
-        new_status = data.get("status", "Ready at Counter! ✅")
+        data = request.get_json(silent=True, force=True) or {}
+        new_status = data.get("status") or "Ready"
         conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()
         cursor.execute("UPDATE live_orders SET status = ? WHERE id = ? OR token = ?", (new_status, order_id, order_id))
@@ -1225,14 +1225,32 @@ def rate_order_dish(order_id):
 
 @app.route("/api/orders/clear", methods=["POST"])
 def clear_all_orders():
-    """Clear all active orders."""
+    """Clear active live orders (all, prep, or ready) cleanly."""
     try:
+        data = request.get_json(silent=True, force=True) or {}
+        scope = str(data.get("scope") or "all").strip().lower()
         conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()
-        cursor.execute("DELETE FROM live_orders")
+        if scope == "ready":
+            cursor.execute("UPDATE live_orders SET status = 'Cleared' WHERE LOWER(COALESCE(status, '')) LIKE '%ready%'")
+            affected = cursor.rowcount
+        elif scope in ("prep", "cooking"):
+            cursor.execute(
+                "UPDATE live_orders SET status = 'Cleared' "
+                "WHERE LOWER(COALESCE(status, '')) NOT LIKE '%ready%' "
+                "AND LOWER(COALESCE(status, '')) NOT IN ('picked up', 'delivered', 'cleared', 'cancelled', 'payment_pending', 'payment_cancelled', 'payment_failed')"
+            )
+            affected = cursor.rowcount
+        else:
+            cursor.execute(
+                "UPDATE live_orders SET status = 'Cleared' "
+                "WHERE LOWER(COALESCE(status, '')) NOT IN ('picked up', 'delivered', 'cleared', 'cancelled', 'payment_pending', 'payment_cancelled', 'payment_failed')"
+            )
+            affected = cursor.rowcount
+            cursor.execute("DELETE FROM live_orders WHERE UPPER(COALESCE(status, '')) IN ('PAYMENT_PENDING', 'PAYMENT_CANCELLED', 'PAYMENT_FAILED')")
         conn.commit()
         conn.close()
-        return jsonify({"status": "success", "message": "All live orders cleared"})
+        return jsonify({"status": "success", "scope": scope, "cleared": affected, "message": "Live orders cleared"})
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
 

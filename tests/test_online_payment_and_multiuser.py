@@ -344,6 +344,46 @@ class OnlinePaymentAndMultiUserTests(unittest.TestCase):
         self.assertEqual(staff_ids, ["ord_live_test_b", "ord_live_test_a"])
         self.assertNotIn(pending_id, staff_ids)
 
+    def test_live_order_ready_and_scoped_clear_endpoints(self):
+        user_a = self._register_student("Kiran Test", "9811100331", "kiran123")
+        for oid, tok in [("ord_scope_1", "#A-11"), ("ord_scope_2", "#B-22")]:
+            res = self.client.post("/api/orders", json={
+                "id": oid,
+                "token": tok,
+                "userId": user_a["id"],
+                "username": user_a["username"],
+                "customer": user_a["name"],
+                "customerPhone": user_a["phone"],
+                "items": [{"dishId": "masala_dosa", "name": "Masala Dosa", "qty": 1, "price": 80}],
+                "total": 80,
+                "paymentMethod": "Pay at Counter",
+                "paymentStatus": "Pay at Counter",
+                "status": "Cooking",
+                "timestamp": 1796906000001,
+            })
+            self.assertEqual(res.status_code, 201)
+
+        # Empty POST body to /ready must succeed (200) and mark Ready
+        r_ready = self.client.post("/api/orders/ord_scope_1/ready")
+        self.assertEqual(r_ready.status_code, 200)
+        self.assertEqual(r_ready.get_json()["new_status"], "Ready")
+
+        # Scoped clear on "ready" must clear ONLY ord_scope_1 and leave ord_scope_2 Cooking
+        r_clear_ready = self.client.post("/api/orders/clear", json={"scope": "ready"})
+        self.assertEqual(r_clear_ready.status_code, 200)
+        self.assertEqual(r_clear_ready.get_json()["cleared"], 1)
+
+        orders_map = {o["id"]: o["status"] for o in self.client.get("/api/orders").get_json()["orders"]}
+        self.assertEqual(orders_map["ord_scope_1"], "Cleared")
+        self.assertEqual(orders_map["ord_scope_2"], "Cooking")
+
+        # Empty-body clear defaults to scope="all" and clears remaining Cooking order
+        r_clear_all = self.client.post("/api/orders/clear")
+        self.assertEqual(r_clear_all.status_code, 200)
+        self.assertEqual(r_clear_all.get_json()["cleared"], 1)
+        orders_map2 = {o["id"]: o["status"] for o in self.client.get("/api/orders").get_json()["orders"]}
+        self.assertEqual(orders_map2["ord_scope_2"], "Cleared")
+
 
 if __name__ == "__main__":
     unittest.main()

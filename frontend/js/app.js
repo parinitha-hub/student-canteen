@@ -3231,8 +3231,19 @@ function isOrderDeliveredOrClosed(ord) {
     s.includes("deliver") ||
     s.includes("collect") ||
     s.includes("complet") ||
-    s.includes("cancel")
+    s.includes("cancel") ||
+    s.includes("clear")
   );
+}
+
+function isReadyOrder(ord) {
+  if (!ord || isOrderDeliveredOrClosed(ord)) return false;
+  return String(ord.status || "").toLowerCase().includes("ready");
+}
+
+function isPrepOrder(ord) {
+  if (!ord || isOrderDeliveredOrClosed(ord)) return false;
+  return !isReadyOrder(ord);
 }
 
 function openMyOrdersModal() {
@@ -5183,7 +5194,7 @@ async function fetchLiveOrdersFromBackend() {
           liveOrders = merged;
 
           const container = document.getElementById("live-orders-container");
-          const containerNeedsRender = !!(container && container.innerHTML.includes("No live orders") && merged.some(o => !isOrderDeliveredOrClosed(o)));
+          const containerNeedsRender = !!(container && !container.querySelector(".live-order-card") && merged.some(o => !isOrderDeliveredOrClosed(o)));
           if (prevSig !== nextSig || containerNeedsRender) {
             try { localStorage.setItem("savitha_live_orders", JSON.stringify(liveOrders)); } catch (e) {}
             renderLiveOrders();
@@ -5228,10 +5239,7 @@ async function fetchLiveOrdersFromBackend() {
 
 function updateLiveOrderBadge() {
   const badge = document.getElementById("live-order-badge");
-  const count = liveOrders.filter(o => {
-    const st = String(o.status || "").toLowerCase();
-    return st === "cooking" || st === "confirmed" || st.includes("prepar");
-  }).length;
+  const count = liveOrders.filter(isPrepOrder).length;
   if (badge) {
     badge.textContent = count;
   }
@@ -5239,39 +5247,102 @@ function updateLiveOrderBadge() {
 
 let currentLiveOrderFilter = "all";
 
-function filterLiveOrders(status) {
-  currentLiveOrderFilter = status;
+function syncLiveOrderFilterButtons(activeOrders, prepOrders, readyOrders) {
+  const allBtn = document.getElementById("order-filter-all");
+  const prepBtn = document.getElementById("order-filter-prep");
+  const readyBtn = document.getElementById("order-filter-ready");
+  const mode = currentLiveOrderFilter === "cooking" ? "prep" : currentLiveOrderFilter;
+  if (allBtn) {
+    allBtn.textContent = `All (${activeOrders.length})`;
+    allBtn.classList.toggle("active", mode === "all");
+  }
+  if (prepBtn) {
+    prepBtn.textContent = `⏳ Prep (${prepOrders.length})`;
+    prepBtn.classList.toggle("active", mode === "prep");
+  }
+  if (readyBtn) {
+    readyBtn.textContent = `✅ Ready (${readyOrders.length})`;
+    readyBtn.classList.toggle("active", mode === "ready");
+  }
+}
+
+function filterLiveOrders(status, btn) {
+  currentLiveOrderFilter = status === "cooking" ? "prep" : (status || "all");
+  document.querySelectorAll("#order-filter-all, #order-filter-prep, #order-filter-ready")
+    .forEach(el => el.classList.remove("active"));
+  const targetBtn = btn || document.getElementById(`order-filter-${currentLiveOrderFilter}`);
+  if (targetBtn) targetBtn.classList.add("active");
   renderLiveOrders();
 }
 
-function clearAllLiveOrders() {
-  if (typeof confirm === "function" && !confirm("Clear completed orders from list?")) return;
-  liveOrders = liveOrders.filter(o => o.status === "Cooking");
+async function clearAllLiveOrders() {
+  const scope = currentLiveOrderFilter === "cooking" ? "prep" : (currentLiveOrderFilter || "all");
+  const activeOrders = liveOrders.filter(o => !isOrderDeliveredOrClosed(o));
+  const targetOrders = scope === "ready"
+    ? activeOrders.filter(isReadyOrder)
+    : (scope === "prep" ? activeOrders.filter(isPrepOrder) : activeOrders);
+
+  if (targetOrders.length === 0) {
+    const emptyMsg = scope === "ready"
+      ? "No Ready orders to clear."
+      : (scope === "prep" ? "No Prep orders to clear." : "Live orders feed is already empty.");
+    showToast(emptyMsg, "info");
+    return;
+  }
+
+  const label = scope === "ready" ? "Ready" : (scope === "prep" ? "Prep" : "active");
+  if (typeof confirm === "function" && !confirm(`Clear ${targetOrders.length} ${label} order(s) from the Live Orders Feed?`)) {
+    return;
+  }
+
+  const targetIds = new Set(targetOrders.map(o => o.id));
+  liveOrders.forEach(o => {
+    if (targetIds.has(o.id)) o.status = "Cleared";
+  });
   try { localStorage.setItem("savitha_live_orders", JSON.stringify(liveOrders)); } catch (e) {}
+
   renderLiveOrders();
   updateLiveOrderBadge();
-  showToast("Cleared completed order tickets.", "info");
+  renderDisplayBoard();
+
+  try {
+    await fetch(`${API_BASE}/api/orders/clear`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ scope })
+    });
+  } catch (e) {}
+
+  showToast(`🗑️ Cleared ${targetOrders.length} ${label} order ticket(s).`, "info");
 }
 
 function renderLiveOrders() {
   const container = document.getElementById("live-orders-container");
+
+  // Hide delivered / handed-over / cancelled / cleared / unpaid tickets from active Live Orders queue
+  const activeOrders = liveOrders.filter(o => !isOrderDeliveredOrClosed(o));
+  const prepOrders = activeOrders.filter(isPrepOrder);
+  const readyOrders = activeOrders.filter(isReadyOrder);
+  syncLiveOrderFilterButtons(activeOrders, prepOrders, readyOrders);
+
   if (!container) return;
 
-  // Hide delivered / handed-over / cancelled / unpaid tickets from the active Live Orders queue
-  let orders = liveOrders.filter(o => !isOrderDeliveredOrClosed(o));
+  let orders = activeOrders;
   if (currentLiveOrderFilter === "prep" || currentLiveOrderFilter === "cooking") {
-    orders = orders.filter(o => {
-      const st = String(o.status || "").toLowerCase();
-      return st === "cooking" || st === "confirmed" || st.includes("prepar");
-    });
+    orders = prepOrders;
   } else if (currentLiveOrderFilter === "ready") {
-    orders = orders.filter(o => String(o.status || "").toLowerCase().includes("ready"));
+    orders = readyOrders;
   }
 
   if (orders.length === 0) {
+    const emptyText = currentLiveOrderFilter === "ready"
+      ? "No orders marked Ready yet. Click 'Call Token (Ready)' on a cooking order."
+      : (currentLiveOrderFilter === "prep" || currentLiveOrderFilter === "cooking"
+        ? "No orders currently preparing in the kitchen."
+        : "No live orders in this category.");
     container.innerHTML = `
       <div style="grid-column:1/-1; text-align:center; padding:32px 16px; background:#f8fafc; border-radius:12px; border:1px dashed var(--border);">
-        <p style="color:var(--text-muted); font-size:0.9rem; margin:0;">No live orders in this category.</p>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin:0;">${emptyText}</p>
       </div>
     `;
     return;
@@ -5407,7 +5478,11 @@ function markOrderReady(orderId) {
     }
 
     try {
-      fetch(`${API_BASE}/api/orders/${target.id}/ready`, { method: "POST" }).catch(() => {});
+      fetch(`${API_BASE}/api/orders/${target.id}/ready`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "Ready" })
+      }).catch(() => {});
     } catch (e) {}
 
     renderLiveOrders();
@@ -6348,8 +6423,8 @@ function renderDisplayBoard() {
     blockEl.textContent = `📍 ${selectedCampusBlock} • Counters 1–4`;
   }
 
-  const readyOrders = liveOrders.filter(o => String(o.status || "").toLowerCase().includes("ready") && !String(o.status || "").toLowerCase().includes("picked"));
-  const prepOrders = liveOrders.filter(o => String(o.status || "").toLowerCase().includes("cook") || String(o.status || "").toLowerCase().includes("prep"));
+  const readyOrders = liveOrders.filter(isReadyOrder);
+  const prepOrders = liveOrders.filter(isPrepOrder);
 
   const readyCountEl = document.getElementById("display-ready-count");
   const prepCountEl = document.getElementById("display-prep-count");
