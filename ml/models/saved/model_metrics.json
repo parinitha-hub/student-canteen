@@ -1,124 +1,124 @@
 {
-  "evaluation_date": "2026-12-12 06:54:02",
+  "evaluation_date": "2026-12-12 08:49:24",
   "total_records": 720,
   "train_records": 576,
   "test_records": 144,
   "baseline_model": {
     "model_name": "Linear Regression (Baseline)",
-    "train_mae": 6.46,
-    "test_mae": 4.19,
-    "train_rmse": 9.82,
-    "test_rmse": 5.85,
-    "train_r2": 0.8492,
-    "test_r2": 0.9054
+    "train_mae": 7.49,
+    "test_mae": 4.86,
+    "train_rmse": 11.08,
+    "test_rmse": 7.05,
+    "train_r2": 0.8689,
+    "test_r2": 0.9106
   },
   "best_model": {
     "model_name": "Random Forest Regressor (Improved)",
-    "train_mae": 1.71,
-    "test_mae": 3.44,
-    "train_rmse": 2.51,
-    "test_rmse": 5.09,
-    "train_r2": 0.9901,
-    "test_r2": 0.9284
+    "train_mae": 1.83,
+    "test_mae": 3.75,
+    "train_rmse": 2.83,
+    "test_rmse": 6.48,
+    "train_r2": 0.9915,
+    "test_r2": 0.9246
   },
   "feature_importances": [
     {
-      "feature": "previous_week_sales",
-      "importance": 0.4258
+      "feature": "is_holiday",
+      "importance": 0.575
     },
     {
-      "feature": "is_holiday",
-      "importance": 0.3323
+      "feature": "previous_week_sales",
+      "importance": 0.2659
     },
     {
       "feature": "special_event_College Fest",
-      "importance": 0.1108
-    },
-    {
-      "feature": "previous_day_sales",
-      "importance": 0.0195
-    },
-    {
-      "feature": "weather_Rainy",
-      "importance": 0.0191
+      "importance": 0.0648
     },
     {
       "feature": "food_item_Samosa & Chai",
-      "importance": 0.0173
-    },
-    {
-      "feature": "day_of_week_Friday",
-      "importance": 0.0122
+      "importance": 0.0158
     },
     {
       "feature": "special_event_nan",
-      "importance": 0.0096
+      "importance": 0.0111
     },
     {
-      "feature": "food_item_Chicken Biryani",
-      "importance": 0.0091
+      "feature": "previous_day_sales",
+      "importance": 0.01
+    },
+    {
+      "feature": "food_item_Sandwich",
+      "importance": 0.0095
+    },
+    {
+      "feature": "weather_Rainy",
+      "importance": 0.0093
+    },
+    {
+      "feature": "day_of_week_Friday",
+      "importance": 0.008
     },
     {
       "feature": "special_event_Sports Meet",
-      "importance": 0.0088
+      "importance": 0.0064
+    },
+    {
+      "feature": "food_item_Chicken Biryani",
+      "importance": 0.0062
     },
     {
       "feature": "weather_Sunny",
-      "importance": 0.0068
-    },
-    {
-      "feature": "food_item_Veg Biryani",
-      "importance": 0.0059
+      "importance": 0.0043
     }
   ],
   "item_stats": {
     "Chicken Biryani": {
-      "avg_demand": 61.7,
-      "min_demand": 26,
+      "avg_demand": 53.6,
+      "min_demand": 8,
       "max_demand": 135,
-      "std_demand": 23.3
+      "std_demand": 32.9
     },
     "Chole Bhature": {
-      "avg_demand": 44.0,
-      "min_demand": 21,
+      "avg_demand": 36.4,
+      "min_demand": 5,
       "max_demand": 77,
-      "std_demand": 12.4
+      "std_demand": 21.4
     },
     "Fried Rice": {
-      "avg_demand": 35.6,
-      "min_demand": 12,
+      "avg_demand": 30.7,
+      "min_demand": 3,
       "max_demand": 66,
-      "std_demand": 12.3
+      "std_demand": 18.4
     },
     "Masala Dosa": {
-      "avg_demand": 39.8,
-      "min_demand": 20,
+      "avg_demand": 33.9,
+      "min_demand": 6,
       "max_demand": 71,
-      "std_demand": 12.3
+      "std_demand": 19.6
     },
     "Paneer Thali": {
-      "avg_demand": 32.6,
-      "min_demand": 11,
+      "avg_demand": 29.0,
+      "min_demand": 4,
       "max_demand": 59,
-      "std_demand": 12.9
+      "std_demand": 17.6
     },
     "Samosa & Chai": {
-      "avg_demand": 78.0,
-      "min_demand": 25,
+      "avg_demand": 69.5,
+      "min_demand": 9,
       "max_demand": 197,
-      "std_demand": 34.5
+      "std_demand": 44.5
     },
     "Sandwich": {
-      "avg_demand": 28.1,
-      "min_demand": 10,
+      "avg_demand": 24.1,
+      "min_demand": 3,
       "max_demand": 47,
-      "std_demand": 9.3
+      "std_demand": 14.3
     },
     "Veg Biryani": {
-      "avg_demand": 46.1,
-      "min_demand": 18,
+      "avg_demand": 40.5,
+      "min_demand": 6,
       "max_demand": 99,
-      "std_demand": 18.3
+      "std_demand": 25.1
     }
   },
   "sample_evaluation": [
@@ -129,8 +129,8 @@
       "weather": "Sunny",
       "special_event": "Workshop",
       "actual": 41,
-      "predicted": 38,
-      "error": -3
+      "predicted": 40,
+      "error": -1
     },
     {
       "date": "2026-12-09",
@@ -139,8 +139,8 @@
       "weather": "Sunny",
       "special_event": "Workshop",
       "actual": 90,
-      "predicted": 89,
-      "error": -1
+      "predicted": 90,
+      "error": 0
     },
     {
       "date": "2026-12-09",
@@ -159,8 +159,8 @@
       "weather": "Sunny",
       "special_event": "Workshop",
       "actual": 56,
-      "predicted": 51,
-      "error": -5
+      "predicted": 52,
+      "error": -4
     },
     {
       "date": "2026-12-10",
@@ -179,8 +179,8 @@
       "weather": "Sunny",
       "special_event": NaN,
       "actual": 40,
-      "predicted": 45,
-      "error": 5
+      "predicted": 44,
+      "error": 4
     },
     {
       "date": "2026-12-10",
@@ -189,8 +189,8 @@
       "weather": "Sunny",
       "special_event": NaN,
       "actual": 39,
-      "predicted": 38,
-      "error": -1
+      "predicted": 41,
+      "error": 2
     },
     {
       "date": "2026-12-10",
@@ -209,8 +209,8 @@
       "weather": "Sunny",
       "special_event": NaN,
       "actual": 40,
-      "predicted": 37,
-      "error": -3
+      "predicted": 40,
+      "error": 0
     },
     {
       "date": "2026-12-10",
@@ -229,8 +229,8 @@
       "weather": "Sunny",
       "special_event": NaN,
       "actual": 32,
-      "predicted": 32,
-      "error": 0
+      "predicted": 31,
+      "error": -1
     },
     {
       "date": "2026-12-10",
@@ -249,8 +249,8 @@
       "weather": "Sunny",
       "special_event": "Exam Period",
       "actual": 67,
-      "predicted": 68,
-      "error": 1
+      "predicted": 65,
+      "error": -2
     },
     {
       "date": "2026-12-11",
@@ -259,8 +259,8 @@
       "weather": "Sunny",
       "special_event": "Exam Period",
       "actual": 47,
-      "predicted": 46,
-      "error": -1
+      "predicted": 44,
+      "error": -3
     },
     {
       "date": "2026-12-11",
@@ -269,8 +269,8 @@
       "weather": "Sunny",
       "special_event": "Exam Period",
       "actual": 39,
-      "predicted": 41,
-      "error": 2
+      "predicted": 42,
+      "error": 3
     },
     {
       "date": "2026-12-11",
@@ -279,8 +279,8 @@
       "weather": "Sunny",
       "special_event": "Exam Period",
       "actual": 47,
-      "predicted": 46,
-      "error": -1
+      "predicted": 44,
+      "error": -3
     },
     {
       "date": "2026-12-11",
@@ -289,8 +289,8 @@
       "weather": "Sunny",
       "special_event": "Exam Period",
       "actual": 40,
-      "predicted": 40,
-      "error": 0
+      "predicted": 41,
+      "error": 1
     },
     {
       "date": "2026-12-11",
@@ -299,8 +299,8 @@
       "weather": "Sunny",
       "special_event": "Exam Period",
       "actual": 104,
-      "predicted": 91,
-      "error": -13
+      "predicted": 95,
+      "error": -9
     },
     {
       "date": "2026-12-11",
@@ -319,8 +319,8 @@
       "weather": "Sunny",
       "special_event": "Exam Period",
       "actual": 49,
-      "predicted": 52,
-      "error": 3
+      "predicted": 51,
+      "error": 2
     }
   ],
   "viva_explanation": {

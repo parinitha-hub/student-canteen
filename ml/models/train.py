@@ -79,8 +79,8 @@ def train_and_evaluate(dataset_path=None, output_dir=None):
     # 2. Improved Model: Random Forest Regressor
     print("\n--- Training Improved Model: Random Forest Regressor ---")
     rf_model = RandomForestRegressor(
-        n_estimators=200,
-        max_depth=12,
+        n_estimators=120,
+        max_depth=10,
         min_samples_split=2,
         min_samples_leaf=1,
         random_state=42,
@@ -141,8 +141,8 @@ def train_and_evaluate(dataset_path=None, output_dir=None):
     # Save models and artifacts
     os.makedirs(output_dir, exist_ok=True)
     save_pipeline(preprocessor, os.path.join(output_dir, "preprocessor.pkl"))
-    joblib.dump(rf_model, os.path.join(output_dir, "best_model.pkl"))
-    joblib.dump(baseline_model, os.path.join(output_dir, "baseline_model.pkl"))
+    joblib.dump(rf_model, os.path.join(output_dir, "best_model.pkl"), compress=3)
+    joblib.dump(baseline_model, os.path.join(output_dir, "baseline_model.pkl"), compress=3)
 
     metrics_payload = {
         "evaluation_date": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M:%S"),

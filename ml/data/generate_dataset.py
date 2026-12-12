@@ -18,14 +18,14 @@ def generate_canteen_dataset(output_path=None, num_days=90):
     np.random.seed(42)
 
     food_items = [
-        {"name": "Veg Biryani", "base_demand": 48, "std": 2.5, "rain_mult": 1.22, "cloudy_mult": 1.08, "fest_mult": 1.40, "holiday_mult": 0.55},
-        {"name": "Chicken Biryani", "base_demand": 62, "std": 3.0, "rain_mult": 1.20, "cloudy_mult": 1.07, "fest_mult": 1.50, "holiday_mult": 0.60},
-        {"name": "Masala Dosa", "base_demand": 45, "std": 2.5, "rain_mult": 0.80, "cloudy_mult": 0.93, "fest_mult": 1.25, "holiday_mult": 0.70},
-        {"name": "Paneer Thali", "base_demand": 36, "std": 2.0, "rain_mult": 1.12, "cloudy_mult": 1.06, "fest_mult": 1.22, "holiday_mult": 0.48},
-        {"name": "Chole Bhature", "base_demand": 44, "std": 2.5, "rain_mult": 1.15, "cloudy_mult": 1.06, "fest_mult": 1.32, "holiday_mult": 0.75},
-        {"name": "Samosa & Chai", "base_demand": 75, "std": 3.5, "rain_mult": 1.42, "cloudy_mult": 1.14, "fest_mult": 1.55, "holiday_mult": 0.50},
-        {"name": "Fried Rice", "base_demand": 38, "std": 2.0, "rain_mult": 1.14, "cloudy_mult": 1.06, "fest_mult": 1.28, "holiday_mult": 0.58},
-        {"name": "Sandwich", "base_demand": 32, "std": 2.0, "rain_mult": 0.78, "cloudy_mult": 0.90, "fest_mult": 1.22, "holiday_mult": 0.68},
+        {"name": "Veg Biryani", "base_demand": 48, "std": 2.5, "rain_mult": 1.22, "cloudy_mult": 1.08, "fest_mult": 1.40, "holiday_mult": 0.18},
+        {"name": "Chicken Biryani", "base_demand": 62, "std": 3.0, "rain_mult": 1.20, "cloudy_mult": 1.07, "fest_mult": 1.50, "holiday_mult": 0.20},
+        {"name": "Masala Dosa", "base_demand": 45, "std": 2.5, "rain_mult": 0.80, "cloudy_mult": 0.93, "fest_mult": 1.25, "holiday_mult": 0.22},
+        {"name": "Paneer Thali", "base_demand": 36, "std": 2.0, "rain_mult": 1.12, "cloudy_mult": 1.06, "fest_mult": 1.22, "holiday_mult": 0.16},
+        {"name": "Chole Bhature", "base_demand": 44, "std": 2.5, "rain_mult": 1.15, "cloudy_mult": 1.06, "fest_mult": 1.32, "holiday_mult": 0.20},
+        {"name": "Samosa & Chai", "base_demand": 75, "std": 3.5, "rain_mult": 1.42, "cloudy_mult": 1.14, "fest_mult": 1.55, "holiday_mult": 0.18},
+        {"name": "Fried Rice", "base_demand": 38, "std": 2.0, "rain_mult": 1.14, "cloudy_mult": 1.06, "fest_mult": 1.28, "holiday_mult": 0.18},
+        {"name": "Sandwich", "base_demand": 32, "std": 2.0, "rain_mult": 0.78, "cloudy_mult": 0.90, "fest_mult": 1.22, "holiday_mult": 0.20},
     ]
 
     weather_types = ["Sunny", "Sunny", "Rainy", "Rainy", "Cloudy", "Cloudy"]
@@ -98,9 +98,10 @@ def generate_canteen_dataset(output_path=None, num_days=90):
             else:
                 event_mult = 1.0
 
-            noise = np.random.normal(0, std)
+            noise = np.random.normal(0, std * (0.4 if is_holiday else 1.0))
             expected_quantity = base * day_mult * weather_mult * holiday_mult * event_mult + noise
-            quantity_sold = max(8, int(round(expected_quantity)))
+            min_qty = 3 if is_holiday else 8
+            quantity_sold = max(min_qty, int(round(expected_quantity)))
 
             # History for lag features
             history = item_history[item_name]

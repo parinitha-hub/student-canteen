@@ -555,18 +555,22 @@ def predict():
 
         # Inference
         input_df = pd.DataFrame([input_row])
+        min_pred = 3 if is_holiday == 1 else 8
         predicted_quantity = None
         if preprocessor is not None and best_model is not None:
             try:
                 X_trans = preprocessor.transform(input_df)
                 raw_prediction = float(best_model.predict(X_trans)[0])
-                predicted_quantity = max(8, int(round(raw_prediction)))
+                predicted_quantity = max(min_pred, int(round(raw_prediction)))
             except Exception as e:
                 print(f"Model prediction fallback ({e})")
 
         if predicted_quantity is None:
             # Mathematical fallback if model not loaded or error
-            predicted_quantity = max(8, int(round((prev_day * 0.45) + (prev_week * 0.55))))
+            base_est = (prev_day * 0.45) + (prev_week * 0.55)
+            if is_holiday == 1:
+                base_est *= 0.20
+            predicted_quantity = max(min_pred, int(round(base_est)))
 
         # Recommendation Logic:
         # Buffer between 3% and 8% based on event and weather volatility
@@ -583,7 +587,8 @@ def predict():
             buffer_rate = max(0.03, buffer_rate - 0.02)
             reason_factors.append("Lower footfall on holiday")
 
-        buffer_portions = max(2, int(round(predicted_quantity * buffer_rate)))
+        min_buffer = 1 if input_row["is_holiday"] == 1 else 2
+        buffer_portions = max(min_buffer, int(round(predicted_quantity * buffer_rate)))
         recommended_portions = predicted_quantity + buffer_portions
 
         reason_text = "Standard weekday preparation buffer (+5%)."
@@ -661,7 +666,7 @@ def predict_all():
             elif "Bhature" in itm or "Pav" in itm: pred_qty = 46
 
             if is_holiday == 1:
-                pred_qty = max(12, int(round(pred_qty * 0.62)))
+                pred_qty = max(4, int(round(pred_qty * 0.20)))
             elif special_event in ["College Fest", "Sports Meet"]:
                 pred_qty = int(round(pred_qty * 1.30))
             if weather == "Rainy" and ("Samosa" in itm or "Biryani" in itm):

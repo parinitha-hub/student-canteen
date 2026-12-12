@@ -7,30 +7,30 @@
 const FoodMLClientEngine = (function () {
   const FOOD_ITEMS_META = {
     // Lunch / Dinner
-    "Veg Biryani": { base: 48, std: 3, rainMult: 1.18, festMult: 1.40, holidayMult: 0.55, prepBuffer: 0.05 },
-    "Chicken Biryani": { base: 62, std: 4, rainMult: 1.15, festMult: 1.50, holidayMult: 0.60, prepBuffer: 0.06 },
-    "Masala Dosa": { base: 45, std: 3, rainMult: 0.85, festMult: 1.25, holidayMult: 0.70, prepBuffer: 0.05 },
-    "Idli Vada Combo": { base: 50, std: 3, rainMult: 0.90, festMult: 1.25, holidayMult: 0.70, prepBuffer: 0.05 },
-    "Golden Puri Bhaji": { base: 44, std: 3, rainMult: 1.05, festMult: 1.25, holidayMult: 0.72, prepBuffer: 0.05 },
-    "Paneer Thali": { base: 36, std: 2.5, rainMult: 1.00, festMult: 1.20, holidayMult: 0.48, prepBuffer: 0.05 },
-    "Paneer Butter Masala & Roti": { base: 42, std: 3, rainMult: 1.04, festMult: 1.25, holidayMult: 0.58, prepBuffer: 0.05 },
-    "Chole Bhature": { base: 44, std: 3, rainMult: 1.08, festMult: 1.32, holidayMult: 0.75, prepBuffer: 0.05 },
-    "South Indian Curd Rice": { base: 34, std: 2.5, rainMult: 0.85, festMult: 1.15, holidayMult: 0.65, prepBuffer: 0.05 },
-    "Veg Fried Rice": { base: 38, std: 2.5, rainMult: 1.04, festMult: 1.28, holidayMult: 0.58, prepBuffer: 0.05 },
-    "Egg Fried Rice": { base: 40, std: 3, rainMult: 1.05, festMult: 1.28, holidayMult: 0.60, prepBuffer: 0.05 },
-    "Veg Hakka Noodles": { base: 48, std: 3, rainMult: 1.10, festMult: 1.35, holidayMult: 0.65, prepBuffer: 0.05 },
-    "Chicken Kathi Roll": { base: 46, std: 3, rainMult: 1.08, festMult: 1.35, holidayMult: 0.65, prepBuffer: 0.05 },
-    "Paneer Tikka Kathi Roll": { base: 40, std: 3, rainMult: 1.05, festMult: 1.30, holidayMult: 0.65, prepBuffer: 0.05 },
-    "Mumbai Pav Bhaji": { base: 52, std: 3.5, rainMult: 1.15, festMult: 1.35, holidayMult: 0.68, prepBuffer: 0.05 },
-    "Samosa & Cutting Chai": { base: 75, std: 4.5, rainMult: 1.40, festMult: 1.55, holidayMult: 0.50, prepBuffer: 0.06 },
-    "Crispy Onion Pakoda": { base: 55, std: 3.5, rainMult: 1.40, festMult: 1.38, holidayMult: 0.60, prepBuffer: 0.06 },
-    "Cheese Masala Maggi": { base: 58, std: 3.5, rainMult: 1.30, festMult: 1.40, holidayMult: 0.70, prepBuffer: 0.05 },
-    "Grilled Cheese Sandwich": { base: 32, std: 2, rainMult: 0.88, festMult: 1.22, holidayMult: 0.68, prepBuffer: 0.05 },
-    "Thick Cold Coffee": { base: 42, std: 3, rainMult: 0.78, festMult: 1.38, holidayMult: 0.72, prepBuffer: 0.05 },
-    "Royal Mango Lassi": { base: 30, std: 2, rainMult: 0.75, festMult: 1.32, holidayMult: 0.70, prepBuffer: 0.05 },
-    "Fresh Sparkling Lime Soda": { base: 28, std: 2, rainMult: 0.75, festMult: 1.30, holidayMult: 0.70, prepBuffer: 0.05 },
-    "Hot Gulab Jamun": { base: 60, std: 3.5, rainMult: 1.12, festMult: 1.55, holidayMult: 0.65, prepBuffer: 0.05 },
-    "Brownie with Ice Cream": { base: 32, std: 2, rainMult: 0.85, festMult: 1.35, holidayMult: 0.72, prepBuffer: 0.05 }
+    "Veg Biryani": { base: 48, std: 3, rainMult: 1.18, festMult: 1.40, holidayMult: 0.18, prepBuffer: 0.05 },
+    "Chicken Biryani": { base: 62, std: 4, rainMult: 1.15, festMult: 1.50, holidayMult: 0.20, prepBuffer: 0.06 },
+    "Masala Dosa": { base: 45, std: 3, rainMult: 0.85, festMult: 1.25, holidayMult: 0.22, prepBuffer: 0.05 },
+    "Idli Vada Combo": { base: 50, std: 3, rainMult: 0.90, festMult: 1.25, holidayMult: 0.22, prepBuffer: 0.05 },
+    "Golden Puri Bhaji": { base: 44, std: 3, rainMult: 1.05, festMult: 1.25, holidayMult: 0.22, prepBuffer: 0.05 },
+    "Paneer Thali": { base: 36, std: 2.5, rainMult: 1.00, festMult: 1.20, holidayMult: 0.16, prepBuffer: 0.05 },
+    "Paneer Butter Masala & Roti": { base: 42, std: 3, rainMult: 1.04, festMult: 1.25, holidayMult: 0.18, prepBuffer: 0.05 },
+    "Chole Bhature": { base: 44, std: 3, rainMult: 1.08, festMult: 1.32, holidayMult: 0.20, prepBuffer: 0.05 },
+    "South Indian Curd Rice": { base: 34, std: 2.5, rainMult: 0.85, festMult: 1.15, holidayMult: 0.18, prepBuffer: 0.05 },
+    "Veg Fried Rice": { base: 38, std: 2.5, rainMult: 1.04, festMult: 1.28, holidayMult: 0.18, prepBuffer: 0.05 },
+    "Egg Fried Rice": { base: 40, std: 3, rainMult: 1.05, festMult: 1.28, holidayMult: 0.18, prepBuffer: 0.05 },
+    "Veg Hakka Noodles": { base: 48, std: 3, rainMult: 1.10, festMult: 1.35, holidayMult: 0.20, prepBuffer: 0.05 },
+    "Chicken Kathi Roll": { base: 46, std: 3, rainMult: 1.08, festMult: 1.35, holidayMult: 0.20, prepBuffer: 0.05 },
+    "Paneer Tikka Kathi Roll": { base: 40, std: 3, rainMult: 1.05, festMult: 1.30, holidayMult: 0.20, prepBuffer: 0.05 },
+    "Mumbai Pav Bhaji": { base: 52, std: 3.5, rainMult: 1.15, festMult: 1.35, holidayMult: 0.20, prepBuffer: 0.05 },
+    "Samosa & Cutting Chai": { base: 75, std: 4.5, rainMult: 1.40, festMult: 1.55, holidayMult: 0.18, prepBuffer: 0.06 },
+    "Crispy Onion Pakoda": { base: 55, std: 3.5, rainMult: 1.40, festMult: 1.38, holidayMult: 0.18, prepBuffer: 0.06 },
+    "Cheese Masala Maggi": { base: 58, std: 3.5, rainMult: 1.30, festMult: 1.40, holidayMult: 0.20, prepBuffer: 0.05 },
+    "Grilled Cheese Sandwich": { base: 32, std: 2, rainMult: 0.88, festMult: 1.22, holidayMult: 0.20, prepBuffer: 0.05 },
+    "Thick Cold Coffee": { base: 42, std: 3, rainMult: 0.78, festMult: 1.38, holidayMult: 0.20, prepBuffer: 0.05 },
+    "Royal Mango Lassi": { base: 30, std: 2, rainMult: 0.75, festMult: 1.32, holidayMult: 0.20, prepBuffer: 0.05 },
+    "Fresh Sparkling Lime Soda": { base: 28, std: 2, rainMult: 0.75, festMult: 1.30, holidayMult: 0.20, prepBuffer: 0.05 },
+    "Hot Gulab Jamun": { base: 60, std: 3.5, rainMult: 1.12, festMult: 1.55, holidayMult: 0.18, prepBuffer: 0.05 },
+    "Brownie with Ice Cream": { base: 32, std: 2, rainMult: 0.85, festMult: 1.35, holidayMult: 0.20, prepBuffer: 0.05 }
   };
 
   const DAY_MULTIPLIERS = {
@@ -81,8 +81,9 @@ const FoodMLClientEngine = (function () {
     const historicalMomentum = (prevDay * 0.35) + (prevWeek * 0.65);
 
     // Weighted blend matching feature importances (history 45%, environmental context 55%)
-    let rawPred = (environmentalEstimate * 0.55) + (historicalMomentum * 0.45);
-    const predictedQuantity = Math.max(8, Math.round(rawPred));
+    const effectiveMomentum = isHoliday ? (historicalMomentum * holidayMult) : historicalMomentum;
+    let rawPred = (environmentalEstimate * 0.55) + (effectiveMomentum * 0.45);
+    const predictedQuantity = Math.max(isHoliday ? 3 : 8, Math.round(rawPred));
 
     // 3. Safety Preparation Buffer calculation
     let bufferRate = meta.prepBuffer || 0.05;
@@ -101,7 +102,7 @@ const FoodMLClientEngine = (function () {
       reasons.push("Holiday reduction");
     }
 
-    const bufferPortions = Math.max(2, Math.round(predictedQuantity * bufferRate));
+    const bufferPortions = Math.max(isHoliday ? 1 : 2, Math.round(predictedQuantity * bufferRate));
     const recommendedPortions = predictedQuantity + bufferPortions;
 
     let recommendationReason = `Standard preparation buffer (+${Math.round(bufferRate * 100)}%).`;
