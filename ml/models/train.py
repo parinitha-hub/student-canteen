@@ -79,10 +79,10 @@ def train_and_evaluate(dataset_path=None, output_dir=None):
     # 2. Improved Model: Random Forest Regressor
     print("\n--- Training Improved Model: Random Forest Regressor ---")
     rf_model = RandomForestRegressor(
-        n_estimators=120,
-        max_depth=14,
-        min_samples_split=4,
-        min_samples_leaf=2,
+        n_estimators=200,
+        max_depth=12,
+        min_samples_split=2,
+        min_samples_leaf=1,
         random_state=42,
         n_jobs=-1
     )

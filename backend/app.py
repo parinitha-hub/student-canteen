@@ -560,30 +560,30 @@ def predict():
             try:
                 X_trans = preprocessor.transform(input_df)
                 raw_prediction = float(best_model.predict(X_trans)[0])
-                predicted_quantity = max(10, int(round(raw_prediction)))
+                predicted_quantity = max(8, int(round(raw_prediction)))
             except Exception as e:
                 print(f"Model prediction fallback ({e})")
 
         if predicted_quantity is None:
             # Mathematical fallback if model not loaded or error
-            predicted_quantity = max(10, int(round((prev_day * 0.45) + (prev_week * 0.55))))
+            predicted_quantity = max(8, int(round((prev_day * 0.45) + (prev_week * 0.55))))
 
         # Recommendation Logic:
-        # Buffer between 5% and 8% based on event and weather volatility
+        # Buffer between 3% and 8% based on event and weather volatility
         buffer_rate = 0.05
         reason_factors = []
 
         if input_row["special_event"] in ["College Fest", "Sports Meet"]:
             buffer_rate += 0.03
             reason_factors.append(f"{input_row['special_event']} demand surge")
-        if input_row["weather"] == "Rainy" and input_row["food_item"] in ["Samosa & Chai", "Veg Biryani"]:
+        if input_row["weather"] == "Rainy" and input_row["food_item"] in ["Samosa & Chai", "Samosa & Cutting Chai", "Veg Biryani", "Crispy Onion Pakoda", "Cheese Masala Maggi"]:
             buffer_rate += 0.02
             reason_factors.append("Rainy weather snack demand")
         if input_row["is_holiday"] == 1:
             buffer_rate = max(0.03, buffer_rate - 0.02)
             reason_factors.append("Lower footfall on holiday")
 
-        buffer_portions = max(3, int(round(predicted_quantity * buffer_rate)))
+        buffer_portions = max(2, int(round(predicted_quantity * buffer_rate)))
         recommended_portions = predicted_quantity + buffer_portions
 
         reason_text = "Standard weekday preparation buffer (+5%)."
@@ -652,19 +652,25 @@ def predict_all():
         ]
         results = []
         for itm in items:
-            pred_qty = 150
-            if "Biryani" in itm: pred_qty = 180
-            elif "Chai" in itm or "Samosa" in itm: pred_qty = 220
-            elif "Dosa" in itm or "Idli" in itm: pred_qty = 130
-            elif "Thali" in itm: pred_qty = 110
-            
+            pred_qty = 42
+            if "Chicken Biryani" in itm: pred_qty = 62
+            elif "Biryani" in itm: pred_qty = 48
+            elif "Chai" in itm or "Samosa" in itm: pred_qty = 75
+            elif "Dosa" in itm or "Idli" in itm: pred_qty = 48
+            elif "Thali" in itm: pred_qty = 36
+            elif "Bhature" in itm or "Pav" in itm: pred_qty = 46
+
+            if is_holiday == 1:
+                pred_qty = max(12, int(round(pred_qty * 0.62)))
+            elif special_event in ["College Fest", "Sports Meet"]:
+                pred_qty = int(round(pred_qty * 1.30))
             if weather == "Rainy" and ("Samosa" in itm or "Biryani" in itm):
-                pred_qty = int(pred_qty * 1.25)
-            
+                pred_qty = int(round(pred_qty * 1.20))
+
             results.append({
                 "food_item": itm,
                 "predicted_quantity": pred_qty,
-                "recommended_portions": int(pred_qty * 1.1)
+                "recommended_portions": int(round(pred_qty * 1.05))
             })
         return jsonify({"status": "success", "day": day, "weather": weather, "predictions": results})
     except Exception as e:

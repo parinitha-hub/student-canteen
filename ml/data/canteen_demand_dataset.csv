@@ -1,721 +1,721 @@
 date,day_of_week,weather,is_holiday,special_event,food_item,previous_day_sales,previous_week_sales,quantity_sold
-2026-06-23,Tuesday,Cold,0,College Fest,Veg Biryani,140,140,186
-2026-06-23,Tuesday,Cold,0,College Fest,Chicken Biryani,175,175,239
-2026-06-23,Tuesday,Cold,0,College Fest,Masala Dosa,125,125,149
-2026-06-23,Tuesday,Cold,0,College Fest,Paneer Thali,110,110,134
-2026-06-23,Tuesday,Cold,0,College Fest,Chole Bhature,130,130,158
-2026-06-23,Tuesday,Cold,0,College Fest,Samosa & Chai,220,220,309
-2026-06-23,Tuesday,Cold,0,College Fest,Fried Rice,115,115,152
-2026-06-23,Tuesday,Cold,0,College Fest,Sandwich,95,95,110
-2026-06-24,Wednesday,Sunny,0,None,Veg Biryani,186,186,141
-2026-06-24,Wednesday,Sunny,0,None,Chicken Biryani,239,239,192
-2026-06-24,Wednesday,Sunny,0,None,Masala Dosa,149,149,127
-2026-06-24,Wednesday,Sunny,0,None,Paneer Thali,134,134,111
-2026-06-24,Wednesday,Sunny,0,None,Chole Bhature,158,158,139
-2026-06-24,Wednesday,Sunny,0,None,Samosa & Chai,309,309,197
-2026-06-24,Wednesday,Sunny,0,None,Fried Rice,152,152,104
-2026-06-24,Wednesday,Sunny,0,None,Sandwich,110,110,95
-2026-06-25,Thursday,Cold,0,None,Veg Biryani,141,164,124
-2026-06-25,Thursday,Cold,0,None,Chicken Biryani,192,216,174
-2026-06-25,Thursday,Cold,0,None,Masala Dosa,127,138,112
-2026-06-25,Thursday,Cold,0,None,Paneer Thali,111,122,94
-2026-06-25,Thursday,Cold,0,None,Chole Bhature,139,148,142
-2026-06-25,Thursday,Cold,0,None,Samosa & Chai,197,253,209
-2026-06-25,Thursday,Cold,0,None,Fried Rice,104,128,112
-2026-06-25,Thursday,Cold,0,None,Sandwich,95,102,81
-2026-06-26,Friday,Cloudy,0,None,Veg Biryani,124,150,161
-2026-06-26,Friday,Cloudy,0,None,Chicken Biryani,174,202,212
-2026-06-26,Friday,Cloudy,0,None,Masala Dosa,112,129,138
-2026-06-26,Friday,Cloudy,0,None,Paneer Thali,94,113,135
-2026-06-26,Friday,Cloudy,0,None,Chole Bhature,142,146,149
-2026-06-26,Friday,Cloudy,0,None,Samosa & Chai,209,238,259
-2026-06-26,Friday,Cloudy,0,None,Fried Rice,112,123,132
-2026-06-26,Friday,Cloudy,0,None,Sandwich,81,95,129
-2026-06-27,Saturday,Sunny,1,Sports Meet,Veg Biryani,161,153,97
-2026-06-27,Saturday,Sunny,1,Sports Meet,Chicken Biryani,212,204,114
-2026-06-27,Saturday,Sunny,1,Sports Meet,Masala Dosa,138,132,114
-2026-06-27,Saturday,Sunny,1,Sports Meet,Paneer Thali,135,118,47
-2026-06-27,Saturday,Sunny,1,Sports Meet,Chole Bhature,149,147,127
-2026-06-27,Saturday,Sunny,1,Sports Meet,Samosa & Chai,259,244,105
-2026-06-27,Saturday,Sunny,1,Sports Meet,Fried Rice,132,125,66
-2026-06-27,Saturday,Sunny,1,Sports Meet,Sandwich,129,104,77
-2026-06-28,Sunday,Cloudy,1,None,Veg Biryani,97,142,77
-2026-06-28,Sunday,Cloudy,1,None,Chicken Biryani,114,186,94
-2026-06-28,Sunday,Cloudy,1,None,Masala Dosa,114,128,74
-2026-06-28,Sunday,Cloudy,1,None,Paneer Thali,47,104,39
-2026-06-28,Sunday,Cloudy,1,None,Chole Bhature,127,143,71
-2026-06-28,Sunday,Cloudy,1,None,Samosa & Chai,105,216,86
-2026-06-28,Sunday,Cloudy,1,None,Fried Rice,66,113,51
-2026-06-28,Sunday,Cloudy,1,None,Sandwich,77,98,62
-2026-06-29,Monday,Cloudy,0,Exam Period,Veg Biryani,77,131,121
-2026-06-29,Monday,Cloudy,0,Exam Period,Chicken Biryani,94,171,120
-2026-06-29,Monday,Cloudy,0,Exam Period,Masala Dosa,74,119,108
-2026-06-29,Monday,Cloudy,0,Exam Period,Paneer Thali,39,93,88
-2026-06-29,Monday,Cloudy,0,Exam Period,Chole Bhature,71,131,101
-2026-06-29,Monday,Cloudy,0,Exam Period,Samosa & Chai,86,194,251
-2026-06-29,Monday,Cloudy,0,Exam Period,Fried Rice,51,103,106
-2026-06-29,Monday,Cloudy,0,Exam Period,Sandwich,62,92,111
-2026-06-30,Tuesday,Sunny,0,College Fest,Veg Biryani,121,130,179
-2026-06-30,Tuesday,Sunny,0,College Fest,Chicken Biryani,120,164,249
-2026-06-30,Tuesday,Sunny,0,College Fest,Masala Dosa,108,117,153
-2026-06-30,Tuesday,Sunny,0,College Fest,Paneer Thali,88,93,135
-2026-06-30,Tuesday,Sunny,0,College Fest,Chole Bhature,101,127,164
-2026-06-30,Tuesday,Sunny,0,College Fest,Samosa & Chai,251,202,327
-2026-06-30,Tuesday,Sunny,0,College Fest,Fried Rice,106,103,133
-2026-06-30,Tuesday,Sunny,0,College Fest,Sandwich,111,95,100
-2026-07-01,Wednesday,Sunny,0,None,Veg Biryani,179,129,157
-2026-07-01,Wednesday,Sunny,0,None,Chicken Biryani,249,165,204
-2026-07-01,Wednesday,Sunny,0,None,Masala Dosa,153,118,131
-2026-07-01,Wednesday,Sunny,0,None,Paneer Thali,135,93,125
-2026-07-01,Wednesday,Sunny,0,None,Chole Bhature,164,128,140
-2026-07-01,Wednesday,Sunny,0,None,Samosa & Chai,327,205,219
-2026-07-01,Wednesday,Sunny,0,None,Fried Rice,133,101,124
-2026-07-01,Wednesday,Sunny,0,None,Sandwich,100,94,112
-2026-07-02,Thursday,Cold,0,College Fest,Veg Biryani,157,131,183
-2026-07-02,Thursday,Cold,0,College Fest,Chicken Biryani,204,167,269
-2026-07-02,Thursday,Cold,0,College Fest,Masala Dosa,131,119,119
-2026-07-02,Thursday,Cold,0,College Fest,Paneer Thali,125,95,130
-2026-07-02,Thursday,Cold,0,College Fest,Chole Bhature,140,128,165
-2026-07-02,Thursday,Cold,0,College Fest,Samosa & Chai,219,208,314
-2026-07-02,Thursday,Cold,0,College Fest,Fried Rice,124,103,140
-2026-07-02,Thursday,Cold,0,College Fest,Sandwich,112,96,90
-2026-07-03,Friday,Sunny,0,Sports Meet,Veg Biryani,183,139,207
-2026-07-03,Friday,Sunny,0,Sports Meet,Chicken Biryani,269,180,268
-2026-07-03,Friday,Sunny,0,Sports Meet,Masala Dosa,119,120,202
-2026-07-03,Friday,Sunny,0,Sports Meet,Paneer Thali,130,100,160
-2026-07-03,Friday,Sunny,0,Sports Meet,Chole Bhature,165,131,186
-2026-07-03,Friday,Sunny,0,Sports Meet,Samosa & Chai,314,223,321
-2026-07-03,Friday,Sunny,0,Sports Meet,Fried Rice,140,107,182
-2026-07-03,Friday,Sunny,0,Sports Meet,Sandwich,90,97,145
-2026-07-04,Saturday,Sunny,1,Sports Meet,Veg Biryani,207,146,90
-2026-07-04,Saturday,Sunny,1,Sports Meet,Chicken Biryani,268,188,138
-2026-07-04,Saturday,Sunny,1,Sports Meet,Masala Dosa,202,129,107
-2026-07-04,Saturday,Sunny,1,Sports Meet,Paneer Thali,160,103,67
-2026-07-04,Saturday,Sunny,1,Sports Meet,Chole Bhature,186,136,117
-2026-07-04,Saturday,Sunny,1,Sports Meet,Samosa & Chai,321,232,134
-2026-07-04,Saturday,Sunny,1,Sports Meet,Fried Rice,182,115,76
-2026-07-04,Saturday,Sunny,1,Sports Meet,Sandwich,145,100,64
-2026-07-05,Sunday,Sunny,1,None,Veg Biryani,90,145,72
-2026-07-05,Sunday,Sunny,1,None,Chicken Biryani,138,192,96
-2026-07-05,Sunday,Sunny,1,None,Masala Dosa,107,128,75
-2026-07-05,Sunday,Sunny,1,None,Paneer Thali,67,106,39
-2026-07-05,Sunday,Sunny,1,None,Chole Bhature,117,135,72
-2026-07-05,Sunday,Sunny,1,None,Samosa & Chai,134,236,91
-2026-07-05,Sunday,Sunny,1,None,Fried Rice,76,116,53
-2026-07-05,Sunday,Sunny,1,None,Sandwich,64,98,47
-2026-07-06,Monday,Sunny,0,None,Veg Biryani,72,144,131
-2026-07-06,Monday,Sunny,0,None,Chicken Biryani,96,192,172
-2026-07-06,Monday,Sunny,0,None,Masala Dosa,75,128,138
-2026-07-06,Monday,Sunny,0,None,Paneer Thali,39,106,106
-2026-07-06,Monday,Sunny,0,None,Chole Bhature,72,135,126
-2026-07-06,Monday,Sunny,0,None,Samosa & Chai,91,237,208
-2026-07-06,Monday,Sunny,0,None,Fried Rice,53,116,90
-2026-07-06,Monday,Sunny,0,None,Sandwich,47,96,90
-2026-07-07,Tuesday,Cold,0,None,Veg Biryani,131,146,134
-2026-07-07,Tuesday,Cold,0,None,Chicken Biryani,172,199,203
-2026-07-07,Tuesday,Cold,0,None,Masala Dosa,138,132,117
-2026-07-07,Tuesday,Cold,0,None,Paneer Thali,106,109,107
-2026-07-07,Tuesday,Cold,0,None,Chole Bhature,126,139,123
-2026-07-07,Tuesday,Cold,0,None,Samosa & Chai,208,231,188
-2026-07-07,Tuesday,Cold,0,None,Fried Rice,90,114,121
-2026-07-07,Tuesday,Cold,0,None,Sandwich,90,93,96
-2026-07-08,Wednesday,Rainy,1,None,Veg Biryani,134,139,119
-2026-07-08,Wednesday,Rainy,1,None,Chicken Biryani,203,193,130
-2026-07-08,Wednesday,Rainy,1,None,Masala Dosa,117,127,103
-2026-07-08,Wednesday,Rainy,1,None,Paneer Thali,107,105,45
-2026-07-08,Wednesday,Rainy,1,None,Chole Bhature,123,133,135
-2026-07-08,Wednesday,Rainy,1,None,Samosa & Chai,188,211,227
-2026-07-08,Wednesday,Rainy,1,None,Fried Rice,121,112,70
-2026-07-08,Wednesday,Rainy,1,None,Sandwich,96,92,63
-2026-07-09,Thursday,Sunny,0,Sports Meet,Veg Biryani,119,134,180
-2026-07-09,Thursday,Sunny,0,Sports Meet,Chicken Biryani,130,182,216
-2026-07-09,Thursday,Sunny,0,Sports Meet,Masala Dosa,103,123,144
-2026-07-09,Thursday,Sunny,0,Sports Meet,Paneer Thali,45,93,141
-2026-07-09,Thursday,Sunny,0,Sports Meet,Chole Bhature,135,132,154
-2026-07-09,Thursday,Sunny,0,Sports Meet,Samosa & Chai,227,212,289
-2026-07-09,Thursday,Sunny,0,Sports Meet,Fried Rice,70,105,137
-2026-07-09,Thursday,Sunny,0,Sports Meet,Sandwich,63,85,134
-2026-07-10,Friday,Cloudy,0,None,Veg Biryani,180,133,159
-2026-07-10,Friday,Cloudy,0,None,Chicken Biryani,216,175,205
-2026-07-10,Friday,Cloudy,0,None,Masala Dosa,144,127,158
-2026-07-10,Friday,Cloudy,0,None,Paneer Thali,141,95,121
-2026-07-10,Friday,Cloudy,0,None,Chole Bhature,154,130,159
-2026-07-10,Friday,Cloudy,0,None,Samosa & Chai,289,208,288
-2026-07-10,Friday,Cloudy,0,None,Fried Rice,137,104,122
-2026-07-10,Friday,Cloudy,0,None,Sandwich,134,91,115
-2026-07-11,Saturday,Sunny,1,None,Veg Biryani,159,126,80
-2026-07-11,Saturday,Sunny,1,None,Chicken Biryani,205,166,116
-2026-07-11,Saturday,Sunny,1,None,Masala Dosa,158,120,73
-2026-07-11,Saturday,Sunny,1,None,Paneer Thali,121,89,35
-2026-07-11,Saturday,Sunny,1,None,Chole Bhature,159,127,105
-2026-07-11,Saturday,Sunny,1,None,Samosa & Chai,288,204,118
-2026-07-11,Saturday,Sunny,1,None,Fried Rice,122,96,66
-2026-07-11,Saturday,Sunny,1,None,Sandwich,115,87,63
-2026-07-12,Sunday,Sunny,1,None,Veg Biryani,80,125,60
-2026-07-12,Sunday,Sunny,1,None,Chicken Biryani,116,163,95
-2026-07-12,Sunday,Sunny,1,None,Masala Dosa,73,115,78
-2026-07-12,Sunday,Sunny,1,None,Paneer Thali,35,85,35
-2026-07-12,Sunday,Sunny,1,None,Chole Bhature,105,125,108
-2026-07-12,Sunday,Sunny,1,None,Samosa & Chai,118,201,108
-2026-07-12,Sunday,Sunny,1,None,Fried Rice,66,94,44
-2026-07-12,Sunday,Sunny,1,None,Sandwich,63,87,59
-2026-07-13,Monday,Sunny,0,Exam Period,Veg Biryani,60,123,105
-2026-07-13,Monday,Sunny,0,Exam Period,Chicken Biryani,95,162,158
-2026-07-13,Monday,Sunny,0,Exam Period,Masala Dosa,78,116,116
-2026-07-13,Monday,Sunny,0,Exam Period,Paneer Thali,35,84,85
-2026-07-13,Monday,Sunny,0,Exam Period,Chole Bhature,108,130,119
-2026-07-13,Monday,Sunny,0,Exam Period,Samosa & Chai,108,204,248
-2026-07-13,Monday,Sunny,0,Exam Period,Fried Rice,44,93,104
-2026-07-13,Monday,Sunny,0,Exam Period,Sandwich,59,89,119
-2026-07-14,Tuesday,Sunny,0,Sports Meet,Veg Biryani,105,120,172
-2026-07-14,Tuesday,Sunny,0,Sports Meet,Chicken Biryani,158,160,207
-2026-07-14,Tuesday,Sunny,0,Sports Meet,Masala Dosa,116,113,147
-2026-07-14,Tuesday,Sunny,0,Sports Meet,Paneer Thali,85,81,130
-2026-07-14,Tuesday,Sunny,0,Sports Meet,Chole Bhature,119,129,162
-2026-07-14,Tuesday,Sunny,0,Sports Meet,Samosa & Chai,248,209,281
-2026-07-14,Tuesday,Sunny,0,Sports Meet,Fried Rice,104,95,147
-2026-07-14,Tuesday,Sunny,0,Sports Meet,Sandwich,119,93,125
-2026-07-15,Wednesday,Sunny,0,None,Veg Biryani,172,125,147
-2026-07-15,Wednesday,Sunny,0,None,Chicken Biryani,207,161,206
-2026-07-15,Wednesday,Sunny,0,None,Masala Dosa,147,117,129
-2026-07-15,Wednesday,Sunny,0,None,Paneer Thali,130,85,140
-2026-07-15,Wednesday,Sunny,0,None,Chole Bhature,162,135,143
-2026-07-15,Wednesday,Sunny,0,None,Samosa & Chai,281,223,216
-2026-07-15,Wednesday,Sunny,0,None,Fried Rice,147,99,110
-2026-07-15,Wednesday,Sunny,0,None,Sandwich,125,97,104
-2026-07-16,Thursday,Cold,0,None,Veg Biryani,147,129,133
-2026-07-16,Thursday,Cold,0,None,Chicken Biryani,206,172,180
-2026-07-16,Thursday,Cold,0,None,Masala Dosa,129,121,126
-2026-07-16,Thursday,Cold,0,None,Paneer Thali,140,98,106
-2026-07-16,Thursday,Cold,0,None,Chole Bhature,143,136,117
-2026-07-16,Thursday,Cold,0,None,Samosa & Chai,216,221,186
-2026-07-16,Thursday,Cold,0,None,Fried Rice,110,104,107
-2026-07-16,Thursday,Cold,0,None,Sandwich,104,103,99
-2026-07-17,Friday,Cloudy,0,None,Veg Biryani,133,122,171
-2026-07-17,Friday,Cloudy,0,None,Chicken Biryani,180,167,191
-2026-07-17,Friday,Cloudy,0,None,Masala Dosa,126,118,152
-2026-07-17,Friday,Cloudy,0,None,Paneer Thali,106,93,135
-2026-07-17,Friday,Cloudy,0,None,Chole Bhature,117,130,146
-2026-07-17,Friday,Cloudy,0,None,Samosa & Chai,186,206,267
-2026-07-17,Friday,Cloudy,0,None,Fried Rice,107,100,139
-2026-07-17,Friday,Cloudy,0,None,Sandwich,99,98,105
-2026-07-18,Saturday,Sunny,1,None,Veg Biryani,171,124,82
-2026-07-18,Saturday,Sunny,1,None,Chicken Biryani,191,165,113
-2026-07-18,Saturday,Sunny,1,None,Masala Dosa,152,117,96
-2026-07-18,Saturday,Sunny,1,None,Paneer Thali,135,95,56
-2026-07-18,Saturday,Sunny,1,None,Chole Bhature,146,129,84
-2026-07-18,Saturday,Sunny,1,None,Samosa & Chai,267,203,95
-2026-07-18,Saturday,Sunny,1,None,Fried Rice,139,102,69
-2026-07-18,Saturday,Sunny,1,None,Sandwich,105,96,65
-2026-07-19,Sunday,Sunny,1,None,Veg Biryani,82,124,74
-2026-07-19,Sunday,Sunny,1,None,Chicken Biryani,113,164,150
-2026-07-19,Sunday,Sunny,1,None,Masala Dosa,96,121,81
-2026-07-19,Sunday,Sunny,1,None,Paneer Thali,56,98,51
-2026-07-19,Sunday,Sunny,1,None,Chole Bhature,84,126,98
-2026-07-19,Sunday,Sunny,1,None,Samosa & Chai,95,200,111
-2026-07-19,Sunday,Sunny,1,None,Fried Rice,69,103,53
-2026-07-19,Sunday,Sunny,1,None,Sandwich,65,97,60
-2026-07-20,Monday,Cold,0,None,Veg Biryani,74,126,117
-2026-07-20,Monday,Cold,0,None,Chicken Biryani,150,172,154
-2026-07-20,Monday,Cold,0,None,Masala Dosa,81,121,108
-2026-07-20,Monday,Cold,0,None,Paneer Thali,51,100,100
-2026-07-20,Monday,Cold,0,None,Chole Bhature,98,124,143
-2026-07-20,Monday,Cold,0,None,Samosa & Chai,111,201,165
-2026-07-20,Monday,Cold,0,None,Fried Rice,53,104,111
-2026-07-20,Monday,Cold,0,None,Sandwich,60,97,73
-2026-07-21,Tuesday,Cold,0,None,Veg Biryani,117,128,127
-2026-07-21,Tuesday,Cold,0,None,Chicken Biryani,154,172,183
-2026-07-21,Tuesday,Cold,0,None,Masala Dosa,108,120,119
-2026-07-21,Tuesday,Cold,0,None,Paneer Thali,100,103,95
-2026-07-21,Tuesday,Cold,0,None,Chole Bhature,143,128,116
-2026-07-21,Tuesday,Cold,0,None,Samosa & Chai,165,189,221
-2026-07-21,Tuesday,Cold,0,None,Fried Rice,111,105,102
-2026-07-21,Tuesday,Cold,0,None,Sandwich,73,90,92
-2026-07-22,Wednesday,Sunny,0,Sports Meet,Veg Biryani,127,122,184
-2026-07-22,Wednesday,Sunny,0,Sports Meet,Chicken Biryani,183,168,220
-2026-07-22,Wednesday,Sunny,0,Sports Meet,Masala Dosa,119,116,186
-2026-07-22,Wednesday,Sunny,0,Sports Meet,Paneer Thali,95,98,150
-2026-07-22,Wednesday,Sunny,0,Sports Meet,Chole Bhature,116,121,148
-2026-07-22,Wednesday,Sunny,0,Sports Meet,Samosa & Chai,221,180,292
-2026-07-22,Wednesday,Sunny,0,Sports Meet,Fried Rice,102,99,144
-2026-07-22,Wednesday,Sunny,0,Sports Meet,Sandwich,92,85,132
-2026-07-23,Thursday,Rainy,0,None,Veg Biryani,184,127,155
-2026-07-23,Thursday,Rainy,0,None,Chicken Biryani,220,170,198
-2026-07-23,Thursday,Rainy,0,None,Masala Dosa,186,124,113
-2026-07-23,Thursday,Rainy,0,None,Paneer Thali,150,99,120
-2026-07-23,Thursday,Rainy,0,None,Chole Bhature,148,122,126
-2026-07-23,Thursday,Rainy,0,None,Samosa & Chai,292,191,297
-2026-07-23,Thursday,Rainy,0,None,Fried Rice,144,104,115
-2026-07-23,Thursday,Rainy,0,None,Sandwich,132,89,82
-2026-07-24,Friday,Cloudy,0,Sports Meet,Veg Biryani,155,130,231
-2026-07-24,Friday,Cloudy,0,Sports Meet,Chicken Biryani,198,173,269
-2026-07-24,Friday,Cloudy,0,Sports Meet,Masala Dosa,113,122,175
-2026-07-24,Friday,Cloudy,0,Sports Meet,Paneer Thali,120,101,173
-2026-07-24,Friday,Cloudy,0,Sports Meet,Chole Bhature,126,123,218
-2026-07-24,Friday,Cloudy,0,Sports Meet,Samosa & Chai,297,207,349
-2026-07-24,Friday,Cloudy,0,Sports Meet,Fried Rice,115,105,157
-2026-07-24,Friday,Cloudy,0,Sports Meet,Sandwich,82,87,139
-2026-07-25,Saturday,Sunny,1,None,Veg Biryani,231,139,93
-2026-07-25,Saturday,Sunny,1,None,Chicken Biryani,269,184,94
-2026-07-25,Saturday,Sunny,1,None,Masala Dosa,175,125,89
-2026-07-25,Saturday,Sunny,1,None,Paneer Thali,173,106,54
-2026-07-25,Saturday,Sunny,1,None,Chole Bhature,218,133,89
-2026-07-25,Saturday,Sunny,1,None,Samosa & Chai,349,219,111
-2026-07-25,Saturday,Sunny,1,None,Fried Rice,157,107,31
-2026-07-25,Saturday,Sunny,1,None,Sandwich,139,92,52
-2026-07-26,Sunday,Rainy,1,None,Veg Biryani,93,140,75
-2026-07-26,Sunday,Rainy,1,None,Chicken Biryani,94,181,84
-2026-07-26,Sunday,Rainy,1,None,Masala Dosa,89,124,80
-2026-07-26,Sunday,Rainy,1,None,Paneer Thali,54,106,28
-2026-07-26,Sunday,Rainy,1,None,Chole Bhature,89,134,87
-2026-07-26,Sunday,Rainy,1,None,Samosa & Chai,111,221,136
-2026-07-26,Sunday,Rainy,1,None,Fried Rice,31,102,72
-2026-07-26,Sunday,Rainy,1,None,Sandwich,52,90,37
-2026-07-27,Monday,Cold,0,College Fest,Veg Biryani,75,140,185
-2026-07-27,Monday,Cold,0,College Fest,Chicken Biryani,84,172,229
-2026-07-27,Monday,Cold,0,College Fest,Masala Dosa,80,124,126
-2026-07-27,Monday,Cold,0,College Fest,Paneer Thali,28,103,118
-2026-07-27,Monday,Cold,0,College Fest,Chole Bhature,87,132,155
-2026-07-27,Monday,Cold,0,College Fest,Samosa & Chai,136,224,287
-2026-07-27,Monday,Cold,0,College Fest,Fried Rice,72,105,130
-2026-07-27,Monday,Cold,0,College Fest,Sandwich,37,87,96
-2026-07-28,Tuesday,Sunny,0,College Fest,Veg Biryani,185,150,190
-2026-07-28,Tuesday,Sunny,0,College Fest,Chicken Biryani,229,182,264
-2026-07-28,Tuesday,Sunny,0,College Fest,Masala Dosa,126,127,166
-2026-07-28,Tuesday,Sunny,0,College Fest,Paneer Thali,118,105,115
-2026-07-28,Tuesday,Sunny,0,College Fest,Chole Bhature,155,134,192
-2026-07-28,Tuesday,Sunny,0,College Fest,Samosa & Chai,287,242,295
-2026-07-28,Tuesday,Sunny,0,College Fest,Fried Rice,130,107,142
-2026-07-28,Tuesday,Sunny,0,College Fest,Sandwich,96,90,114
-2026-07-29,Wednesday,Cold,0,Exam Period,Veg Biryani,190,159,126
-2026-07-29,Wednesday,Cold,0,Exam Period,Chicken Biryani,264,194,144
-2026-07-29,Wednesday,Cold,0,Exam Period,Masala Dosa,166,134,108
-2026-07-29,Wednesday,Cold,0,Exam Period,Paneer Thali,115,108,92
-2026-07-29,Wednesday,Cold,0,Exam Period,Chole Bhature,192,145,108
-2026-07-29,Wednesday,Cold,0,Exam Period,Samosa & Chai,295,252,268
-2026-07-29,Wednesday,Cold,0,Exam Period,Fried Rice,142,113,105
-2026-07-29,Wednesday,Cold,0,Exam Period,Sandwich,114,93,103
-2026-07-30,Thursday,Sunny,0,None,Veg Biryani,126,151,154
-2026-07-30,Thursday,Sunny,0,None,Chicken Biryani,144,183,183
-2026-07-30,Thursday,Sunny,0,None,Masala Dosa,108,122,136
-2026-07-30,Thursday,Sunny,0,None,Paneer Thali,92,100,118
-2026-07-30,Thursday,Sunny,0,None,Chole Bhature,108,139,123
-2026-07-30,Thursday,Sunny,0,None,Samosa & Chai,268,249,214
-2026-07-30,Thursday,Sunny,0,None,Fried Rice,105,107,125
-2026-07-30,Thursday,Sunny,0,None,Sandwich,103,89,102
-2026-07-31,Friday,Cloudy,0,None,Veg Biryani,154,151,168
-2026-07-31,Friday,Cloudy,0,None,Chicken Biryani,183,181,212
-2026-07-31,Friday,Cloudy,0,None,Masala Dosa,136,126,163
-2026-07-31,Friday,Cloudy,0,None,Paneer Thali,118,100,127
-2026-07-31,Friday,Cloudy,0,None,Chole Bhature,123,139,162
-2026-07-31,Friday,Cloudy,0,None,Samosa & Chai,214,237,260
-2026-07-31,Friday,Cloudy,0,None,Fried Rice,125,109,136
-2026-07-31,Friday,Cloudy,0,None,Sandwich,102,92,123
-2026-08-01,Saturday,Sunny,1,Sports Meet,Veg Biryani,168,142,107
-2026-08-01,Saturday,Sunny,1,Sports Meet,Chicken Biryani,212,173,142
-2026-08-01,Saturday,Sunny,1,Sports Meet,Masala Dosa,163,124,119
-2026-08-01,Saturday,Sunny,1,Sports Meet,Paneer Thali,127,93,59
-2026-08-01,Saturday,Sunny,1,Sports Meet,Chole Bhature,162,131,132
-2026-08-01,Saturday,Sunny,1,Sports Meet,Samosa & Chai,260,224,135
-2026-08-01,Saturday,Sunny,1,Sports Meet,Fried Rice,136,106,83
-2026-08-01,Saturday,Sunny,1,Sports Meet,Sandwich,123,90,75
-2026-08-02,Sunday,Sunny,1,None,Veg Biryani,107,144,69
-2026-08-02,Sunday,Sunny,1,None,Chicken Biryani,142,180,101
-2026-08-02,Sunday,Sunny,1,None,Masala Dosa,119,128,67
-2026-08-02,Sunday,Sunny,1,None,Paneer Thali,59,94,60
-2026-08-02,Sunday,Sunny,1,None,Chole Bhature,132,137,77
-2026-08-02,Sunday,Sunny,1,None,Samosa & Chai,135,228,77
-2026-08-02,Sunday,Sunny,1,None,Fried Rice,83,113,68
-2026-08-02,Sunday,Sunny,1,None,Sandwich,75,93,60
-2026-08-03,Monday,Rainy,0,Exam Period,Veg Biryani,69,143,142
-2026-08-03,Monday,Rainy,0,Exam Period,Chicken Biryani,101,182,173
-2026-08-03,Monday,Rainy,0,Exam Period,Masala Dosa,67,126,89
-2026-08-03,Monday,Rainy,0,Exam Period,Paneer Thali,60,98,84
-2026-08-03,Monday,Rainy,0,Exam Period,Chole Bhature,77,136,115
-2026-08-03,Monday,Rainy,0,Exam Period,Samosa & Chai,77,219,312
-2026-08-03,Monday,Rainy,0,Exam Period,Fried Rice,68,113,108
-2026-08-03,Monday,Rainy,0,Exam Period,Sandwich,60,96,92
-2026-08-04,Tuesday,Rainy,0,Workshop,Veg Biryani,142,137,167
-2026-08-04,Tuesday,Rainy,0,Workshop,Chicken Biryani,173,174,211
-2026-08-04,Tuesday,Rainy,0,Workshop,Masala Dosa,89,121,121
-2026-08-04,Tuesday,Rainy,0,Workshop,Paneer Thali,84,94,116
-2026-08-04,Tuesday,Rainy,0,Workshop,Chole Bhature,115,130,141
-2026-08-04,Tuesday,Rainy,0,Workshop,Samosa & Chai,312,223,331
-2026-08-04,Tuesday,Rainy,0,Workshop,Fried Rice,108,110,131
-2026-08-04,Tuesday,Rainy,0,Workshop,Sandwich,92,96,90
-2026-08-05,Wednesday,Cloudy,0,None,Veg Biryani,167,133,141
-2026-08-05,Wednesday,Cloudy,0,None,Chicken Biryani,211,167,187
-2026-08-05,Wednesday,Cloudy,0,None,Masala Dosa,121,115,117
-2026-08-05,Wednesday,Cloudy,0,None,Paneer Thali,116,94,103
-2026-08-05,Wednesday,Cloudy,0,None,Chole Bhature,141,123,129
-2026-08-05,Wednesday,Cloudy,0,None,Samosa & Chai,331,228,227
-2026-08-05,Wednesday,Cloudy,0,None,Fried Rice,131,108,124
-2026-08-05,Wednesday,Cloudy,0,None,Sandwich,90,92,112
-2026-08-06,Thursday,Cold,0,College Fest,Veg Biryani,141,135,193
-2026-08-06,Thursday,Cold,0,College Fest,Chicken Biryani,187,173,243
-2026-08-06,Thursday,Cold,0,College Fest,Masala Dosa,117,116,145
-2026-08-06,Thursday,Cold,0,College Fest,Paneer Thali,103,95,114
-2026-08-06,Thursday,Cold,0,College Fest,Chole Bhature,129,126,164
-2026-08-06,Thursday,Cold,0,College Fest,Samosa & Chai,227,222,315
-2026-08-06,Thursday,Cold,0,College Fest,Fried Rice,124,111,143
-2026-08-06,Thursday,Cold,0,College Fest,Sandwich,112,93,99
-2026-08-07,Friday,Cold,0,College Fest,Veg Biryani,193,141,222
-2026-08-07,Friday,Cold,0,College Fest,Chicken Biryani,243,181,312
-2026-08-07,Friday,Cold,0,College Fest,Masala Dosa,145,117,170
-2026-08-07,Friday,Cold,0,College Fest,Paneer Thali,114,95,148
-2026-08-07,Friday,Cold,0,College Fest,Chole Bhature,164,131,200
-2026-08-07,Friday,Cold,0,College Fest,Samosa & Chai,315,237,369
-2026-08-07,Friday,Cold,0,College Fest,Fried Rice,143,113,166
-2026-08-07,Friday,Cold,0,College Fest,Sandwich,99,93,125
-2026-08-08,Saturday,Rainy,1,Sports Meet,Veg Biryani,222,149,112
-2026-08-08,Saturday,Rainy,1,Sports Meet,Chicken Biryani,312,196,134
-2026-08-08,Saturday,Rainy,1,Sports Meet,Masala Dosa,170,118,91
-2026-08-08,Saturday,Rainy,1,Sports Meet,Paneer Thali,148,98,63
-2026-08-08,Saturday,Rainy,1,Sports Meet,Chole Bhature,200,137,146
-2026-08-08,Saturday,Rainy,1,Sports Meet,Samosa & Chai,369,252,207
-2026-08-08,Saturday,Rainy,1,Sports Meet,Fried Rice,166,118,103
-2026-08-08,Saturday,Rainy,1,Sports Meet,Sandwich,125,93,62
-2026-08-09,Sunday,Sunny,1,None,Veg Biryani,112,149,79
-2026-08-09,Sunday,Sunny,1,None,Chicken Biryani,134,194,95
-2026-08-09,Sunday,Sunny,1,None,Masala Dosa,91,114,97
-2026-08-09,Sunday,Sunny,1,None,Paneer Thali,63,98,34
-2026-08-09,Sunday,Sunny,1,None,Chole Bhature,146,139,79
-2026-08-09,Sunday,Sunny,1,None,Samosa & Chai,207,263,88
-2026-08-09,Sunday,Sunny,1,None,Fried Rice,103,120,35
-2026-08-09,Sunday,Sunny,1,None,Sandwich,62,91,49
-2026-08-10,Monday,Cold,0,None,Veg Biryani,79,151,117
-2026-08-10,Monday,Cold,0,None,Chicken Biryani,95,194,160
-2026-08-10,Monday,Cold,0,None,Masala Dosa,97,119,116
-2026-08-10,Monday,Cold,0,None,Paneer Thali,34,95,116
-2026-08-10,Monday,Cold,0,None,Chole Bhature,79,139,128
-2026-08-10,Monday,Cold,0,None,Samosa & Chai,88,264,188
-2026-08-10,Monday,Cold,0,None,Fried Rice,35,116,95
-2026-08-10,Monday,Cold,0,None,Sandwich,49,90,90
-2026-08-11,Tuesday,Cloudy,0,College Fest,Veg Biryani,117,147,173
-2026-08-11,Tuesday,Cloudy,0,College Fest,Chicken Biryani,160,192,281
-2026-08-11,Tuesday,Cloudy,0,College Fest,Masala Dosa,116,122,162
-2026-08-11,Tuesday,Cloudy,0,College Fest,Paneer Thali,116,99,122
-2026-08-11,Tuesday,Cloudy,0,College Fest,Chole Bhature,128,141,150
-2026-08-11,Tuesday,Cloudy,0,College Fest,Samosa & Chai,188,246,354
-2026-08-11,Tuesday,Cloudy,0,College Fest,Fried Rice,95,114,143
-2026-08-11,Tuesday,Cloudy,0,College Fest,Sandwich,90,90,119
-2026-08-12,Wednesday,Cold,0,None,Veg Biryani,173,148,121
-2026-08-12,Wednesday,Cold,0,None,Chicken Biryani,281,202,166
-2026-08-12,Wednesday,Cold,0,None,Masala Dosa,162,128,125
-2026-08-12,Wednesday,Cold,0,None,Paneer Thali,122,100,110
-2026-08-12,Wednesday,Cold,0,None,Chole Bhature,150,142,125
-2026-08-12,Wednesday,Cold,0,None,Samosa & Chai,354,250,231
-2026-08-12,Wednesday,Cold,0,None,Fried Rice,143,116,104
-2026-08-12,Wednesday,Cold,0,None,Sandwich,119,94,94
-2026-08-13,Thursday,Sunny,0,None,Veg Biryani,121,145,144
-2026-08-13,Thursday,Sunny,0,None,Chicken Biryani,166,199,186
-2026-08-13,Thursday,Sunny,0,None,Masala Dosa,125,129,135
-2026-08-13,Thursday,Sunny,0,None,Paneer Thali,110,101,102
-2026-08-13,Thursday,Sunny,0,None,Chole Bhature,125,142,116
-2026-08-13,Thursday,Sunny,0,None,Samosa & Chai,231,250,247
-2026-08-13,Thursday,Sunny,0,None,Fried Rice,104,113,121
-2026-08-13,Thursday,Sunny,0,None,Sandwich,94,91,91
-2026-08-14,Friday,Cloudy,0,None,Veg Biryani,144,138,187
-2026-08-14,Friday,Cloudy,0,None,Chicken Biryani,186,191,212
-2026-08-14,Friday,Cloudy,0,None,Masala Dosa,135,128,162
-2026-08-14,Friday,Cloudy,0,None,Paneer Thali,102,99,133
-2026-08-14,Friday,Cloudy,0,None,Chole Bhature,116,135,179
-2026-08-14,Friday,Cloudy,0,None,Samosa & Chai,247,241,296
-2026-08-14,Friday,Cloudy,0,None,Fried Rice,121,110,136
-2026-08-14,Friday,Cloudy,0,None,Sandwich,91,90,122
-2026-08-15,Saturday,Cloudy,1,None,Veg Biryani,187,133,85
-2026-08-15,Saturday,Cloudy,1,None,Chicken Biryani,212,176,125
-2026-08-15,Saturday,Cloudy,1,None,Masala Dosa,162,127,75
-2026-08-15,Saturday,Cloudy,1,None,Paneer Thali,133,97,53
-2026-08-15,Saturday,Cloudy,1,None,Chole Bhature,179,132,111
-2026-08-15,Saturday,Cloudy,1,None,Samosa & Chai,296,230,81
-2026-08-15,Saturday,Cloudy,1,None,Fried Rice,136,105,52
-2026-08-15,Saturday,Cloudy,1,None,Sandwich,122,90,44
-2026-08-16,Sunday,Sunny,1,Sports Meet,Veg Biryani,85,129,82
-2026-08-16,Sunday,Sunny,1,Sports Meet,Chicken Biryani,125,175,126
-2026-08-16,Sunday,Sunny,1,Sports Meet,Masala Dosa,75,125,109
-2026-08-16,Sunday,Sunny,1,Sports Meet,Paneer Thali,53,96,52
-2026-08-16,Sunday,Sunny,1,Sports Meet,Chole Bhature,111,127,128
-2026-08-16,Sunday,Sunny,1,Sports Meet,Samosa & Chai,81,212,99
-2026-08-16,Sunday,Sunny,1,Sports Meet,Fried Rice,52,98,53
-2026-08-16,Sunday,Sunny,1,Sports Meet,Sandwich,44,87,66
-2026-08-17,Monday,Sunny,0,College Fest,Veg Biryani,82,130,184
-2026-08-17,Monday,Sunny,0,College Fest,Chicken Biryani,126,179,241
-2026-08-17,Monday,Sunny,0,College Fest,Masala Dosa,109,126,122
-2026-08-17,Monday,Sunny,0,College Fest,Paneer Thali,52,98,119
-2026-08-17,Monday,Sunny,0,College Fest,Chole Bhature,128,134,146
-2026-08-17,Monday,Sunny,0,College Fest,Samosa & Chai,99,214,326
-2026-08-17,Monday,Sunny,0,College Fest,Fried Rice,53,101,140
-2026-08-17,Monday,Sunny,0,College Fest,Sandwich,66,89,96
-2026-08-18,Tuesday,Sunny,1,None,Veg Biryani,184,139,85
-2026-08-18,Tuesday,Sunny,1,None,Chicken Biryani,241,191,107
-2026-08-18,Tuesday,Sunny,1,None,Masala Dosa,122,127,99
-2026-08-18,Tuesday,Sunny,1,None,Paneer Thali,119,99,64
-2026-08-18,Tuesday,Sunny,1,None,Chole Bhature,146,136,106
-2026-08-18,Tuesday,Sunny,1,None,Samosa & Chai,326,233,141
-2026-08-18,Tuesday,Sunny,1,None,Fried Rice,140,107,69
-2026-08-18,Tuesday,Sunny,1,None,Sandwich,96,90,65
-2026-08-19,Wednesday,Cloudy,0,None,Veg Biryani,85,127,146
-2026-08-19,Wednesday,Cloudy,0,None,Chicken Biryani,107,166,168
-2026-08-19,Wednesday,Cloudy,0,None,Masala Dosa,99,118,126
-2026-08-19,Wednesday,Cloudy,0,None,Paneer Thali,64,90,105
-2026-08-19,Wednesday,Cloudy,0,None,Chole Bhature,106,130,158
-2026-08-19,Wednesday,Cloudy,0,None,Samosa & Chai,141,203,232
-2026-08-19,Wednesday,Cloudy,0,None,Fried Rice,69,96,114
-2026-08-19,Wednesday,Cloudy,0,None,Sandwich,65,83,101
-2026-08-20,Thursday,Cold,0,None,Veg Biryani,146,130,134
-2026-08-20,Thursday,Cold,0,None,Chicken Biryani,168,166,166
-2026-08-20,Thursday,Cold,0,None,Masala Dosa,126,118,127
-2026-08-20,Thursday,Cold,0,None,Paneer Thali,105,90,113
-2026-08-20,Thursday,Cold,0,None,Chole Bhature,158,135,120
-2026-08-20,Thursday,Cold,0,None,Samosa & Chai,232,203,203
-2026-08-20,Thursday,Cold,0,None,Fried Rice,114,98,109
-2026-08-20,Thursday,Cold,0,None,Sandwich,101,84,74
-2026-08-21,Friday,Cloudy,0,None,Veg Biryani,134,129,150
-2026-08-21,Friday,Cloudy,0,None,Chicken Biryani,166,164,231
-2026-08-21,Friday,Cloudy,0,None,Masala Dosa,127,117,166
-2026-08-21,Friday,Cloudy,0,None,Paneer Thali,113,91,130
-2026-08-21,Friday,Cloudy,0,None,Chole Bhature,120,135,162
-2026-08-21,Friday,Cloudy,0,None,Samosa & Chai,203,197,270
-2026-08-21,Friday,Cloudy,0,None,Fried Rice,109,96,169
-2026-08-21,Friday,Cloudy,0,None,Sandwich,74,81,123
-2026-08-22,Saturday,Cold,1,None,Veg Biryani,150,124,72
-2026-08-22,Saturday,Cold,1,None,Chicken Biryani,231,166,85
-2026-08-22,Saturday,Cold,1,None,Masala Dosa,166,118,65
-2026-08-22,Saturday,Cold,1,None,Paneer Thali,130,91,46
-2026-08-22,Saturday,Cold,1,None,Chole Bhature,162,133,86
-2026-08-22,Saturday,Cold,1,None,Samosa & Chai,270,193,81
-2026-08-22,Saturday,Cold,1,None,Fried Rice,169,101,54
-2026-08-22,Saturday,Cold,1,None,Sandwich,123,81,49
-2026-08-23,Sunday,Cloudy,1,Sports Meet,Veg Biryani,72,122,106
-2026-08-23,Sunday,Cloudy,1,Sports Meet,Chicken Biryani,85,161,128
-2026-08-23,Sunday,Cloudy,1,Sports Meet,Masala Dosa,65,116,94
-2026-08-23,Sunday,Cloudy,1,Sports Meet,Paneer Thali,46,90,65
-2026-08-23,Sunday,Cloudy,1,Sports Meet,Chole Bhature,86,129,111
-2026-08-23,Sunday,Cloudy,1,Sports Meet,Samosa & Chai,81,193,108
-2026-08-23,Sunday,Cloudy,1,Sports Meet,Fried Rice,54,101,85
-2026-08-23,Sunday,Cloudy,1,Sports Meet,Sandwich,49,82,71
-2026-08-24,Monday,Cloudy,0,Exam Period,Veg Biryani,106,125,105
-2026-08-24,Monday,Cloudy,0,Exam Period,Chicken Biryani,128,161,143
-2026-08-24,Monday,Cloudy,0,Exam Period,Masala Dosa,94,114,96
-2026-08-24,Monday,Cloudy,0,Exam Period,Paneer Thali,65,92,80
-2026-08-24,Monday,Cloudy,0,Exam Period,Chole Bhature,111,127,119
-2026-08-24,Monday,Cloudy,0,Exam Period,Samosa & Chai,108,194,275
-2026-08-24,Monday,Cloudy,0,Exam Period,Fried Rice,85,106,82
-2026-08-24,Monday,Cloudy,0,Exam Period,Sandwich,71,83,108
-2026-08-25,Tuesday,Sunny,0,None,Veg Biryani,105,114,132
-2026-08-25,Tuesday,Sunny,0,None,Chicken Biryani,143,147,168
-2026-08-25,Tuesday,Sunny,0,None,Masala Dosa,96,110,119
-2026-08-25,Tuesday,Sunny,0,None,Paneer Thali,80,86,102
-2026-08-25,Tuesday,Sunny,0,None,Chole Bhature,119,123,131
-2026-08-25,Tuesday,Sunny,0,None,Samosa & Chai,275,187,205
-2026-08-25,Tuesday,Sunny,0,None,Fried Rice,82,97,118
-2026-08-25,Tuesday,Sunny,0,None,Sandwich,108,84,95
-2026-08-26,Wednesday,Cold,0,Sports Meet,Veg Biryani,132,121,172
-2026-08-26,Wednesday,Cold,0,Sports Meet,Chicken Biryani,168,156,205
-2026-08-26,Wednesday,Cold,0,Sports Meet,Masala Dosa,119,113,150
-2026-08-26,Wednesday,Cold,0,Sports Meet,Paneer Thali,102,92,144
-2026-08-26,Wednesday,Cold,0,Sports Meet,Chole Bhature,131,127,168
-2026-08-26,Wednesday,Cold,0,Sports Meet,Samosa & Chai,205,196,257
-2026-08-26,Wednesday,Cold,0,Sports Meet,Fried Rice,118,104,144
-2026-08-26,Wednesday,Cold,0,Sports Meet,Sandwich,95,89,124
-2026-08-27,Thursday,Rainy,0,Workshop,Veg Biryani,172,124,161
-2026-08-27,Thursday,Rainy,0,Workshop,Chicken Biryani,205,161,228
-2026-08-27,Thursday,Rainy,0,Workshop,Masala Dosa,150,117,113
-2026-08-27,Thursday,Rainy,0,Workshop,Paneer Thali,144,97,129
-2026-08-27,Thursday,Rainy,0,Workshop,Chole Bhature,168,128,145
-2026-08-27,Thursday,Rainy,0,Workshop,Samosa & Chai,257,200,301
-2026-08-27,Thursday,Rainy,0,Workshop,Fried Rice,144,109,115
-2026-08-27,Thursday,Rainy,0,Workshop,Sandwich,124,92,96
-2026-08-28,Friday,Sunny,0,None,Veg Biryani,161,128,171
-2026-08-28,Friday,Sunny,0,None,Chicken Biryani,228,170,196
-2026-08-28,Friday,Sunny,0,None,Masala Dosa,113,115,156
-2026-08-28,Friday,Sunny,0,None,Paneer Thali,129,99,117
-2026-08-28,Friday,Sunny,0,None,Chole Bhature,145,132,155
-2026-08-28,Friday,Sunny,0,None,Samosa & Chai,301,214,242
-2026-08-28,Friday,Sunny,0,None,Fried Rice,115,110,131
-2026-08-28,Friday,Sunny,0,None,Sandwich,96,95,114
-2026-08-29,Saturday,Sunny,1,Sports Meet,Veg Biryani,171,131,86
-2026-08-29,Saturday,Sunny,1,Sports Meet,Chicken Biryani,196,165,124
-2026-08-29,Saturday,Sunny,1,Sports Meet,Masala Dosa,156,113,116
-2026-08-29,Saturday,Sunny,1,Sports Meet,Paneer Thali,117,98,53
-2026-08-29,Saturday,Sunny,1,Sports Meet,Chole Bhature,155,131,134
-2026-08-29,Saturday,Sunny,1,Sports Meet,Samosa & Chai,242,210,120
-2026-08-29,Saturday,Sunny,1,Sports Meet,Fried Rice,131,104,85
-2026-08-29,Saturday,Sunny,1,Sports Meet,Sandwich,114,94,87
-2026-08-30,Sunday,Cloudy,1,Sports Meet,Veg Biryani,86,133,56
-2026-08-30,Sunday,Cloudy,1,Sports Meet,Chicken Biryani,124,170,103
-2026-08-30,Sunday,Cloudy,1,Sports Meet,Masala Dosa,116,121,100
-2026-08-30,Sunday,Cloudy,1,Sports Meet,Paneer Thali,53,99,50
-2026-08-30,Sunday,Cloudy,1,Sports Meet,Chole Bhature,134,138,114
-2026-08-30,Sunday,Cloudy,1,Sports Meet,Samosa & Chai,120,215,113
-2026-08-30,Sunday,Cloudy,1,Sports Meet,Fried Rice,85,109,71
-2026-08-30,Sunday,Cloudy,1,Sports Meet,Sandwich,87,99,66
-2026-08-31,Monday,Sunny,1,None,Veg Biryani,56,126,100
-2026-08-31,Monday,Sunny,1,None,Chicken Biryani,103,167,120
-2026-08-31,Monday,Sunny,1,None,Masala Dosa,100,121,98
-2026-08-31,Monday,Sunny,1,None,Paneer Thali,50,96,49
-2026-08-31,Monday,Sunny,1,None,Chole Bhature,114,138,106
-2026-08-31,Monday,Sunny,1,None,Samosa & Chai,113,216,118
-2026-08-31,Monday,Sunny,1,None,Fried Rice,71,107,75
-2026-08-31,Monday,Sunny,1,None,Sandwich,66,99,64
-2026-09-01,Tuesday,Cold,0,None,Veg Biryani,100,125,136
-2026-09-01,Tuesday,Cold,0,None,Chicken Biryani,120,163,197
-2026-09-01,Tuesday,Cold,0,None,Masala Dosa,98,122,127
-2026-09-01,Tuesday,Cold,0,None,Paneer Thali,49,92,102
-2026-09-01,Tuesday,Cold,0,None,Chole Bhature,106,136,137
-2026-09-01,Tuesday,Cold,0,None,Samosa & Chai,118,194,202
-2026-09-01,Tuesday,Cold,0,None,Fried Rice,75,106,89
-2026-09-01,Tuesday,Cold,0,None,Sandwich,64,92,82
-2026-09-02,Wednesday,Sunny,0,Sports Meet,Veg Biryani,136,126,161
-2026-09-02,Wednesday,Sunny,0,Sports Meet,Chicken Biryani,197,168,224
-2026-09-02,Wednesday,Sunny,0,Sports Meet,Masala Dosa,127,123,164
-2026-09-02,Wednesday,Sunny,0,Sports Meet,Paneer Thali,102,92,159
-2026-09-02,Wednesday,Sunny,0,Sports Meet,Chole Bhature,137,137,174
-2026-09-02,Wednesday,Sunny,0,Sports Meet,Samosa & Chai,202,193,285
-2026-09-02,Wednesday,Sunny,0,Sports Meet,Fried Rice,89,101,159
-2026-09-02,Wednesday,Sunny,0,Sports Meet,Sandwich,82,90,107
-2026-09-03,Thursday,Sunny,0,College Fest,Veg Biryani,161,124,196
-2026-09-03,Thursday,Sunny,0,College Fest,Chicken Biryani,224,170,270
-2026-09-03,Thursday,Sunny,0,College Fest,Masala Dosa,164,125,138
-2026-09-03,Thursday,Sunny,0,College Fest,Paneer Thali,159,94,139
-2026-09-03,Thursday,Sunny,0,College Fest,Chole Bhature,174,138,176
-2026-09-03,Thursday,Sunny,0,College Fest,Samosa & Chai,285,197,329
-2026-09-03,Thursday,Sunny,0,College Fest,Fried Rice,159,104,153
-2026-09-03,Thursday,Sunny,0,College Fest,Sandwich,107,88,130
-2026-09-04,Friday,Cold,0,None,Veg Biryani,196,129,162
-2026-09-04,Friday,Cold,0,None,Chicken Biryani,270,176,203
-2026-09-04,Friday,Cold,0,None,Masala Dosa,138,128,138
-2026-09-04,Friday,Cold,0,None,Paneer Thali,139,96,118
-2026-09-04,Friday,Cold,0,None,Chole Bhature,176,142,157
-2026-09-04,Friday,Cold,0,None,Samosa & Chai,329,201,235
-2026-09-04,Friday,Cold,0,None,Fried Rice,153,109,132
-2026-09-04,Friday,Cold,0,None,Sandwich,130,93,104
-2026-09-05,Saturday,Cold,1,None,Veg Biryani,162,128,79
-2026-09-05,Saturday,Cold,1,None,Chicken Biryani,203,177,104
-2026-09-05,Saturday,Cold,1,None,Masala Dosa,138,126,91
-2026-09-05,Saturday,Cold,1,None,Paneer Thali,118,96,40
-2026-09-05,Saturday,Cold,1,None,Chole Bhature,157,143,92
-2026-09-05,Saturday,Cold,1,None,Samosa & Chai,235,200,89
-2026-09-05,Saturday,Cold,1,None,Fried Rice,132,109,56
-2026-09-05,Saturday,Cold,1,None,Sandwich,104,91,61
-2026-09-06,Sunday,Cloudy,1,None,Veg Biryani,79,127,77
-2026-09-06,Sunday,Cloudy,1,None,Chicken Biryani,104,174,78
-2026-09-06,Sunday,Cloudy,1,None,Masala Dosa,91,122,84
-2026-09-06,Sunday,Cloudy,1,None,Paneer Thali,40,94,53
-2026-09-06,Sunday,Cloudy,1,None,Chole Bhature,92,137,92
-2026-09-06,Sunday,Cloudy,1,None,Samosa & Chai,89,196,133
-2026-09-06,Sunday,Cloudy,1,None,Fried Rice,56,105,48
-2026-09-06,Sunday,Cloudy,1,None,Sandwich,61,88,43
-2026-09-07,Monday,Sunny,0,Exam Period,Veg Biryani,77,130,96
-2026-09-07,Monday,Sunny,0,Exam Period,Chicken Biryani,78,171,169
-2026-09-07,Monday,Sunny,0,Exam Period,Masala Dosa,84,120,111
-2026-09-07,Monday,Sunny,0,Exam Period,Paneer Thali,53,94,91
-2026-09-07,Monday,Sunny,0,Exam Period,Chole Bhature,92,133,112
-2026-09-07,Monday,Sunny,0,Exam Period,Samosa & Chai,133,199,220
-2026-09-07,Monday,Sunny,0,Exam Period,Fried Rice,48,102,121
-2026-09-07,Monday,Sunny,0,Exam Period,Sandwich,43,84,105
-2026-09-08,Tuesday,Sunny,0,Exam Period,Veg Biryani,96,130,125
-2026-09-08,Tuesday,Sunny,0,Exam Period,Chicken Biryani,169,178,165
-2026-09-08,Tuesday,Sunny,0,Exam Period,Masala Dosa,111,122,115
-2026-09-08,Tuesday,Sunny,0,Exam Period,Paneer Thali,91,100,99
-2026-09-08,Tuesday,Sunny,0,Exam Period,Chole Bhature,112,134,106
-2026-09-08,Tuesday,Sunny,0,Exam Period,Samosa & Chai,220,213,261
-2026-09-08,Tuesday,Sunny,0,Exam Period,Fried Rice,121,108,120
-2026-09-08,Tuesday,Sunny,0,Exam Period,Sandwich,105,90,120
-2026-09-09,Wednesday,Sunny,0,Workshop,Veg Biryani,125,128,181
-2026-09-09,Wednesday,Sunny,0,Workshop,Chicken Biryani,165,173,194
-2026-09-09,Wednesday,Sunny,0,Workshop,Masala Dosa,115,120,134
-2026-09-09,Wednesday,Sunny,0,Workshop,Paneer Thali,99,100,126
-2026-09-09,Wednesday,Sunny,0,Workshop,Chole Bhature,106,130,151
-2026-09-09,Wednesday,Sunny,0,Workshop,Samosa & Chai,261,222,274
-2026-09-09,Wednesday,Sunny,0,Workshop,Fried Rice,120,113,116
-2026-09-09,Wednesday,Sunny,0,Workshop,Sandwich,120,96,122
-2026-09-10,Thursday,Cold,1,None,Veg Biryani,181,131,86
-2026-09-10,Thursday,Cold,1,None,Chicken Biryani,194,169,112
-2026-09-10,Thursday,Cold,1,None,Masala Dosa,134,116,87
-2026-09-10,Thursday,Cold,1,None,Paneer Thali,126,95,38
-2026-09-10,Thursday,Cold,1,None,Chole Bhature,151,127,122
-2026-09-10,Thursday,Cold,1,None,Samosa & Chai,274,220,129
-2026-09-10,Thursday,Cold,1,None,Fried Rice,116,107,60
-2026-09-10,Thursday,Cold,1,None,Sandwich,122,98,59
-2026-09-11,Friday,Cold,0,None,Veg Biryani,86,115,156
-2026-09-11,Friday,Cold,0,None,Chicken Biryani,112,146,225
-2026-09-11,Friday,Cold,0,None,Masala Dosa,87,109,140
-2026-09-11,Friday,Cold,0,None,Paneer Thali,38,81,112
-2026-09-11,Friday,Cold,0,None,Chole Bhature,122,119,145
-2026-09-11,Friday,Cold,0,None,Samosa & Chai,129,192,246
-2026-09-11,Friday,Cold,0,None,Fried Rice,60,93,104
-2026-09-11,Friday,Cold,0,None,Sandwich,59,88,108
-2026-09-12,Saturday,Sunny,1,None,Veg Biryani,156,114,75
-2026-09-12,Saturday,Sunny,1,None,Chicken Biryani,225,150,115
-2026-09-12,Saturday,Sunny,1,None,Masala Dosa,140,109,103
-2026-09-12,Saturday,Sunny,1,None,Paneer Thali,112,80,57
-2026-09-12,Saturday,Sunny,1,None,Chole Bhature,145,117,96
-2026-09-12,Saturday,Sunny,1,None,Samosa & Chai,246,193,92
-2026-09-12,Saturday,Sunny,1,None,Fried Rice,104,89,89
-2026-09-12,Saturday,Sunny,1,None,Sandwich,108,88,61
-2026-09-13,Sunday,Sunny,1,None,Veg Biryani,75,114,68
-2026-09-13,Sunday,Sunny,1,None,Chicken Biryani,115,151,92
-2026-09-13,Sunday,Sunny,1,None,Masala Dosa,103,111,77
-2026-09-13,Sunday,Sunny,1,None,Paneer Thali,57,82,40
-2026-09-13,Sunday,Sunny,1,None,Chole Bhature,96,118,81
-2026-09-13,Sunday,Sunny,1,None,Samosa & Chai,92,194,89
-2026-09-13,Sunday,Sunny,1,None,Fried Rice,89,94,56
-2026-09-13,Sunday,Sunny,1,None,Sandwich,61,88,49
-2026-09-14,Monday,Sunny,0,None,Veg Biryani,68,112,124
-2026-09-14,Monday,Sunny,0,None,Chicken Biryani,92,153,168
-2026-09-14,Monday,Sunny,0,None,Masala Dosa,77,110,116
-2026-09-14,Monday,Sunny,0,None,Paneer Thali,40,80,118
-2026-09-14,Monday,Sunny,0,None,Chole Bhature,81,116,94
-2026-09-14,Monday,Sunny,0,None,Samosa & Chai,89,187,229
-2026-09-14,Monday,Sunny,0,None,Fried Rice,56,95,122
-2026-09-14,Monday,Sunny,0,None,Sandwich,49,89,74
-2026-09-15,Tuesday,Cloudy,0,Exam Period,Veg Biryani,124,116,119
-2026-09-15,Tuesday,Cloudy,0,Exam Period,Chicken Biryani,168,153,148
-2026-09-15,Tuesday,Cloudy,0,Exam Period,Masala Dosa,116,110,96
-2026-09-15,Tuesday,Cloudy,0,Exam Period,Paneer Thali,118,84,90
-2026-09-15,Tuesday,Cloudy,0,Exam Period,Chole Bhature,94,114,102
-2026-09-15,Tuesday,Cloudy,0,Exam Period,Samosa & Chai,229,189,285
-2026-09-15,Tuesday,Cloudy,0,Exam Period,Fried Rice,122,95,111
-2026-09-15,Tuesday,Cloudy,0,Exam Period,Sandwich,74,85,119
-2026-09-16,Wednesday,Sunny,0,None,Veg Biryani,119,116,156
-2026-09-16,Wednesday,Sunny,0,None,Chicken Biryani,148,151,167
-2026-09-16,Wednesday,Sunny,0,None,Masala Dosa,96,108,126
-2026-09-16,Wednesday,Sunny,0,None,Paneer Thali,90,83,120
-2026-09-16,Wednesday,Sunny,0,None,Chole Bhature,102,113,123
-2026-09-16,Wednesday,Sunny,0,None,Samosa & Chai,285,192,244
-2026-09-16,Wednesday,Sunny,0,None,Fried Rice,111,94,118
-2026-09-16,Wednesday,Sunny,0,None,Sandwich,119,85,97
-2026-09-17,Thursday,Sunny,0,None,Veg Biryani,156,112,151
-2026-09-17,Thursday,Sunny,0,None,Chicken Biryani,167,147,185
-2026-09-17,Thursday,Sunny,0,None,Masala Dosa,126,106,124
-2026-09-17,Thursday,Sunny,0,None,Paneer Thali,120,82,123
-2026-09-17,Thursday,Sunny,0,None,Chole Bhature,123,109,121
-2026-09-17,Thursday,Sunny,0,None,Samosa & Chai,244,188,235
-2026-09-17,Thursday,Sunny,0,None,Fried Rice,118,94,123
-2026-09-17,Thursday,Sunny,0,None,Sandwich,97,81,94
-2026-09-18,Friday,Sunny,0,None,Veg Biryani,151,121,172
-2026-09-18,Friday,Sunny,0,None,Chicken Biryani,185,157,191
-2026-09-18,Friday,Sunny,0,None,Masala Dosa,124,112,159
-2026-09-18,Friday,Sunny,0,None,Paneer Thali,123,94,130
-2026-09-18,Friday,Sunny,0,None,Chole Bhature,121,109,150
-2026-09-18,Friday,Sunny,0,None,Samosa & Chai,235,203,283
-2026-09-18,Friday,Sunny,0,None,Fried Rice,123,103,131
-2026-09-18,Friday,Sunny,0,None,Sandwich,94,86,103
-2026-09-19,Saturday,Sunny,1,None,Veg Biryani,172,124,59
-2026-09-19,Saturday,Sunny,1,None,Chicken Biryani,191,152,113
-2026-09-19,Saturday,Sunny,1,None,Masala Dosa,159,114,72
-2026-09-19,Saturday,Sunny,1,None,Paneer Thali,130,97,63
-2026-09-19,Saturday,Sunny,1,None,Chole Bhature,150,110,77
-2026-09-19,Saturday,Sunny,1,None,Samosa & Chai,283,208,143
-2026-09-19,Saturday,Sunny,1,None,Fried Rice,131,107,66
-2026-09-19,Saturday,Sunny,1,None,Sandwich,103,85,60
-2026-09-20,Sunday,Sunny,1,Sports Meet,Veg Biryani,59,121,79
-2026-09-20,Sunday,Sunny,1,Sports Meet,Chicken Biryani,113,152,121
-2026-09-20,Sunday,Sunny,1,Sports Meet,Masala Dosa,72,110,93
-2026-09-20,Sunday,Sunny,1,Sports Meet,Paneer Thali,63,98,61
-2026-09-20,Sunday,Sunny,1,Sports Meet,Chole Bhature,77,107,111
-2026-09-20,Sunday,Sunny,1,Sports Meet,Samosa & Chai,143,215,126
-2026-09-20,Sunday,Sunny,1,Sports Meet,Fried Rice,66,104,66
-2026-09-20,Sunday,Sunny,1,Sports Meet,Sandwich,60,85,66
+2026-09-13,Sunday,Cloudy,1,Sports Meet,Veg Biryani,36,48,28
+2026-09-13,Sunday,Cloudy,1,Sports Meet,Chicken Biryani,46,62,37
+2026-09-13,Sunday,Cloudy,1,Sports Meet,Masala Dosa,34,45,29
+2026-09-13,Sunday,Cloudy,1,Sports Meet,Paneer Thali,27,36,20
+2026-09-13,Sunday,Cloudy,1,Sports Meet,Chole Bhature,33,44,32
+2026-09-13,Sunday,Cloudy,1,Sports Meet,Samosa & Chai,56,75,39
+2026-09-13,Sunday,Cloudy,1,Sports Meet,Fried Rice,28,38,25
+2026-09-13,Sunday,Cloudy,1,Sports Meet,Sandwich,24,32,20
+2026-09-14,Monday,Cloudy,0,None,Veg Biryani,28,28,48
+2026-09-14,Monday,Cloudy,0,None,Chicken Biryani,37,37,65
+2026-09-14,Monday,Cloudy,0,None,Masala Dosa,29,29,39
+2026-09-14,Monday,Cloudy,0,None,Paneer Thali,20,20,35
+2026-09-14,Monday,Cloudy,0,None,Chole Bhature,32,32,45
+2026-09-14,Monday,Cloudy,0,None,Samosa & Chai,39,39,75
+2026-09-14,Monday,Cloudy,0,None,Fried Rice,25,25,35
+2026-09-14,Monday,Cloudy,0,None,Sandwich,20,20,26
+2026-09-15,Tuesday,Sunny,0,None,Veg Biryani,48,38,45
+2026-09-15,Tuesday,Sunny,0,None,Chicken Biryani,65,51,63
+2026-09-15,Tuesday,Sunny,0,None,Masala Dosa,39,34,43
+2026-09-15,Tuesday,Sunny,0,None,Paneer Thali,35,28,33
+2026-09-15,Tuesday,Sunny,0,None,Chole Bhature,45,38,48
+2026-09-15,Tuesday,Sunny,0,None,Samosa & Chai,75,57,74
+2026-09-15,Tuesday,Sunny,0,None,Fried Rice,35,30,38
+2026-09-15,Tuesday,Sunny,0,None,Sandwich,26,23,29
+2026-09-16,Wednesday,Cloudy,0,None,Veg Biryani,45,40,53
+2026-09-16,Wednesday,Cloudy,0,None,Chicken Biryani,63,55,70
+2026-09-16,Wednesday,Cloudy,0,None,Masala Dosa,43,37,41
+2026-09-16,Wednesday,Cloudy,0,None,Paneer Thali,33,29,41
+2026-09-16,Wednesday,Cloudy,0,None,Chole Bhature,48,42,47
+2026-09-16,Wednesday,Cloudy,0,None,Samosa & Chai,74,63,89
+2026-09-16,Wednesday,Cloudy,0,None,Fried Rice,38,33,41
+2026-09-16,Wednesday,Cloudy,0,None,Sandwich,29,25,34
+2026-09-17,Thursday,Sunny,0,None,Veg Biryani,53,44,49
+2026-09-17,Thursday,Sunny,0,None,Chicken Biryani,70,59,60
+2026-09-17,Thursday,Sunny,0,None,Masala Dosa,41,38,48
+2026-09-17,Thursday,Sunny,0,None,Paneer Thali,41,32,34
+2026-09-17,Thursday,Sunny,0,None,Chole Bhature,47,43,45
+2026-09-17,Thursday,Sunny,0,None,Samosa & Chai,89,69,70
+2026-09-17,Thursday,Sunny,0,None,Fried Rice,41,35,36
+2026-09-17,Thursday,Sunny,0,None,Sandwich,34,27,33
+2026-09-18,Friday,Cloudy,0,Exam Period,Veg Biryani,49,45,57
+2026-09-18,Friday,Cloudy,0,Exam Period,Chicken Biryani,60,59,71
+2026-09-18,Friday,Cloudy,0,Exam Period,Masala Dosa,48,40,44
+2026-09-18,Friday,Cloudy,0,Exam Period,Paneer Thali,34,33,40
+2026-09-18,Friday,Cloudy,0,Exam Period,Chole Bhature,45,43,46
+2026-09-18,Friday,Cloudy,0,Exam Period,Samosa & Chai,70,69,115
+2026-09-18,Friday,Cloudy,0,Exam Period,Fried Rice,36,35,42
+2026-09-18,Friday,Cloudy,0,Exam Period,Sandwich,33,28,42
+2026-09-19,Saturday,Sunny,1,None,Veg Biryani,57,47,23
+2026-09-19,Saturday,Sunny,1,None,Chicken Biryani,71,61,26
+2026-09-19,Saturday,Sunny,1,None,Masala Dosa,44,41,28
+2026-09-19,Saturday,Sunny,1,None,Paneer Thali,40,34,14
+2026-09-19,Saturday,Sunny,1,None,Chole Bhature,46,44,26
+2026-09-19,Saturday,Sunny,1,None,Samosa & Chai,115,77,34
+2026-09-19,Saturday,Sunny,1,None,Fried Rice,42,36,21
+2026-09-19,Saturday,Sunny,1,None,Sandwich,42,31,20
+2026-09-20,Sunday,Rainy,1,None,Veg Biryani,23,43,22
+2026-09-20,Sunday,Rainy,1,None,Chicken Biryani,26,56,33
+2026-09-20,Sunday,Rainy,1,None,Masala Dosa,28,39,20
+2026-09-20,Sunday,Rainy,1,None,Paneer Thali,14,31,16
+2026-09-20,Sunday,Rainy,1,None,Chole Bhature,26,41,27
+2026-09-20,Sunday,Rainy,1,None,Samosa & Chai,34,71,39
+2026-09-20,Sunday,Rainy,1,None,Fried Rice,21,34,17
+2026-09-20,Sunday,Rainy,1,None,Sandwich,20,29,10
+2026-09-21,Monday,Sunny,0,None,Veg Biryani,22,42,48
+2026-09-21,Monday,Sunny,0,None,Chicken Biryani,33,55,63
+2026-09-21,Monday,Sunny,0,None,Masala Dosa,20,38,43
+2026-09-21,Monday,Sunny,0,None,Paneer Thali,16,30,36
+2026-09-21,Monday,Sunny,0,None,Chole Bhature,27,41,43
+2026-09-21,Monday,Sunny,0,None,Samosa & Chai,39,71,69
+2026-09-21,Monday,Sunny,0,None,Fried Rice,17,33,37
+2026-09-21,Monday,Sunny,0,None,Sandwich,10,28,33
+2026-09-22,Tuesday,Cloudy,0,College Fest,Veg Biryani,48,42,72
+2026-09-22,Tuesday,Cloudy,0,College Fest,Chicken Biryani,63,55,104
+2026-09-22,Tuesday,Cloudy,0,College Fest,Masala Dosa,43,38,46
+2026-09-22,Tuesday,Cloudy,0,College Fest,Paneer Thali,36,31,48
+2026-09-22,Tuesday,Cloudy,0,College Fest,Chole Bhature,43,40,62
+2026-09-22,Tuesday,Cloudy,0,College Fest,Samosa & Chai,69,70,131
+2026-09-22,Tuesday,Cloudy,0,College Fest,Fried Rice,37,33,52
+2026-09-22,Tuesday,Cloudy,0,College Fest,Sandwich,33,29,31
+2026-09-23,Wednesday,Sunny,0,Sports Meet,Veg Biryani,72,46,62
+2026-09-23,Wednesday,Sunny,0,Sports Meet,Chicken Biryani,104,61,82
+2026-09-23,Wednesday,Sunny,0,Sports Meet,Masala Dosa,46,39,63
+2026-09-23,Wednesday,Sunny,0,Sports Meet,Paneer Thali,48,33,46
+2026-09-23,Wednesday,Sunny,0,Sports Meet,Chole Bhature,62,42,56
+2026-09-23,Wednesday,Sunny,0,Sports Meet,Samosa & Chai,131,78,97
+2026-09-23,Wednesday,Sunny,0,Sports Meet,Fried Rice,52,35,52
+2026-09-23,Wednesday,Sunny,0,Sports Meet,Sandwich,31,29,43
+2026-09-24,Thursday,Sunny,0,None,Veg Biryani,62,48,48
+2026-09-24,Thursday,Sunny,0,None,Chicken Biryani,82,63,65
+2026-09-24,Thursday,Sunny,0,None,Masala Dosa,63,42,46
+2026-09-24,Thursday,Sunny,0,None,Paneer Thali,46,33,39
+2026-09-24,Thursday,Sunny,0,None,Chole Bhature,56,44,43
+2026-09-24,Thursday,Sunny,0,None,Samosa & Chai,97,79,75
+2026-09-24,Thursday,Sunny,0,None,Fried Rice,52,37,38
+2026-09-24,Thursday,Sunny,0,None,Sandwich,43,30,30
+2026-09-25,Friday,Rainy,0,College Fest,Veg Biryani,48,47,99
+2026-09-25,Friday,Rainy,0,College Fest,Chicken Biryani,65,63,135
+2026-09-25,Friday,Rainy,0,College Fest,Masala Dosa,46,41,54
+2026-09-25,Friday,Rainy,0,College Fest,Paneer Thali,39,34,59
+2026-09-25,Friday,Rainy,0,College Fest,Chole Bhature,43,43,77
+2026-09-25,Friday,Rainy,0,College Fest,Samosa & Chai,75,80,197
+2026-09-25,Friday,Rainy,0,College Fest,Fried Rice,38,37,66
+2026-09-25,Friday,Rainy,0,College Fest,Sandwich,30,30,35
+2026-09-26,Saturday,Sunny,1,None,Veg Biryani,99,53,22
+2026-09-26,Saturday,Sunny,1,None,Chicken Biryani,135,73,33
+2026-09-26,Saturday,Sunny,1,None,Masala Dosa,54,43,31
+2026-09-26,Saturday,Sunny,1,None,Paneer Thali,59,37,15
+2026-09-26,Saturday,Sunny,1,None,Chole Bhature,77,48,29
+2026-09-26,Saturday,Sunny,1,None,Samosa & Chai,197,92,32
+2026-09-26,Saturday,Sunny,1,None,Fried Rice,66,40,15
+2026-09-26,Saturday,Sunny,1,None,Sandwich,35,29,18
+2026-09-27,Sunday,Cloudy,1,Sports Meet,Veg Biryani,22,53,27
+2026-09-27,Sunday,Cloudy,1,Sports Meet,Chicken Biryani,33,74,45
+2026-09-27,Sunday,Cloudy,1,Sports Meet,Masala Dosa,31,43,27
+2026-09-27,Sunday,Cloudy,1,Sports Meet,Paneer Thali,15,37,18
+2026-09-27,Sunday,Cloudy,1,Sports Meet,Chole Bhature,29,48,33
+2026-09-27,Sunday,Cloudy,1,Sports Meet,Samosa & Chai,32,91,36
+2026-09-27,Sunday,Cloudy,1,Sports Meet,Fried Rice,15,40,24
+2026-09-27,Sunday,Cloudy,1,Sports Meet,Sandwich,18,29,20
+2026-09-28,Monday,Rainy,1,None,Veg Biryani,27,54,33
+2026-09-28,Monday,Rainy,1,None,Chicken Biryani,45,75,40
+2026-09-28,Monday,Rainy,1,None,Masala Dosa,27,44,27
+2026-09-28,Monday,Rainy,1,None,Paneer Thali,18,37,16
+2026-09-28,Monday,Rainy,1,None,Chole Bhature,33,49,38
+2026-09-28,Monday,Rainy,1,None,Samosa & Chai,36,91,58
+2026-09-28,Monday,Rainy,1,None,Fried Rice,24,41,22
+2026-09-28,Monday,Rainy,1,None,Sandwich,20,30,15
+2026-09-29,Tuesday,Rainy,0,Sports Meet,Veg Biryani,33,52,73
+2026-09-29,Tuesday,Rainy,0,Sports Meet,Chicken Biryani,40,72,91
+2026-09-29,Tuesday,Rainy,0,Sports Meet,Masala Dosa,27,42,41
+2026-09-29,Tuesday,Rainy,0,Sports Meet,Paneer Thali,16,34,51
+2026-09-29,Tuesday,Rainy,0,Sports Meet,Chole Bhature,38,48,61
+2026-09-29,Tuesday,Rainy,0,Sports Meet,Samosa & Chai,58,89,135
+2026-09-29,Tuesday,Rainy,0,Sports Meet,Fried Rice,22,38,52
+2026-09-29,Tuesday,Rainy,0,Sports Meet,Sandwich,15,27,34
+2026-09-30,Wednesday,Cloudy,0,None,Veg Biryani,73,52,52
+2026-09-30,Wednesday,Cloudy,0,None,Chicken Biryani,91,70,69
+2026-09-30,Wednesday,Cloudy,0,None,Masala Dosa,41,41,46
+2026-09-30,Wednesday,Cloudy,0,None,Paneer Thali,51,35,38
+2026-09-30,Wednesday,Cloudy,0,None,Chole Bhature,61,48,50
+2026-09-30,Wednesday,Cloudy,0,None,Samosa & Chai,135,90,94
+2026-09-30,Wednesday,Cloudy,0,None,Fried Rice,52,38,39
+2026-09-30,Wednesday,Cloudy,0,None,Sandwich,34,28,31
+2026-10-01,Thursday,Sunny,0,College Fest,Veg Biryani,52,51,69
+2026-10-01,Thursday,Sunny,0,College Fest,Chicken Biryani,69,68,97
+2026-10-01,Thursday,Sunny,0,College Fest,Masala Dosa,46,39,54
+2026-10-01,Thursday,Sunny,0,College Fest,Paneer Thali,38,34,42
+2026-10-01,Thursday,Sunny,0,College Fest,Chole Bhature,50,47,61
+2026-10-01,Thursday,Sunny,0,College Fest,Samosa & Chai,94,90,120
+2026-10-01,Thursday,Sunny,0,College Fest,Fried Rice,39,37,50
+2026-10-01,Thursday,Sunny,0,College Fest,Sandwich,31,26,41
+2026-10-02,Friday,Sunny,0,None,Veg Biryani,69,54,56
+2026-10-02,Friday,Sunny,0,None,Chicken Biryani,97,73,75
+2026-10-02,Friday,Sunny,0,None,Masala Dosa,54,40,55
+2026-10-02,Friday,Sunny,0,None,Paneer Thali,42,34,42
+2026-10-02,Friday,Sunny,0,None,Chole Bhature,61,50,57
+2026-10-02,Friday,Sunny,0,None,Samosa & Chai,120,96,92
+2026-10-02,Friday,Sunny,0,None,Fried Rice,50,38,43
+2026-10-02,Friday,Sunny,0,None,Sandwich,41,28,40
+2026-10-03,Saturday,Rainy,1,None,Veg Biryani,56,47,25
+2026-10-03,Saturday,Rainy,1,None,Chicken Biryani,75,64,40
+2026-10-03,Saturday,Rainy,1,None,Masala Dosa,55,40,24
+2026-10-03,Saturday,Rainy,1,None,Paneer Thali,42,32,15
+2026-10-03,Saturday,Rainy,1,None,Chole Bhature,57,47,35
+2026-10-03,Saturday,Rainy,1,None,Samosa & Chai,92,81,47
+2026-10-03,Saturday,Rainy,1,None,Fried Rice,43,35,23
+2026-10-03,Saturday,Rainy,1,None,Sandwich,40,28,18
+2026-10-04,Sunday,Cloudy,1,None,Veg Biryani,25,48,21
+2026-10-04,Sunday,Cloudy,1,None,Chicken Biryani,40,65,28
+2026-10-04,Sunday,Cloudy,1,None,Masala Dosa,24,39,20
+2026-10-04,Sunday,Cloudy,1,None,Paneer Thali,15,32,12
+2026-10-04,Sunday,Cloudy,1,None,Chole Bhature,35,48,26
+2026-10-04,Sunday,Cloudy,1,None,Samosa & Chai,47,83,33
+2026-10-04,Sunday,Cloudy,1,None,Fried Rice,23,36,18
+2026-10-04,Sunday,Cloudy,1,None,Sandwich,18,28,16
+2026-10-05,Monday,Sunny,0,None,Veg Biryani,21,47,46
+2026-10-05,Monday,Sunny,0,None,Chicken Biryani,28,63,63
+2026-10-05,Monday,Sunny,0,None,Masala Dosa,20,38,42
+2026-10-05,Monday,Sunny,0,None,Paneer Thali,12,31,40
+2026-10-05,Monday,Sunny,0,None,Chole Bhature,26,47,43
+2026-10-05,Monday,Sunny,0,None,Samosa & Chai,33,83,68
+2026-10-05,Monday,Sunny,0,None,Fried Rice,18,35,34
+2026-10-05,Monday,Sunny,0,None,Sandwich,16,28,31
+2026-10-06,Tuesday,Cloudy,0,None,Veg Biryani,46,49,51
+2026-10-06,Tuesday,Cloudy,0,None,Chicken Biryani,63,66,68
+2026-10-06,Tuesday,Cloudy,0,None,Masala Dosa,42,40,43
+2026-10-06,Tuesday,Cloudy,0,None,Paneer Thali,40,34,38
+2026-10-06,Tuesday,Cloudy,0,None,Chole Bhature,43,48,45
+2026-10-06,Tuesday,Cloudy,0,None,Samosa & Chai,68,84,80
+2026-10-06,Tuesday,Cloudy,0,None,Fried Rice,34,37,39
+2026-10-06,Tuesday,Cloudy,0,None,Sandwich,31,30,31
+2026-10-07,Wednesday,Cloudy,0,None,Veg Biryani,51,46,55
+2026-10-07,Wednesday,Cloudy,0,None,Chicken Biryani,68,63,66
+2026-10-07,Wednesday,Cloudy,0,None,Masala Dosa,43,41,44
+2026-10-07,Wednesday,Cloudy,0,None,Paneer Thali,38,32,41
+2026-10-07,Wednesday,Cloudy,0,None,Chole Bhature,45,45,47
+2026-10-07,Wednesday,Cloudy,0,None,Samosa & Chai,80,76,90
+2026-10-07,Wednesday,Cloudy,0,None,Fried Rice,39,35,42
+2026-10-07,Wednesday,Cloudy,0,None,Sandwich,31,30,28
+2026-10-08,Thursday,Sunny,0,College Fest,Veg Biryani,55,46,69
+2026-10-08,Thursday,Sunny,0,College Fest,Chicken Biryani,66,62,97
+2026-10-08,Thursday,Sunny,0,College Fest,Masala Dosa,44,40,60
+2026-10-08,Thursday,Sunny,0,College Fest,Paneer Thali,41,33,47
+2026-10-08,Thursday,Sunny,0,College Fest,Chole Bhature,47,45,56
+2026-10-08,Thursday,Sunny,0,College Fest,Samosa & Chai,90,76,115
+2026-10-08,Thursday,Sunny,0,College Fest,Fried Rice,42,36,51
+2026-10-08,Thursday,Sunny,0,College Fest,Sandwich,28,29,41
+2026-10-09,Friday,Cloudy,0,None,Veg Biryani,69,46,63
+2026-10-09,Friday,Cloudy,0,None,Chicken Biryani,97,62,91
+2026-10-09,Friday,Cloudy,0,None,Masala Dosa,60,41,52
+2026-10-09,Friday,Cloudy,0,None,Paneer Thali,47,34,48
+2026-10-09,Friday,Cloudy,0,None,Chole Bhature,56,44,58
+2026-10-09,Friday,Cloudy,0,None,Samosa & Chai,115,75,105
+2026-10-09,Friday,Cloudy,0,None,Fried Rice,51,36,48
+2026-10-09,Friday,Cloudy,0,None,Sandwich,41,29,36
+2026-10-10,Saturday,Cloudy,1,None,Veg Biryani,63,47,22
+2026-10-10,Saturday,Cloudy,1,None,Chicken Biryani,91,65,33
+2026-10-10,Saturday,Cloudy,1,None,Masala Dosa,52,41,24
+2026-10-10,Saturday,Cloudy,1,None,Paneer Thali,48,34,16
+2026-10-10,Saturday,Cloudy,1,None,Chole Bhature,58,44,36
+2026-10-10,Saturday,Cloudy,1,None,Samosa & Chai,105,77,30
+2026-10-10,Saturday,Cloudy,1,None,Fried Rice,48,36,21
+2026-10-10,Saturday,Cloudy,1,None,Sandwich,36,29,13
+2026-10-11,Sunday,Sunny,1,Sports Meet,Veg Biryani,22,47,24
+2026-10-11,Sunday,Sunny,1,Sports Meet,Chicken Biryani,33,64,38
+2026-10-11,Sunday,Sunny,1,Sports Meet,Masala Dosa,24,41,30
+2026-10-11,Sunday,Sunny,1,Sports Meet,Paneer Thali,16,35,14
+2026-10-11,Sunday,Sunny,1,Sports Meet,Chole Bhature,36,44,29
+2026-10-11,Sunday,Sunny,1,Sports Meet,Samosa & Chai,30,74,38
+2026-10-11,Sunday,Sunny,1,Sports Meet,Fried Rice,21,36,19
+2026-10-11,Sunday,Sunny,1,Sports Meet,Sandwich,13,28,21
+2026-10-12,Monday,Sunny,0,Exam Period,Veg Biryani,24,47,40
+2026-10-12,Monday,Sunny,0,Exam Period,Chicken Biryani,38,65,50
+2026-10-12,Monday,Sunny,0,Exam Period,Masala Dosa,30,42,43
+2026-10-12,Monday,Sunny,0,Exam Period,Paneer Thali,14,35,31
+2026-10-12,Monday,Sunny,0,Exam Period,Chole Bhature,29,45,32
+2026-10-12,Monday,Sunny,0,Exam Period,Samosa & Chai,38,75,83
+2026-10-12,Monday,Sunny,0,Exam Period,Fried Rice,19,36,30
+2026-10-12,Monday,Sunny,0,Exam Period,Sandwich,21,29,37
+2026-10-13,Tuesday,Rainy,1,None,Veg Biryani,40,46,30
+2026-10-13,Tuesday,Rainy,1,None,Chicken Biryani,50,63,44
+2026-10-13,Tuesday,Rainy,1,None,Masala Dosa,43,42,26
+2026-10-13,Tuesday,Rainy,1,None,Paneer Thali,31,34,21
+2026-10-13,Tuesday,Rainy,1,None,Chole Bhature,32,43,35
+2026-10-13,Tuesday,Rainy,1,None,Samosa & Chai,83,77,52
+2026-10-13,Tuesday,Rainy,1,None,Fried Rice,30,36,24
+2026-10-13,Tuesday,Rainy,1,None,Sandwich,37,30,16
+2026-10-14,Wednesday,Cloudy,0,Sports Meet,Veg Biryani,30,43,72
+2026-10-14,Wednesday,Cloudy,0,Sports Meet,Chicken Biryani,44,60,88
+2026-10-14,Wednesday,Cloudy,0,Sports Meet,Masala Dosa,26,40,52
+2026-10-14,Wednesday,Cloudy,0,Sports Meet,Paneer Thali,21,31,52
+2026-10-14,Wednesday,Cloudy,0,Sports Meet,Chole Bhature,35,42,67
+2026-10-14,Wednesday,Cloudy,0,Sports Meet,Samosa & Chai,52,73,116
+2026-10-14,Wednesday,Cloudy,0,Sports Meet,Fried Rice,24,34,50
+2026-10-14,Wednesday,Cloudy,0,Sports Meet,Sandwich,16,27,37
+2026-10-15,Thursday,Sunny,0,Exam Period,Veg Biryani,72,46,46
+2026-10-15,Thursday,Sunny,0,Exam Period,Chicken Biryani,88,63,54
+2026-10-15,Thursday,Sunny,0,Exam Period,Masala Dosa,52,41,42
+2026-10-15,Thursday,Sunny,0,Exam Period,Paneer Thali,52,33,34
+2026-10-15,Thursday,Sunny,0,Exam Period,Chole Bhature,67,45,37
+2026-10-15,Thursday,Sunny,0,Exam Period,Samosa & Chai,116,77,88
+2026-10-15,Thursday,Sunny,0,Exam Period,Fried Rice,50,35,28
+2026-10-15,Thursday,Sunny,0,Exam Period,Sandwich,37,29,35
+2026-10-16,Friday,Cloudy,0,College Fest,Veg Biryani,46,42,86
+2026-10-16,Friday,Cloudy,0,College Fest,Chicken Biryani,54,57,116
+2026-10-16,Friday,Cloudy,0,College Fest,Masala Dosa,42,38,67
+2026-10-16,Friday,Cloudy,0,College Fest,Paneer Thali,34,31,53
+2026-10-16,Friday,Cloudy,0,College Fest,Chole Bhature,37,42,73
+2026-10-16,Friday,Cloudy,0,College Fest,Samosa & Chai,88,73,159
+2026-10-16,Friday,Cloudy,0,College Fest,Fried Rice,28,31,65
+2026-10-16,Friday,Cloudy,0,College Fest,Sandwich,35,28,39
+2026-10-17,Saturday,Sunny,1,Sports Meet,Veg Biryani,86,46,31
+2026-10-17,Saturday,Sunny,1,Sports Meet,Chicken Biryani,116,60,40
+2026-10-17,Saturday,Sunny,1,Sports Meet,Masala Dosa,67,41,31
+2026-10-17,Saturday,Sunny,1,Sports Meet,Paneer Thali,53,32,19
+2026-10-17,Saturday,Sunny,1,Sports Meet,Chole Bhature,73,44,36
+2026-10-17,Saturday,Sunny,1,Sports Meet,Samosa & Chai,159,81,38
+2026-10-17,Saturday,Sunny,1,Sports Meet,Fried Rice,65,34,24
+2026-10-17,Saturday,Sunny,1,Sports Meet,Sandwich,39,28,22
+2026-10-18,Sunday,Cloudy,1,None,Veg Biryani,31,47,22
+2026-10-18,Sunday,Cloudy,1,None,Chicken Biryani,40,61,32
+2026-10-18,Sunday,Cloudy,1,None,Masala Dosa,31,42,26
+2026-10-18,Sunday,Cloudy,1,None,Paneer Thali,19,32,11
+2026-10-18,Sunday,Cloudy,1,None,Chole Bhature,36,44,32
+2026-10-18,Sunday,Cloudy,1,None,Samosa & Chai,38,82,25
+2026-10-18,Sunday,Cloudy,1,None,Fried Rice,24,34,17
+2026-10-18,Sunday,Cloudy,1,None,Sandwich,22,30,16
+2026-10-19,Monday,Cloudy,0,Exam Period,Veg Biryani,22,47,44
+2026-10-19,Monday,Cloudy,0,Exam Period,Chicken Biryani,32,61,54
+2026-10-19,Monday,Cloudy,0,Exam Period,Masala Dosa,26,41,34
+2026-10-19,Monday,Cloudy,0,Exam Period,Paneer Thali,11,32,31
+2026-10-19,Monday,Cloudy,0,Exam Period,Chole Bhature,32,45,38
+2026-10-19,Monday,Cloudy,0,Exam Period,Samosa & Chai,25,80,96
+2026-10-19,Monday,Cloudy,0,Exam Period,Fried Rice,17,34,34
+2026-10-19,Monday,Cloudy,0,Exam Period,Sandwich,16,29,30
+2026-10-20,Tuesday,Rainy,0,None,Veg Biryani,44,47,61
+2026-10-20,Tuesday,Rainy,0,None,Chicken Biryani,54,61,75
+2026-10-20,Tuesday,Rainy,0,None,Masala Dosa,34,40,38
+2026-10-20,Tuesday,Rainy,0,None,Paneer Thali,31,32,42
+2026-10-20,Tuesday,Rainy,0,None,Chole Bhature,38,45,49
+2026-10-20,Tuesday,Rainy,0,None,Samosa & Chai,96,82,105
+2026-10-20,Tuesday,Rainy,0,None,Fried Rice,34,35,45
+2026-10-20,Tuesday,Rainy,0,None,Sandwich,30,28,26
+2026-10-21,Wednesday,Cloudy,0,None,Veg Biryani,61,52,54
+2026-10-21,Wednesday,Cloudy,0,None,Chicken Biryani,75,66,70
+2026-10-21,Wednesday,Cloudy,0,None,Masala Dosa,38,41,47
+2026-10-21,Wednesday,Cloudy,0,None,Paneer Thali,42,35,39
+2026-10-21,Wednesday,Cloudy,0,None,Chole Bhature,49,47,50
+2026-10-21,Wednesday,Cloudy,0,None,Samosa & Chai,105,90,89
+2026-10-21,Wednesday,Cloudy,0,None,Fried Rice,45,38,42
+2026-10-21,Wednesday,Cloudy,0,None,Sandwich,26,29,32
+2026-10-22,Thursday,Sunny,0,None,Veg Biryani,54,49,51
+2026-10-22,Thursday,Sunny,0,None,Chicken Biryani,70,63,66
+2026-10-22,Thursday,Sunny,0,None,Masala Dosa,47,41,49
+2026-10-22,Thursday,Sunny,0,None,Paneer Thali,39,33,37
+2026-10-22,Thursday,Sunny,0,None,Chole Bhature,50,45,47
+2026-10-22,Thursday,Sunny,0,None,Samosa & Chai,89,86,75
+2026-10-22,Thursday,Sunny,0,None,Fried Rice,42,36,39
+2026-10-22,Thursday,Sunny,0,None,Sandwich,32,29,32
+2026-10-23,Friday,Cloudy,0,None,Veg Biryani,51,50,62
+2026-10-23,Friday,Cloudy,0,None,Chicken Biryani,66,65,81
+2026-10-23,Friday,Cloudy,0,None,Masala Dosa,49,42,48
+2026-10-23,Friday,Cloudy,0,None,Paneer Thali,37,33,50
+2026-10-23,Friday,Cloudy,0,None,Chole Bhature,47,46,53
+2026-10-23,Friday,Cloudy,0,None,Samosa & Chai,75,84,98
+2026-10-23,Friday,Cloudy,0,None,Fried Rice,39,38,51
+2026-10-23,Friday,Cloudy,0,None,Sandwich,32,28,36
+2026-10-24,Saturday,Rainy,1,None,Veg Biryani,62,46,29
+2026-10-24,Saturday,Rainy,1,None,Chicken Biryani,81,60,40
+2026-10-24,Saturday,Rainy,1,None,Masala Dosa,48,39,21
+2026-10-24,Saturday,Rainy,1,None,Paneer Thali,50,33,15
+2026-10-24,Saturday,Rainy,1,None,Chole Bhature,53,44,32
+2026-10-24,Saturday,Rainy,1,None,Samosa & Chai,98,75,43
+2026-10-24,Saturday,Rainy,1,None,Fried Rice,51,36,23
+2026-10-24,Saturday,Rainy,1,None,Sandwich,36,28,14
+2026-10-25,Sunday,Rainy,1,None,Veg Biryani,29,46,22
+2026-10-25,Sunday,Rainy,1,None,Chicken Biryani,40,60,33
+2026-10-25,Sunday,Rainy,1,None,Masala Dosa,21,38,20
+2026-10-25,Sunday,Rainy,1,None,Paneer Thali,15,32,13
+2026-10-25,Sunday,Rainy,1,None,Chole Bhature,32,43,26
+2026-10-25,Sunday,Rainy,1,None,Samosa & Chai,43,76,41
+2026-10-25,Sunday,Rainy,1,None,Fried Rice,23,36,19
+2026-10-25,Sunday,Rainy,1,None,Sandwich,14,27,12
+2026-10-26,Monday,Cloudy,0,None,Veg Biryani,22,46,48
+2026-10-26,Monday,Cloudy,0,None,Chicken Biryani,33,60,64
+2026-10-26,Monday,Cloudy,0,None,Masala Dosa,20,37,36
+2026-10-26,Monday,Cloudy,0,None,Paneer Thali,13,32,33
+2026-10-26,Monday,Cloudy,0,None,Chole Bhature,26,42,43
+2026-10-26,Monday,Cloudy,0,None,Samosa & Chai,41,78,80
+2026-10-26,Monday,Cloudy,0,None,Fried Rice,19,36,39
+2026-10-26,Monday,Cloudy,0,None,Sandwich,12,26,30
+2026-10-27,Tuesday,Cloudy,0,College Fest,Veg Biryani,48,47,75
+2026-10-27,Tuesday,Cloudy,0,College Fest,Chicken Biryani,64,61,99
+2026-10-27,Tuesday,Cloudy,0,College Fest,Masala Dosa,36,37,52
+2026-10-27,Tuesday,Cloudy,0,College Fest,Paneer Thali,33,33,45
+2026-10-27,Tuesday,Cloudy,0,College Fest,Chole Bhature,43,43,62
+2026-10-27,Tuesday,Cloudy,0,College Fest,Samosa & Chai,80,76,132
+2026-10-27,Tuesday,Cloudy,0,College Fest,Fried Rice,39,37,52
+2026-10-27,Tuesday,Cloudy,0,College Fest,Sandwich,30,26,33
+2026-10-28,Wednesday,Cloudy,0,College Fest,Veg Biryani,75,49,78
+2026-10-28,Wednesday,Cloudy,0,College Fest,Chicken Biryani,99,65,109
+2026-10-28,Wednesday,Cloudy,0,College Fest,Masala Dosa,52,39,55
+2026-10-28,Wednesday,Cloudy,0,College Fest,Paneer Thali,45,33,50
+2026-10-28,Wednesday,Cloudy,0,College Fest,Chole Bhature,62,45,66
+2026-10-28,Wednesday,Cloudy,0,College Fest,Samosa & Chai,132,80,138
+2026-10-28,Wednesday,Cloudy,0,College Fest,Fried Rice,52,38,55
+2026-10-28,Wednesday,Cloudy,0,College Fest,Sandwich,33,27,37
+2026-10-29,Thursday,Rainy,0,None,Veg Biryani,78,52,60
+2026-10-29,Thursday,Rainy,0,None,Chicken Biryani,109,70,74
+2026-10-29,Thursday,Rainy,0,None,Masala Dosa,55,40,37
+2026-10-29,Thursday,Rainy,0,None,Paneer Thali,50,35,42
+2026-10-29,Thursday,Rainy,0,None,Chole Bhature,66,47,55
+2026-10-29,Thursday,Rainy,0,None,Samosa & Chai,138,87,112
+2026-10-29,Thursday,Rainy,0,None,Fried Rice,55,40,48
+2026-10-29,Thursday,Rainy,0,None,Sandwich,37,28,24
+2026-10-30,Friday,Cloudy,0,College Fest,Veg Biryani,60,53,89
+2026-10-30,Friday,Cloudy,0,College Fest,Chicken Biryani,74,71,120
+2026-10-30,Friday,Cloudy,0,College Fest,Masala Dosa,37,38,68
+2026-10-30,Friday,Cloudy,0,College Fest,Paneer Thali,42,35,54
+2026-10-30,Friday,Cloudy,0,College Fest,Chole Bhature,55,48,72
+2026-10-30,Friday,Cloudy,0,College Fest,Samosa & Chai,112,92,157
+2026-10-30,Friday,Cloudy,0,College Fest,Fried Rice,48,41,58
+2026-10-30,Friday,Cloudy,0,College Fest,Sandwich,24,27,41
+2026-10-31,Saturday,Cloudy,1,None,Veg Biryani,89,57,22
+2026-10-31,Saturday,Cloudy,1,None,Chicken Biryani,120,77,34
+2026-10-31,Saturday,Cloudy,1,None,Masala Dosa,68,41,26
+2026-10-31,Saturday,Cloudy,1,None,Paneer Thali,54,36,19
+2026-10-31,Saturday,Cloudy,1,None,Chole Bhature,72,51,32
+2026-10-31,Saturday,Cloudy,1,None,Samosa & Chai,157,100,34
+2026-10-31,Saturday,Cloudy,1,None,Fried Rice,58,42,18
+2026-10-31,Saturday,Cloudy,1,None,Sandwich,41,27,18
+2026-11-01,Sunday,Cloudy,1,None,Veg Biryani,22,56,18
+2026-11-01,Sunday,Cloudy,1,None,Chicken Biryani,34,76,35
+2026-11-01,Sunday,Cloudy,1,None,Masala Dosa,26,42,25
+2026-11-01,Sunday,Cloudy,1,None,Paneer Thali,19,37,13
+2026-11-01,Sunday,Cloudy,1,None,Chole Bhature,32,51,22
+2026-11-01,Sunday,Cloudy,1,None,Samosa & Chai,34,99,37
+2026-11-01,Sunday,Cloudy,1,None,Fried Rice,18,41,17
+2026-11-01,Sunday,Cloudy,1,None,Sandwich,18,28,17
+2026-11-02,Monday,Cloudy,0,None,Veg Biryani,18,56,45
+2026-11-02,Monday,Cloudy,0,None,Chicken Biryani,35,76,61
+2026-11-02,Monday,Cloudy,0,None,Masala Dosa,25,43,40
+2026-11-02,Monday,Cloudy,0,None,Paneer Thali,13,37,36
+2026-11-02,Monday,Cloudy,0,None,Chole Bhature,22,50,43
+2026-11-02,Monday,Cloudy,0,None,Samosa & Chai,37,99,83
+2026-11-02,Monday,Cloudy,0,None,Fried Rice,17,41,36
+2026-11-02,Monday,Cloudy,0,None,Sandwich,17,29,27
+2026-11-03,Tuesday,Sunny,0,None,Veg Biryani,45,55,48
+2026-11-03,Tuesday,Sunny,0,None,Chicken Biryani,61,76,64
+2026-11-03,Tuesday,Sunny,0,None,Masala Dosa,40,43,47
+2026-11-03,Tuesday,Sunny,0,None,Paneer Thali,36,37,34
+2026-11-03,Tuesday,Sunny,0,None,Chole Bhature,43,50,40
+2026-11-03,Tuesday,Sunny,0,None,Samosa & Chai,83,99,79
+2026-11-03,Tuesday,Sunny,0,None,Fried Rice,36,41,39
+2026-11-03,Tuesday,Sunny,0,None,Sandwich,27,28,31
+2026-11-04,Wednesday,Cloudy,0,None,Veg Biryani,48,51,58
+2026-11-04,Wednesday,Cloudy,0,None,Chicken Biryani,64,71,70
+2026-11-04,Wednesday,Cloudy,0,None,Masala Dosa,47,43,47
+2026-11-04,Wednesday,Cloudy,0,None,Paneer Thali,34,35,40
+2026-11-04,Wednesday,Cloudy,0,None,Chole Bhature,40,47,54
+2026-11-04,Wednesday,Cloudy,0,None,Samosa & Chai,79,91,96
+2026-11-04,Wednesday,Cloudy,0,None,Fried Rice,39,39,42
+2026-11-04,Wednesday,Cloudy,0,None,Sandwich,31,28,32
+2026-11-05,Thursday,Cloudy,0,None,Veg Biryani,58,49,54
+2026-11-05,Thursday,Cloudy,0,None,Chicken Biryani,70,65,72
+2026-11-05,Thursday,Cloudy,0,None,Masala Dosa,47,41,40
+2026-11-05,Thursday,Cloudy,0,None,Paneer Thali,40,34,40
+2026-11-05,Thursday,Cloudy,0,None,Chole Bhature,54,45,50
+2026-11-05,Thursday,Cloudy,0,None,Samosa & Chai,96,85,81
+2026-11-05,Thursday,Cloudy,0,None,Fried Rice,42,37,39
+2026-11-05,Thursday,Cloudy,0,None,Sandwich,32,27,25
+2026-11-06,Friday,Sunny,0,College Fest,Veg Biryani,54,48,80
+2026-11-06,Friday,Sunny,0,College Fest,Chicken Biryani,72,65,114
+2026-11-06,Friday,Sunny,0,College Fest,Masala Dosa,40,42,71
+2026-11-06,Friday,Sunny,0,College Fest,Paneer Thali,40,34,53
+2026-11-06,Friday,Sunny,0,College Fest,Chole Bhature,50,45,74
+2026-11-06,Friday,Sunny,0,College Fest,Samosa & Chai,81,81,135
+2026-11-06,Friday,Sunny,0,College Fest,Fried Rice,39,36,55
+2026-11-06,Friday,Sunny,0,College Fest,Sandwich,25,27,47
+2026-11-07,Saturday,Sunny,1,Sports Meet,Veg Biryani,80,46,29
+2026-11-07,Saturday,Sunny,1,Sports Meet,Chicken Biryani,114,64,39
+2026-11-07,Saturday,Sunny,1,Sports Meet,Masala Dosa,71,42,28
+2026-11-07,Saturday,Sunny,1,Sports Meet,Paneer Thali,53,34,18
+2026-11-07,Saturday,Sunny,1,Sports Meet,Chole Bhature,74,45,32
+2026-11-07,Saturday,Sunny,1,Sports Meet,Samosa & Chai,135,78,42
+2026-11-07,Saturday,Sunny,1,Sports Meet,Fried Rice,55,35,24
+2026-11-07,Saturday,Sunny,1,Sports Meet,Sandwich,47,28,21
+2026-11-08,Sunday,Cloudy,1,None,Veg Biryani,29,47,20
+2026-11-08,Sunday,Cloudy,1,None,Chicken Biryani,39,65,27
+2026-11-08,Sunday,Cloudy,1,None,Masala Dosa,28,43,22
+2026-11-08,Sunday,Cloudy,1,None,Paneer Thali,18,33,16
+2026-11-08,Sunday,Cloudy,1,None,Chole Bhature,32,45,24
+2026-11-08,Sunday,Cloudy,1,None,Samosa & Chai,42,79,34
+2026-11-08,Sunday,Cloudy,1,None,Fried Rice,24,36,16
+2026-11-08,Sunday,Cloudy,1,None,Sandwich,21,29,13
+2026-11-09,Monday,Sunny,0,None,Veg Biryani,20,48,45
+2026-11-09,Monday,Sunny,0,None,Chicken Biryani,27,64,56
+2026-11-09,Monday,Sunny,0,None,Masala Dosa,22,42,41
+2026-11-09,Monday,Sunny,0,None,Paneer Thali,16,34,32
+2026-11-09,Monday,Sunny,0,None,Chole Bhature,24,45,47
+2026-11-09,Monday,Sunny,0,None,Samosa & Chai,34,79,71
+2026-11-09,Monday,Sunny,0,None,Fried Rice,16,36,35
+2026-11-09,Monday,Sunny,0,None,Sandwich,13,28,31
+2026-11-10,Tuesday,Cloudy,0,None,Veg Biryani,45,48,52
+2026-11-10,Tuesday,Cloudy,0,None,Chicken Biryani,56,63,66
+2026-11-10,Tuesday,Cloudy,0,None,Masala Dosa,41,42,43
+2026-11-10,Tuesday,Cloudy,0,None,Paneer Thali,32,33,40
+2026-11-10,Tuesday,Cloudy,0,None,Chole Bhature,47,46,45
+2026-11-10,Tuesday,Cloudy,0,None,Samosa & Chai,71,77,83
+2026-11-10,Tuesday,Cloudy,0,None,Fried Rice,35,36,40
+2026-11-10,Tuesday,Cloudy,0,None,Sandwich,31,29,24
+2026-11-11,Wednesday,Cloudy,0,None,Veg Biryani,52,48,51
+2026-11-11,Wednesday,Cloudy,0,None,Chicken Biryani,66,63,74
+2026-11-11,Wednesday,Cloudy,0,None,Masala Dosa,43,42,48
+2026-11-11,Wednesday,Cloudy,0,None,Paneer Thali,40,34,40
+2026-11-11,Wednesday,Cloudy,0,None,Chole Bhature,45,47,50
+2026-11-11,Wednesday,Cloudy,0,None,Samosa & Chai,83,77,91
+2026-11-11,Wednesday,Cloudy,0,None,Fried Rice,40,36,48
+2026-11-11,Wednesday,Cloudy,0,None,Sandwich,24,28,32
+2026-11-12,Thursday,Rainy,0,Exam Period,Veg Biryani,51,47,52
+2026-11-12,Thursday,Rainy,0,Exam Period,Chicken Biryani,74,64,64
+2026-11-12,Thursday,Rainy,0,Exam Period,Masala Dosa,48,42,28
+2026-11-12,Thursday,Rainy,0,Exam Period,Paneer Thali,40,34,37
+2026-11-12,Thursday,Rainy,0,Exam Period,Chole Bhature,50,46,44
+2026-11-12,Thursday,Rainy,0,Exam Period,Samosa & Chai,91,77,120
+2026-11-12,Thursday,Rainy,0,Exam Period,Fried Rice,48,37,38
+2026-11-12,Thursday,Rainy,0,Exam Period,Sandwich,32,28,27
+2026-11-13,Friday,Sunny,0,None,Veg Biryani,52,47,62
+2026-11-13,Friday,Sunny,0,None,Chicken Biryani,64,63,77
+2026-11-13,Friday,Sunny,0,None,Masala Dosa,28,40,54
+2026-11-13,Friday,Sunny,0,None,Paneer Thali,37,34,46
+2026-11-13,Friday,Sunny,0,None,Chole Bhature,44,45,53
+2026-11-13,Friday,Sunny,0,None,Samosa & Chai,120,82,87
+2026-11-13,Friday,Sunny,0,None,Fried Rice,38,37,49
+2026-11-13,Friday,Sunny,0,None,Sandwich,27,28,39
+2026-11-14,Saturday,Cloudy,1,None,Veg Biryani,62,44,22
+2026-11-14,Saturday,Cloudy,1,None,Chicken Biryani,77,58,33
+2026-11-14,Saturday,Cloudy,1,None,Masala Dosa,54,38,23
+2026-11-14,Saturday,Cloudy,1,None,Paneer Thali,46,33,13
+2026-11-14,Saturday,Cloudy,1,None,Chole Bhature,53,42,32
+2026-11-14,Saturday,Cloudy,1,None,Samosa & Chai,87,75,43
+2026-11-14,Saturday,Cloudy,1,None,Fried Rice,49,36,17
+2026-11-14,Saturday,Cloudy,1,None,Sandwich,39,27,18
+2026-11-15,Sunday,Cloudy,1,None,Veg Biryani,22,43,20
+2026-11-15,Sunday,Cloudy,1,None,Chicken Biryani,33,57,28
+2026-11-15,Sunday,Cloudy,1,None,Masala Dosa,23,37,20
+2026-11-15,Sunday,Cloudy,1,None,Paneer Thali,13,32,12
+2026-11-15,Sunday,Cloudy,1,None,Chole Bhature,32,42,26
+2026-11-15,Sunday,Cloudy,1,None,Samosa & Chai,43,76,29
+2026-11-15,Sunday,Cloudy,1,None,Fried Rice,17,35,18
+2026-11-15,Sunday,Cloudy,1,None,Sandwich,18,26,15
+2026-11-16,Monday,Rainy,0,Workshop,Veg Biryani,20,43,61
+2026-11-16,Monday,Rainy,0,Workshop,Chicken Biryani,28,57,75
+2026-11-16,Monday,Rainy,0,Workshop,Masala Dosa,20,37,36
+2026-11-16,Monday,Rainy,0,Workshop,Paneer Thali,12,31,44
+2026-11-16,Monday,Rainy,0,Workshop,Chole Bhature,26,42,54
+2026-11-16,Monday,Rainy,0,Workshop,Samosa & Chai,29,75,108
+2026-11-16,Monday,Rainy,0,Workshop,Fried Rice,18,35,45
+2026-11-16,Monday,Rainy,0,Workshop,Sandwich,15,27,28
+2026-11-17,Tuesday,Sunny,0,None,Veg Biryani,61,46,44
+2026-11-17,Tuesday,Sunny,0,None,Chicken Biryani,75,60,64
+2026-11-17,Tuesday,Sunny,0,None,Masala Dosa,36,36,43
+2026-11-17,Tuesday,Sunny,0,None,Paneer Thali,44,33,37
+2026-11-17,Tuesday,Sunny,0,None,Chole Bhature,54,43,42
+2026-11-17,Tuesday,Sunny,0,None,Samosa & Chai,108,80,69
+2026-11-17,Tuesday,Sunny,0,None,Fried Rice,45,36,35
+2026-11-17,Tuesday,Sunny,0,None,Sandwich,28,26,32
+2026-11-18,Wednesday,Rainy,1,None,Veg Biryani,44,45,34
+2026-11-18,Wednesday,Rainy,1,None,Chicken Biryani,64,59,44
+2026-11-18,Wednesday,Rainy,1,None,Masala Dosa,43,36,28
+2026-11-18,Wednesday,Rainy,1,None,Paneer Thali,37,33,17
+2026-11-18,Wednesday,Rainy,1,None,Chole Bhature,42,43,40
+2026-11-18,Wednesday,Rainy,1,None,Samosa & Chai,69,78,52
+2026-11-18,Wednesday,Rainy,1,None,Fried Rice,35,36,25
+2026-11-18,Wednesday,Rainy,1,None,Sandwich,32,27,18
+2026-11-19,Thursday,Cloudy,0,None,Veg Biryani,34,42,51
+2026-11-19,Thursday,Cloudy,0,None,Chicken Biryani,44,55,67
+2026-11-19,Thursday,Cloudy,0,None,Masala Dosa,28,33,45
+2026-11-19,Thursday,Cloudy,0,None,Paneer Thali,17,29,38
+2026-11-19,Thursday,Cloudy,0,None,Chole Bhature,40,42,50
+2026-11-19,Thursday,Cloudy,0,None,Samosa & Chai,52,73,83
+2026-11-19,Thursday,Cloudy,0,None,Fried Rice,25,32,42
+2026-11-19,Thursday,Cloudy,0,None,Sandwich,18,25,32
+2026-11-20,Friday,Sunny,1,None,Veg Biryani,51,42,26
+2026-11-20,Friday,Sunny,1,None,Chicken Biryani,67,55,42
+2026-11-20,Friday,Sunny,1,None,Masala Dosa,45,36,39
+2026-11-20,Friday,Sunny,1,None,Paneer Thali,38,30,20
+2026-11-20,Friday,Sunny,1,None,Chole Bhature,50,42,41
+2026-11-20,Friday,Sunny,1,None,Samosa & Chai,83,67,43
+2026-11-20,Friday,Sunny,1,None,Fried Rice,42,33,27
+2026-11-20,Friday,Sunny,1,None,Sandwich,32,26,26
+2026-11-21,Saturday,Cloudy,1,Sports Meet,Veg Biryani,26,37,33
+2026-11-21,Saturday,Cloudy,1,Sports Meet,Chicken Biryani,42,50,43
+2026-11-21,Saturday,Cloudy,1,Sports Meet,Masala Dosa,39,33,32
+2026-11-21,Saturday,Cloudy,1,Sports Meet,Paneer Thali,20,26,19
+2026-11-21,Saturday,Cloudy,1,Sports Meet,Chole Bhature,41,41,36
+2026-11-21,Saturday,Cloudy,1,Sports Meet,Samosa & Chai,43,61,44
+2026-11-21,Saturday,Cloudy,1,Sports Meet,Fried Rice,27,30,26
+2026-11-21,Saturday,Cloudy,1,Sports Meet,Sandwich,26,24,20
+2026-11-22,Sunday,Sunny,1,None,Veg Biryani,33,38,21
+2026-11-22,Sunday,Sunny,1,None,Chicken Biryani,43,52,34
+2026-11-22,Sunday,Sunny,1,None,Masala Dosa,32,35,26
+2026-11-22,Sunday,Sunny,1,None,Paneer Thali,19,27,12
+2026-11-22,Sunday,Sunny,1,None,Chole Bhature,36,41,28
+2026-11-22,Sunday,Sunny,1,None,Samosa & Chai,44,61,27
+2026-11-22,Sunday,Sunny,1,None,Fried Rice,26,31,12
+2026-11-22,Sunday,Sunny,1,None,Sandwich,20,24,14
+2026-11-23,Monday,Rainy,1,None,Veg Biryani,21,39,26
+2026-11-23,Monday,Rainy,1,None,Chicken Biryani,34,53,41
+2026-11-23,Monday,Rainy,1,None,Masala Dosa,26,36,24
+2026-11-23,Monday,Rainy,1,None,Paneer Thali,12,27,22
+2026-11-23,Monday,Rainy,1,None,Chole Bhature,28,42,37
+2026-11-23,Monday,Rainy,1,None,Samosa & Chai,27,61,50
+2026-11-23,Monday,Rainy,1,None,Fried Rice,12,30,26
+2026-11-23,Monday,Rainy,1,None,Sandwich,14,24,12
+2026-11-24,Tuesday,Sunny,0,Workshop,Veg Biryani,26,34,53
+2026-11-24,Tuesday,Sunny,0,Workshop,Chicken Biryani,41,48,71
+2026-11-24,Tuesday,Sunny,0,Workshop,Masala Dosa,24,34,46
+2026-11-24,Tuesday,Sunny,0,Workshop,Paneer Thali,22,24,42
+2026-11-24,Tuesday,Sunny,0,Workshop,Chole Bhature,37,39,49
+2026-11-24,Tuesday,Sunny,0,Workshop,Samosa & Chai,50,53,81
+2026-11-24,Tuesday,Sunny,0,Workshop,Fried Rice,26,28,43
+2026-11-24,Tuesday,Sunny,0,Workshop,Sandwich,12,22,40
+2026-11-25,Wednesday,Sunny,0,Workshop,Veg Biryani,53,35,56
+2026-11-25,Wednesday,Sunny,0,Workshop,Chicken Biryani,71,49,72
+2026-11-25,Wednesday,Sunny,0,Workshop,Masala Dosa,46,34,51
+2026-11-25,Wednesday,Sunny,0,Workshop,Paneer Thali,42,24,40
+2026-11-25,Wednesday,Sunny,0,Workshop,Chole Bhature,49,40,53
+2026-11-25,Wednesday,Sunny,0,Workshop,Samosa & Chai,81,54,84
+2026-11-25,Wednesday,Sunny,0,Workshop,Fried Rice,43,29,44
+2026-11-25,Wednesday,Sunny,0,Workshop,Sandwich,40,23,36
+2026-11-26,Thursday,Sunny,0,Exam Period,Veg Biryani,56,38,44
+2026-11-26,Thursday,Sunny,0,Exam Period,Chicken Biryani,72,53,57
+2026-11-26,Thursday,Sunny,0,Exam Period,Masala Dosa,51,38,43
+2026-11-26,Thursday,Sunny,0,Exam Period,Paneer Thali,40,28,31
+2026-11-26,Thursday,Sunny,0,Exam Period,Chole Bhature,53,42,39
+2026-11-26,Thursday,Sunny,0,Exam Period,Samosa & Chai,84,59,85
+2026-11-26,Thursday,Sunny,0,Exam Period,Fried Rice,44,31,33
+2026-11-26,Thursday,Sunny,0,Exam Period,Sandwich,36,26,38
+2026-11-27,Friday,Sunny,0,Exam Period,Veg Biryani,44,37,53
+2026-11-27,Friday,Sunny,0,Exam Period,Chicken Biryani,57,51,63
+2026-11-27,Friday,Sunny,0,Exam Period,Masala Dosa,43,37,50
+2026-11-27,Friday,Sunny,0,Exam Period,Paneer Thali,31,27,41
+2026-11-27,Friday,Sunny,0,Exam Period,Chole Bhature,39,40,47
+2026-11-27,Friday,Sunny,0,Exam Period,Samosa & Chai,85,59,110
+2026-11-27,Friday,Sunny,0,Exam Period,Fried Rice,33,30,39
+2026-11-27,Friday,Sunny,0,Exam Period,Sandwich,38,27,42
+2026-11-28,Saturday,Rainy,1,None,Veg Biryani,53,41,23
+2026-11-28,Saturday,Rainy,1,None,Chicken Biryani,63,54,42
+2026-11-28,Saturday,Rainy,1,None,Masala Dosa,50,39,23
+2026-11-28,Saturday,Rainy,1,None,Paneer Thali,41,30,16
+2026-11-28,Saturday,Rainy,1,None,Chole Bhature,47,41,33
+2026-11-28,Saturday,Rainy,1,None,Samosa & Chai,110,69,41
+2026-11-28,Saturday,Rainy,1,None,Fried Rice,39,32,26
+2026-11-28,Saturday,Rainy,1,None,Sandwich,42,29,15
+2026-11-29,Sunday,Rainy,1,None,Veg Biryani,23,39,24
+2026-11-29,Sunday,Rainy,1,None,Chicken Biryani,42,54,36
+2026-11-29,Sunday,Rainy,1,None,Masala Dosa,23,38,20
+2026-11-29,Sunday,Rainy,1,None,Paneer Thali,16,29,15
+2026-11-29,Sunday,Rainy,1,None,Chole Bhature,33,41,26
+2026-11-29,Sunday,Rainy,1,None,Samosa & Chai,41,68,42
+2026-11-29,Sunday,Rainy,1,None,Fried Rice,26,32,23
+2026-11-29,Sunday,Rainy,1,None,Sandwich,15,28,15
+2026-11-30,Monday,Sunny,0,None,Veg Biryani,24,40,50
+2026-11-30,Monday,Sunny,0,None,Chicken Biryani,36,55,57
+2026-11-30,Monday,Sunny,0,None,Masala Dosa,20,37,40
+2026-11-30,Monday,Sunny,0,None,Paneer Thali,15,30,34
+2026-11-30,Monday,Sunny,0,None,Chole Bhature,26,41,42
+2026-11-30,Monday,Sunny,0,None,Samosa & Chai,42,70,75
+2026-11-30,Monday,Sunny,0,None,Fried Rice,23,33,33
+2026-11-30,Monday,Sunny,0,None,Sandwich,15,28,33
+2026-12-01,Tuesday,Sunny,0,Sports Meet,Veg Biryani,50,43,60
+2026-12-01,Tuesday,Sunny,0,Sports Meet,Chicken Biryani,57,57,76
+2026-12-01,Tuesday,Sunny,0,Sports Meet,Masala Dosa,40,39,54
+2026-12-01,Tuesday,Sunny,0,Sports Meet,Paneer Thali,34,31,42
+2026-12-01,Tuesday,Sunny,0,Sports Meet,Chole Bhature,42,41,57
+2026-12-01,Tuesday,Sunny,0,Sports Meet,Samosa & Chai,75,74,94
+2026-12-01,Tuesday,Sunny,0,Sports Meet,Fried Rice,33,34,45
+2026-12-01,Tuesday,Sunny,0,Sports Meet,Sandwich,33,31,37
+2026-12-02,Wednesday,Sunny,0,None,Veg Biryani,60,44,50
+2026-12-02,Wednesday,Sunny,0,None,Chicken Biryani,76,58,70
+2026-12-02,Wednesday,Sunny,0,None,Masala Dosa,54,40,47
+2026-12-02,Wednesday,Sunny,0,None,Paneer Thali,42,31,35
+2026-12-02,Wednesday,Sunny,0,None,Chole Bhature,57,42,46
+2026-12-02,Wednesday,Sunny,0,None,Samosa & Chai,94,76,78
+2026-12-02,Wednesday,Sunny,0,None,Fried Rice,45,35,35
+2026-12-02,Wednesday,Sunny,0,None,Sandwich,37,31,33
+2026-12-03,Thursday,Cloudy,0,Exam Period,Veg Biryani,50,43,46
+2026-12-03,Thursday,Cloudy,0,Exam Period,Chicken Biryani,70,57,62
+2026-12-03,Thursday,Cloudy,0,Exam Period,Masala Dosa,47,40,42
+2026-12-03,Thursday,Cloudy,0,Exam Period,Paneer Thali,35,31,37
+2026-12-03,Thursday,Cloudy,0,Exam Period,Chole Bhature,46,41,41
+2026-12-03,Thursday,Cloudy,0,Exam Period,Samosa & Chai,78,75,96
+2026-12-03,Thursday,Cloudy,0,Exam Period,Fried Rice,35,33,41
+2026-12-03,Thursday,Cloudy,0,Exam Period,Sandwich,33,30,34
+2026-12-04,Friday,Sunny,0,None,Veg Biryani,46,44,58
+2026-12-04,Friday,Sunny,0,None,Chicken Biryani,62,58,74
+2026-12-04,Friday,Sunny,0,None,Masala Dosa,42,39,54
+2026-12-04,Friday,Sunny,0,None,Paneer Thali,37,31,43
+2026-12-04,Friday,Sunny,0,None,Chole Bhature,41,42,51
+2026-12-04,Friday,Sunny,0,None,Samosa & Chai,96,77,88
+2026-12-04,Friday,Sunny,0,None,Fried Rice,41,35,46
+2026-12-04,Friday,Sunny,0,None,Sandwich,34,30,37
+2026-12-05,Saturday,Sunny,1,None,Veg Biryani,58,44,21
+2026-12-05,Saturday,Sunny,1,None,Chicken Biryani,74,60,32
+2026-12-05,Saturday,Sunny,1,None,Masala Dosa,54,40,26
+2026-12-05,Saturday,Sunny,1,None,Paneer Thali,43,32,18
+2026-12-05,Saturday,Sunny,1,None,Chole Bhature,51,42,21
+2026-12-05,Saturday,Sunny,1,None,Samosa & Chai,88,73,36
+2026-12-05,Saturday,Sunny,1,None,Fried Rice,46,36,21
+2026-12-05,Saturday,Sunny,1,None,Sandwich,37,29,14
+2026-12-06,Sunday,Cloudy,1,Sports Meet,Veg Biryani,21,44,26
+2026-12-06,Sunday,Cloudy,1,Sports Meet,Chicken Biryani,32,58,36
+2026-12-06,Sunday,Cloudy,1,Sports Meet,Masala Dosa,26,40,24
+2026-12-06,Sunday,Cloudy,1,Sports Meet,Paneer Thali,18,32,16
+2026-12-06,Sunday,Cloudy,1,Sports Meet,Chole Bhature,21,41,30
+2026-12-06,Sunday,Cloudy,1,Sports Meet,Samosa & Chai,36,73,46
+2026-12-06,Sunday,Cloudy,1,Sports Meet,Fried Rice,21,35,24
+2026-12-06,Sunday,Cloudy,1,Sports Meet,Sandwich,14,29,21
+2026-12-07,Monday,Cloudy,0,None,Veg Biryani,26,44,51
+2026-12-07,Monday,Cloudy,0,None,Chicken Biryani,36,58,60
+2026-12-07,Monday,Cloudy,0,None,Masala Dosa,24,41,38
+2026-12-07,Monday,Cloudy,0,None,Paneer Thali,16,32,37
+2026-12-07,Monday,Cloudy,0,None,Chole Bhature,30,41,41
+2026-12-07,Monday,Cloudy,0,None,Samosa & Chai,46,73,84
+2026-12-07,Monday,Cloudy,0,None,Fried Rice,24,35,38
+2026-12-07,Monday,Cloudy,0,None,Sandwich,21,30,27
+2026-12-08,Tuesday,Sunny,0,None,Veg Biryani,51,45,50
+2026-12-08,Tuesday,Sunny,0,None,Chicken Biryani,60,59,63
+2026-12-08,Tuesday,Sunny,0,None,Masala Dosa,38,41,44
+2026-12-08,Tuesday,Sunny,0,None,Paneer Thali,37,33,38
+2026-12-08,Tuesday,Sunny,0,None,Chole Bhature,41,41,41
+2026-12-08,Tuesday,Sunny,0,None,Samosa & Chai,84,75,77
+2026-12-08,Tuesday,Sunny,0,None,Fried Rice,38,36,39
+2026-12-08,Tuesday,Sunny,0,None,Sandwich,27,29,31
+2026-12-09,Wednesday,Sunny,0,Workshop,Veg Biryani,50,43,56
+2026-12-09,Wednesday,Sunny,0,Workshop,Chicken Biryani,63,57,68
+2026-12-09,Wednesday,Sunny,0,Workshop,Masala Dosa,44,39,54
+2026-12-09,Wednesday,Sunny,0,Workshop,Paneer Thali,38,32,41
+2026-12-09,Wednesday,Sunny,0,Workshop,Chole Bhature,41,39,50
+2026-12-09,Wednesday,Sunny,0,Workshop,Samosa & Chai,77,72,90
+2026-12-09,Wednesday,Sunny,0,Workshop,Fried Rice,39,35,42
+2026-12-09,Wednesday,Sunny,0,Workshop,Sandwich,31,28,34
+2026-12-10,Thursday,Sunny,0,None,Veg Biryani,56,44,45
+2026-12-10,Thursday,Sunny,0,None,Chicken Biryani,68,56,65
+2026-12-10,Thursday,Sunny,0,None,Masala Dosa,54,40,43
+2026-12-10,Thursday,Sunny,0,None,Paneer Thali,41,33,40
+2026-12-10,Thursday,Sunny,0,None,Chole Bhature,50,39,40
+2026-12-10,Thursday,Sunny,0,None,Samosa & Chai,90,74,82
+2026-12-10,Thursday,Sunny,0,None,Fried Rice,42,36,39
+2026-12-10,Thursday,Sunny,0,None,Sandwich,34,28,32
+2026-12-11,Friday,Sunny,0,Exam Period,Veg Biryani,45,44,49
+2026-12-11,Friday,Sunny,0,Exam Period,Chicken Biryani,65,57,67
+2026-12-11,Friday,Sunny,0,Exam Period,Masala Dosa,43,40,47
+2026-12-11,Friday,Sunny,0,Exam Period,Paneer Thali,40,33,40
+2026-12-11,Friday,Sunny,0,Exam Period,Chole Bhature,40,39,47
+2026-12-11,Friday,Sunny,0,Exam Period,Samosa & Chai,82,72,104
+2026-12-11,Friday,Sunny,0,Exam Period,Fried Rice,39,36,39
+2026-12-11,Friday,Sunny,0,Exam Period,Sandwich,32,28,44

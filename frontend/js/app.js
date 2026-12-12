@@ -5002,6 +5002,8 @@ function switchManagerTab(tabName) {
   } else if (tabName === "ops") {
     renderOpsDashboard();
     loadAttendanceHistoryFromBackend();
+  } else if (tabName === "calc") {
+    runEasyKitchenPrediction(true);
   } else if (tabName === "history") {
     loadHistory();
     renderHistoryTable();
@@ -5544,34 +5546,244 @@ function initManagerDefaults() {
   }
 }
 
+let selectedKitchenDishName = "Veg Biryani";
+
+const KITCHEN_DISH_BASE_AVG = {
+  "Veg Biryani": 48,
+  "Chicken Biryani": 62,
+  "Masala Dosa": 45,
+  "Idli Vada Combo": 50,
+  "Golden Puri Bhaji": 44,
+  "Paneer Thali": 36,
+  "Paneer Butter Masala & Roti": 42,
+  "Chole Bhature": 44,
+  "South Indian Curd Rice": 34,
+  "Veg Fried Rice": 38,
+  "Egg Fried Rice": 40,
+  "Veg Hakka Noodles": 48,
+  "Chicken Kathi Roll": 46,
+  "Paneer Tikka Kathi Roll": 40,
+  "Mumbai Pav Bhaji": 52,
+  "Samosa & Cutting Chai": 75,
+  "Crispy Onion Pakoda": 55,
+  "Cheese Masala Maggi": 58,
+  "Grilled Cheese Sandwich": 32,
+  "Thick Cold Coffee": 42,
+  "Royal Mango Lassi": 30,
+  "Fresh Sparkling Lime Soda": 28,
+  "Hot Gulab Jamun": 60,
+  "Brownie with Ice Cream": 32
+};
+
+let lastKitchenPrediction = {
+  dishName: "Veg Biryani",
+  predicted: 48,
+  recommended: 50
+};
+
+function syncKitchenPlateInputs(dishName) {
+  const baseAvg = KITCHEN_DISH_BASE_AVG[dishName] || 42;
+  const prevDayEl = document.getElementById("kitchen-prev-day-input");
+  const prevWeekEl = document.getElementById("kitchen-prev-week-input");
+  if (prevDayEl) prevDayEl.value = baseAvg;
+  if (prevWeekEl) prevWeekEl.value = baseAvg;
+}
+
 function selectKitchenDish(dishName, el) {
+  selectedKitchenDishName = dishName || "Veg Biryani";
   if (el) {
     document.querySelectorAll(".dish-select-btn").forEach(b => b.classList.remove("active"));
     el.classList.add("active");
   }
   const disp = document.getElementById("selected-dish-display");
   if (disp) {
-    disp.textContent = `🍛 Selected: ${dishName}`;
+    disp.textContent = `🍛 Selected: ${selectedKitchenDishName}`;
   }
+  syncKitchenPlateInputs(selectedKitchenDishName);
   runEasyKitchenPrediction();
 }
 
 function selectDishForKitchenCalc(dishId) {
   const dish = DISHES.find(d => d.id === dishId);
+  if (dish) {
+    selectedKitchenDishName = dish.name;
+  }
   const disp = document.getElementById("selected-dish-display");
   if (dish && disp) {
     disp.textContent = `🍛 Selected: ${dish.name}`;
   }
+  syncKitchenPlateInputs(selectedKitchenDishName);
   runEasyKitchenPrediction();
 }
 
-function runEasyKitchenPrediction() {
+async function runEasyKitchenPrediction(silent = false) {
+  const dishName = selectedKitchenDishName || "Veg Biryani";
+  const defaultAvg = KITCHEN_DISH_BASE_AVG[dishName] || 42;
+  const prevDayEl = document.getElementById("kitchen-prev-day-input");
+  const prevWeekEl = document.getElementById("kitchen-prev-week-input");
+  const rawDay = prevDayEl ? parseInt(prevDayEl.value, 10) : NaN;
+  const rawWeek = prevWeekEl ? parseInt(prevWeekEl.value, 10) : NaN;
+  const prevDaySales = Number.isFinite(rawDay) && rawDay > 0 ? Math.min(1000, rawDay) : defaultAvg;
+  const prevWeekSales = Number.isFinite(rawWeek) && rawWeek > 0 ? Math.min(1000, rawWeek) : prevDaySales;
+  const avgSales = Math.round((prevDaySales + prevWeekSales) / 2);
+
+  const ctxSel = document.getElementById("kitchen-predict-context");
+  const weatherSel = document.getElementById("kitchen-predict-weather");
+  const contextVal = (ctxSel && ctxSel.value) || "weekday";
+  const weather = (weatherSel && weatherSel.value) || "Sunny";
+
+  let dayOfWeek = "Wednesday";
+  let isHoliday = 0;
+  let specialEvent = "None";
+
+  if (contextVal === "friday") {
+    dayOfWeek = "Friday";
+  } else if (contextVal === "holiday") {
+    dayOfWeek = "Saturday";
+    isHoliday = 1;
+  } else if (contextVal === "fest") {
+    dayOfWeek = "Friday";
+    specialEvent = "College Fest";
+  } else if (contextVal === "sports") {
+    dayOfWeek = "Friday";
+    specialEvent = "Sports Meet";
+  }
+
+  // Canonical dish mapping so category-trained tree features (weather/event/holiday) apply across all 24 dishes
+  let apiFoodItem = "Veg Biryani";
+  if (dishName === "Chicken Biryani" || dishName === "Chicken Kathi Roll") {
+    apiFoodItem = "Chicken Biryani";
+  } else if (dishName === "Samosa & Cutting Chai" || dishName === "Crispy Onion Pakoda" || dishName === "Cheese Masala Maggi" || dishName === "Hot Gulab Jamun") {
+    apiFoodItem = "Samosa & Chai";
+  } else if (dishName === "Masala Dosa" || dishName === "Idli Vada Combo" || dishName === "Golden Puri Bhaji" || dishName === "South Indian Curd Rice") {
+    apiFoodItem = "Masala Dosa";
+  } else if (dishName === "Paneer Thali" || dishName === "Paneer Butter Masala & Roti" || dishName === "Paneer Tikka Kathi Roll") {
+    apiFoodItem = "Paneer Thali";
+  } else if (dishName === "Chole Bhature" || dishName === "Mumbai Pav Bhaji") {
+    apiFoodItem = "Chole Bhature";
+  } else if (dishName === "Veg Fried Rice" || dishName === "Egg Fried Rice" || dishName === "Veg Hakka Noodles") {
+    apiFoodItem = "Fried Rice";
+  } else if (dishName === "Grilled Cheese Sandwich" || dishName === "Thick Cold Coffee" || dishName === "Royal Mango Lassi" || dishName === "Fresh Sparkling Lime Soda" || dishName === "Brownie with Ice Cream") {
+    apiFoodItem = "Sandwich";
+  }
+
+  const payload = {
+    food_item: apiFoodItem,
+    day_of_week: dayOfWeek,
+    weather: weather,
+    is_holiday: isHoliday,
+    special_event: specialEvent,
+    previous_day_sales: prevDaySales,
+    previous_week_sales: prevWeekSales
+  };
+
   const portionsEl = document.getElementById("kitchen-recommended-portions");
   const noteEl = document.getElementById("kitchen-recommendation-note");
-  const base = Math.floor(180 + Math.random() * 45);
-  if (portionsEl) portionsEl.textContent = `${base} Portions`;
-  if (noteEl) noteEl.textContent = `Includes +10% safety buffer to eliminate campus stockouts.`;
-  showToast("⚡ Kitchen AI Portion recalculation complete!", "info");
+  const stockBtn = document.getElementById("kitchen-update-stock-btn");
+
+  let result = null;
+  try {
+    const res = await fetch(`${API_BASE}/api/predict`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+      result = await res.json();
+    }
+  } catch (e) {}
+
+  if (!result || result.status !== "success") {
+    if (typeof FoodMLClientEngine !== "undefined") {
+      result = FoodMLClientEngine.predict({ ...payload, food_item: dishName });
+    }
+  }
+
+  if (!result) return;
+  const recommended = Number(result.recommended_portions || avgSales);
+  const predicted = Number(result.predicted_quantity || avgSales);
+  const staticGuess = Math.round(avgSales * 1.15);
+  const savedPlates = staticGuess - recommended;
+
+  lastKitchenPrediction = {
+    dishName,
+    predicted,
+    recommended
+  };
+
+  if (portionsEl) {
+    portionsEl.textContent = `${recommended} Portions`;
+  }
+  if (stockBtn) {
+    stockBtn.innerHTML = `<span>📦</span> Update Stock (${recommended} Plates)`;
+  }
+  if (noteEl) {
+    if (isHoliday === 1 || savedPlates >= 4) {
+      noteEl.textContent = `Random Forest predicted ${predicted} plates (+${result.buffer_percentage || 3}% buffer). Avoids cooking ~${Math.max(4, savedPlates)} extra plates so leftover food is not wasted!`;
+    } else if (specialEvent !== "None" || (weather === "Rainy" && recommended > avgSales)) {
+      noteEl.textContent = `Surge forecast: cook ${recommended} plates (+${result.buffer_percentage || 8}% buffer vs ~${avgSales} avg) so ${dishName} doesn't sell out mid-break.`;
+    } else {
+      noteEl.textContent = `Random Forest predicted ${predicted} plates + ${result.buffer_portions || 2} buffer (${recommended} total) vs ~${staticGuess} unguided guess — helps cut daily food waste.`;
+    }
+  }
+
+  if (!silent) {
+    showToast(`🤖 ${dishName}: Cook ${recommended} portions (Random Forest AI)`, "info");
+  }
+}
+
+async function updateAndPredictKitchenDish() {
+  const dishName = selectedKitchenDishName || "Veg Biryani";
+  const prevDayEl = document.getElementById("kitchen-prev-day-input");
+  const prevWeekEl = document.getElementById("kitchen-prev-week-input");
+  const rawDay = prevDayEl ? parseInt(prevDayEl.value, 10) : NaN;
+  const rawWeek = prevWeekEl ? parseInt(prevWeekEl.value, 10) : NaN;
+
+  if (!Number.isFinite(rawDay) || rawDay <= 0 || !Number.isFinite(rawWeek) || rawWeek <= 0) {
+    showToast("Please enter valid plate counts (at least 1 plate).", "warning");
+    return;
+  }
+
+  const clampedDay = Math.min(1000, rawDay);
+  const clampedWeek = Math.min(1000, rawWeek);
+  const newAvg = Math.round((clampedDay + clampedWeek) / 2);
+  KITCHEN_DISH_BASE_AVG[dishName] = newAvg;
+  if (prevDayEl) prevDayEl.value = clampedDay;
+  if (prevWeekEl) prevWeekEl.value = clampedWeek;
+
+  const activeHint = document.querySelector(".dish-select-btn.active .dish-base-hint");
+  if (activeHint) {
+    activeHint.textContent = `Avg: ~${newAvg}`;
+  }
+
+  await runEasyKitchenPrediction(false);
+}
+
+async function applyPredictionToKitchenStock() {
+  const dishName = (lastKitchenPrediction && lastKitchenPrediction.dishName) || selectedKitchenDishName || "Veg Biryani";
+  const recommended = Math.max(1, parseInt((lastKitchenPrediction && lastKitchenPrediction.recommended) || 0, 10) || (KITCHEN_DISH_BASE_AVG[dishName] || 42));
+  const dish = DISHES.find(d => d.name === dishName);
+
+  if (dish) {
+    updateItemStock(dish.id, recommended);
+    try {
+      await fetch(`${API_BASE}/api/inventory/update`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          dish_id: dish.id,
+          dish_name: dish.name,
+          category: dish.category,
+          price: dish.price,
+          stock: recommended,
+          threshold: 10
+        })
+      });
+    } catch (e) {}
+    showToast(`✅ Kitchen stock for ${dish.name} updated to ${recommended} plates!`, "success");
+  } else {
+    showToast(`Updated target portions for ${dishName}: ${recommended} plates`, "info");
+  }
 }
 
 function handleStaffPasswordChange(e) {
@@ -6143,6 +6355,9 @@ if (typeof window !== "undefined") {
   window.selectKitchenDish = selectKitchenDish;
   window.selectDishForKitchenCalc = selectDishForKitchenCalc;
   window.runEasyKitchenPrediction = runEasyKitchenPrediction;
+  window.updateAndPredictKitchenDish = updateAndPredictKitchenDish;
+  window.applyPredictionToKitchenStock = applyPredictionToKitchenStock;
+  window.syncKitchenPlateInputs = syncKitchenPlateInputs;
   window.handleStaffPasswordChange = handleStaffPasswordChange;
   window.openNetworkShareModal = openNetworkShareModal;
   window.closeNetworkShareModal = closeNetworkShareModal;
